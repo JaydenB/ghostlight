@@ -17,6 +17,18 @@ enum class SourceMapStatus {
     FALLBACK  = 2,   // no traced landing; constant-focal-length approximation
 };
 
+// Which path through solve_source_angle produced the answer. Diagnostic only:
+// nothing reads it back, so it cannot change a result.
+enum class SourceMapBranch : unsigned char {
+    ATTEMPT1         = 0,   // Newton from the closed-form seed, wide step cap
+    ATTEMPT2         = 1,   // same seed, tight step cap
+    ATTEMPT3         = 2,   // Newton restarted from the continuation anchor
+    BEST_ITERATE     = 3,   // no attempt met the bar; best iterate committed
+    CONTINUED_ANCHOR = 4,   // arctangent continuation from a converged anchor
+    CONTINUED_AXIS   = 5,   // continuation with no anchor found (from 0,0)
+    FALLBACK         = 6,   // constant-focal-length closed form
+};
+
 // A solved source position and its local forward map for nearby angles.
 struct SourceMapSolve {
     float           angle_x  = 0.0f;   // radians — the answer
@@ -44,6 +56,12 @@ struct SourceMapSolve {
     float inv_tan_w = 0.0f, inv_tan_h = 0.0f;
 
     int probe_evals = 0;   // diagnostics; also what the cost gate measures
+
+    // Diagnostics for the scrub audit (tests/scrub_audit). Write-only.
+    SourceMapBranch branch = SourceMapBranch::FALLBACK;
+    float attempt_res[3] = {1e30f, 1e30f, 1e30f};   // best residual per attempt, mm
+    bool  have_anchor    = false;                   // the anchor search converged
+    float anchor_radius  = 0.0f;                    // how far out it converged, mm
 };
 
 // Solve the source position (screen NDC, -1..1 with 0 at the optical axis) to a

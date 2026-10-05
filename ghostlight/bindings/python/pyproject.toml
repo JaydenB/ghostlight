@@ -31,4 +31,5 @@ wheel.packages = ["ghostlight"]
 testpaths = ["tests"]
 markers = [
     "gpu: requires a CUDA-capable GPU",
+    "scrub: slow source-position scrub audit over the lens library (opt-in: -m scrub)",
 ]

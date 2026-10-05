@@ -170,6 +170,16 @@ uint64_t fnv1a(const void* data, size_t n, uint64_t h = 1469598103934665603ULL)
     return h;
 }
 
+// Distance from the axis to the edge of the image-circle ellipse (semi-axes
+// image_circle_semi_w/h, mm) along the unit direction (ux, uy); 0 when the
+// calibration has no image circle.
+float image_circle_radius(const LensCalibration& calib, float ux, float uy)
+{
+    const float w = calib.image_circle_semi_w, h = calib.image_circle_semi_h;
+    if (!(w > 0.0f) || !(h > 0.0f)) return 0.0f;
+    return 1.0f / std::sqrt((ux * ux) / (w * w) + (uy * uy) / (h * h));
+}
+
 std::mutex     g_memo_mutex;
 bool           g_memo_valid = false;
 uint64_t       g_memo_key   = 0;
@@ -300,14 +310,19 @@ SourceMapSolve solve_source_angle(const OpticalSystem&   lens,
     float best_ax = seed_ax, best_ay = seed_ay, best_res = 1e30f;
 
     // Run one attempt at the real target; true means it met the bar.
+    int n_attempts = 0;   // diagnostics: which attempt this is
     auto attempt = [&](float from_ax, float from_ay, float cap) -> bool {
+        const int idx = n_attempts++;
         reset_and_walk(from_ax, from_ay);
         float ax = from_ax, ay = from_ay, res = 1e30f;
         newton_aim(landing, target_x, target_y, ax, ay, res,
                    kMaxIter, kFdStep, cap, kTolMm);
+        if (idx < 3) sm.attempt_res[idx] = res;
         if (res < best_res) { best_res = res; best_ax = ax; best_ay = ay; }
         if (!(res < accept_mm)) return false;
-        return commit_solved(ax, ay, res);
+        if (!commit_solved(ax, ay, res)) return false;
+        sm.branch = static_cast<SourceMapBranch>(idx);
+        return true;
     };
 
     auto publish = [&]() -> SourceMapSolve {
@@ -316,13 +331,28 @@ SourceMapSolve solve_source_angle(const OpticalSystem&   lens,
         return sm;
     };
 
+    // Outside the image circle the lens delivers almost no light, so a solve
+    // there succeeds or fails from one position to the next and neighbouring
+    // positions would alternate between a solve and the continuation below --
+    // answers that can be tens of degrees apart (the scrub "pop"). Outside, the
+    // continuation alone answers, so each side of the edge has one method.
+    bool outside = false;
+    {
+        const float tm = std::sqrt(target_x * target_x + target_y * target_y);
+        if (tm > 0.0f) {
+            // The same edge radius the continuation's anchor search uses below.
+            const float rc = image_circle_radius(calib, target_x / tm, target_y / tm);
+            outside = (rc > 0.0f) && (tm > rc);
+        }
+    }
+
     // First attempt: allow a large correction from a poorly scaled closed-form seed.
-    if (attempt(seed_ax, seed_ay, std::max(0.02f, 0.5f * seed_mag)))
+    if (!outside && attempt(seed_ax, seed_ay, std::max(0.02f, 0.5f * seed_mag)))
         return publish();
 
     // Second attempt: cap corrections when discrete survivor rows make the
     // finite-difference Jacobian locally noisy.
-    if (attempt(seed_ax, seed_ay, std::max(0.005f, 0.08f * seed_mag)))
+    if (!outside && attempt(seed_ax, seed_ay, std::max(0.005f, 0.08f * seed_mag)))
         return publish();
 
     // --- Past the last landing the lens delivers: continue instead. ---
@@ -342,8 +372,7 @@ SourceMapSolve solve_source_angle(const OpticalSystem&   lens,
     const float tmag = std::sqrt(target_x * target_x + target_y * target_y);
     if (tmag > 0.0f) {
         const float ux = target_x / tmag, uy = target_y / tmag;
-        const float rc = std::sqrt(ux * ux * calib.image_circle_semi_w * calib.image_circle_semi_w
-                                 + uy * uy * calib.image_circle_semi_h * calib.image_circle_semi_h);
+        const float rc = image_circle_radius(calib, ux, uy);
         // Keep the bracket near the image circle; probing too far into darkness
         // widens the tracked window and can admit unrelated survivor slivers.
         float r_lo = 0.0f;
@@ -374,7 +403,10 @@ SourceMapSolve solve_source_angle(const OpticalSystem&   lens,
         // Start just inside the image circle, then refine the bracket.
         {
             const float g = 0.98f * rc;
-            float a = ax_lo, b = ay_lo;
+            // From the seed the window was just walked out to, not from the
+            // axis: far from the answer, Newton can settle on a different angle
+            // that lands nearby, and neighbouring directions then disagree.
+            float a = anchor_seed_ax, b = anchor_seed_ay;
             if (g > 0.0f && try_target(g * ux, g * uy, a, b)) {
                 r_lo = g; ax_lo = a; ay_lo = b; have_anchor = true;
                 anchor_radius = g; anchor_win = P.win;
@@ -393,19 +425,24 @@ SourceMapSolve solve_source_angle(const OpticalSystem&   lens,
             }
         }
     }
+    sm.have_anchor   = have_anchor;
+    sm.anchor_radius = anchor_radius;
+
     if (!have_anchor && !(seed_mag > 0.0f))
         return give_up("nothing solves anywhere along the ray");
 
     // Third attempt: restart from the converged anchor with a reset window.
-    if (have_anchor && attempt(ax_lo, ay_lo, std::max(0.02f, 0.5f * seed_mag)))
+    if (!outside && have_anchor && attempt(ax_lo, ay_lo, std::max(0.02f, 0.5f * seed_mag)))
         return publish();
 
     // A target within the measured anchor radius is reachable; retain the best
     // quantized iterate rather than applying out-of-range continuation.
-    if (have_anchor && anchor_radius >= tmag && best_res < 1e29f) {
+    if (!outside && have_anchor && anchor_radius >= tmag && best_res < 1e29f) {
         reset_and_walk(best_ax, best_ay);
-        if (commit_solved(best_ax, best_ay, best_res))
+        if (commit_solved(best_ax, best_ay, best_res)) {
+            sm.branch = SourceMapBranch::BEST_ITERATE;
             return publish();
+        }
     }
 
     // Restore the accepted anchor's tracked window before measuring its Jacobian.
@@ -438,6 +475,8 @@ SourceMapSolve solve_source_angle(const OpticalSystem&   lens,
         sm.angle_y = ay_lo;
     }
     sm.status      = SourceMapStatus::CONTINUED;
+    sm.branch      = have_anchor ? SourceMapBranch::CONTINUED_ANCHOR
+                                 : SourceMapBranch::CONTINUED_AXIS;
     // For continuation, residual_mm is the distance past the measured anchor.
     sm.residual_mm = std::sqrt(dx * dx + dy * dy);
     sm.anchor_ax   = ax_lo;   sm.anchor_ay = ay_lo;
