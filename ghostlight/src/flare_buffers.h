@@ -80,6 +80,7 @@ struct FlareBuffers {
     std::vector<float> gate_r, gate_g, gate_b;
     std::vector<FlareAovLayer> aov_layers;
     int width = 0, height = 0;
+    int x0 = 0, y0 = 0;   // buffer origin in the format
 
     bool             has_stats = false;  // true when stats below are populated
     GhostRenderStats stats;

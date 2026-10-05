@@ -245,16 +245,20 @@ __global__ __launch_bounds__(BLOCK) void gate_kernel(
                 const float lx = (axis == 0) ? land_axis  : land_other;
                 const float ly = (axis == 0) ? land_other : land_axis;
 
-                float px = (lx / (2.0f * sensor_half_w) + 0.5f) * fmt_w + fmt_x0_in_buf;
-                float py = (ly / (2.0f * sensor_half_h) + 0.5f) * fmt_h + fmt_y0_in_buf;
+                // Format pixel; the buffer origin is an integer shift applied
+                // after the bilinear split.
+                float px = (lx / (2.0f * sensor_half_w) + 0.5f) * fmt_w;
+                float py = (ly / (2.0f * sensor_half_h) + 0.5f) * fmt_h;
                 if (!isfinite(px) || !isfinite(py)) continue;
                 px = fmaxf(-2.0e9f, fminf(2.0e9f, px));
                 py = fmaxf(-2.0e9f, fminf(2.0e9f, py));
 
-                const int   x0 = (int)floorf(px - 0.5f);
-                const int   y0 = (int)floorf(py - 0.5f);
-                const float fx = (px - 0.5f) - (float)x0;
-                const float fy = (py - 0.5f) - (float)y0;
+                const int   fx0 = (int)floorf(px - 0.5f);
+                const int   fy0 = (int)floorf(py - 0.5f);
+                const float fx  = (px - 0.5f) - (float)fx0;
+                const float fy  = (py - 0.5f) - (float)fy0;
+                const int   x0  = fx0 + fmt_x0_in_buf;
+                const int   y0  = fy0 + fmt_y0_in_buf;
 
                 // Per-channel accumulation, as psf_kernel does rather than the
                 // ghost kernel's luminance-weighted upsample: the wall is

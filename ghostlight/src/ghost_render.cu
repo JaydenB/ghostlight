@@ -62,6 +62,8 @@ struct GpuBufferCache
     // Per-(pair, source) adaptive sample budget {n_r_ps, nr_lat}
     // (int2). Only populated when FlareConfig::adaptive_sample_budgets is set.
     void*  d_ps_budget    = nullptr;  std::size_t ps_budget_bytes    = 0;
+    // Per-(pair, source) KeepMap for windowed renders.
+    void*  d_ps_keep     = nullptr;  std::size_t ps_keep_bytes      = 0;
     // Image-aperture texture lifecycle (shared with the PSF renderer).
     // See aperture_textures.h.
     ApertureTexturePack apertures;
@@ -109,6 +111,7 @@ void GpuBufferCache::release()
     cudaFree(d_ps_bbox);      d_ps_bbox      = nullptr;  ps_bbox_bytes      = 0;
     cudaFree(d_ps_rect);      d_ps_rect      = nullptr;  ps_rect_bytes      = 0;
     cudaFree(d_ps_budget);    d_ps_budget    = nullptr;  ps_budget_bytes    = 0;
+    cudaFree(d_ps_keep);      d_ps_keep      = nullptr;  ps_keep_bytes      = 0;
     cudaFree(d_out_r);        d_out_r        = nullptr;
     cudaFree(d_out_g);        d_out_g        = nullptr;
     cudaFree(d_out_b);        d_out_b        = nullptr;
@@ -161,6 +164,17 @@ static constexpr int   CULL_PROBE_PASSES = 3;
 static constexpr float CONC_DILATE_CELLS = 1.5f;
 static constexpr int   CONC_MIN_HITS     = 3;
 
+// Window probe: WINDOW_PROBE_N Halton samples inside each (pair, source)'s
+// full-frame rect, at min/mid/max wavelengths, tested against the window grown
+// by WINDOW_MARGIN per side. The dilated bbox of the hits is the traced part of
+// the rect; with fewer than WINDOW_MIN_HITS hits the whole rect is traced.
+static constexpr float WINDOW_MARGIN        = 0.125f;  // fraction of window size
+static constexpr int   WINDOW_MARGIN_MIN_PX = 8;
+static constexpr int   WINDOW_PROBE_N       = 1024;
+static constexpr int   WINDOW_PROBE_SPEC    = 3;
+static constexpr float WINDOW_DILATE_CELLS  = 2.0f;    // in probe cells
+static constexpr int   WINDOW_MIN_HITS      = 16;
+
 // Densely re-probe under-resolved entries so small survivor regions do not
 // alternate between concentration, fallback, and culling. Min/mid/max
 // wavelengths bracket chromatic spread; REFINE_MAX_ENTRIES bounds the work.
@@ -168,6 +182,26 @@ static constexpr int REFINE_GRID        = 128;   // dense re-probe side (~10x a 
 static constexpr int REFINE_HITS_MAX    = 16;    // refine entries with hits < this
 static constexpr int REFINE_SPEC        = 3;     // min/mid/max wavelengths for the re-probe
 static constexpr int REFINE_MAX_ENTRIES = 4096;  // cost guard: skip refinement above this
+
+// Maps threads onto the subset of a (pair, source)'s full-frame samples that a
+// windowed render traces, packed onto consecutive threads:
+//   KEEP_ALL     - thread t -> sample t.
+//   KEEP_HALTON  - Halton points in a 2^k x 3^m cell are one residue class mod
+//                  2^k*3^m: thread t -> res[t % ncell] + (t / ncell) * period.
+//   KEEP_LATTICE - lattice block: thread t -> (gx0 + t % period, gy0 + t / period).
+//   KEEP_NONE    - trace nothing.
+// n is the thread count the map needs.
+static constexpr int KEEP_MAX_CELLS = 32;
+enum KeepMode : int { KEEP_ALL = 0, KEEP_HALTON = 1, KEEP_LATTICE = 2, KEEP_NONE = 3 };
+struct KeepMap
+{
+    int mode   = KEEP_ALL;
+    int n      = 0;
+    int period = 1;
+    int ncell  = 0;                  // Halton: residues used; lattice: gx0
+    int gy0    = 0;                  // lattice only
+    int res[KEEP_MAX_CELLS] = {};    // Halton residues
+};
 
 // Per-launch concentration inputs, passed to the kernel by value.
 // rects == nullptr disables the concentrated path entirely (probe passes, the
@@ -186,6 +220,7 @@ struct ConcParams
     // |R| * inv_aref / n_r_ps, unbiased for any per-ps count.
     const int2*   budgets     = nullptr;
     float         inv_aref    = 0.f; // 1 / A_ref (used only when budgets != nullptr)
+    const KeepMap* keep       = nullptr; // per-ps sample subset; null = all samples
 };
 
 // Orderable encoding for pupil coords in [-1, 1]: bias to a positive float so
@@ -295,6 +330,21 @@ __global__ __launch_bounds__(BLOCK_SIZE) void ghost_kernel(
                 const int2 b = conc.budgets[ps_idx];
                 n_r_ps = b.x;
                 nr_lat = b.y;
+            }
+            if (conc.keep != nullptr)           // thread -> kept sample
+            {
+                const KeepMap& km = conc.keep[ps_idx];
+                if (km.mode == KEEP_NONE || (km.mode != KEEP_ALL && grid_idx >= km.n)) return;
+                if (km.mode == KEEP_HALTON)
+                    grid_idx = km.res[grid_idx % km.ncell] + (grid_idx / km.ncell) * km.period;
+                else if (km.mode == KEEP_LATTICE)
+                {
+                    const int gx = km.ncell + grid_idx % km.period;
+                    const int gy = km.gy0   + grid_idx / km.period;
+                    if (gx >= nr_lat || gy >= nr_lat) return;
+                    grid_idx = gy * nr_lat + gx;
+                }
+                if (grid_idx >= n_grid) return;   // budget floor may exceed n_grid
             }
             if (grid_idx >= n_r_ps) return;     // lattice modes use Nr^2 <= n_grid
             namespace asd = aperture_sampler_detail;
@@ -423,9 +473,10 @@ __global__ __launch_bounds__(BLOCK_SIZE) void ghost_kernel(
         float base = res.weight * w_ray * gain * pair.area_boost;
         if (base < 1e-14f) continue;
 
-        // Format-window map: sensor mm to buffer pixel.
-        float px = (res.position.x / (2.0f * sensor_half_w) + 0.5f) * fmt_w + fmt_x0_in_buf;
-        float py = (res.position.y / (2.0f * sensor_half_h) + 0.5f) * fmt_h + fmt_y0_in_buf;
+        // Sensor mm to format pixel; the buffer origin is applied as an integer
+        // shift after the bilinear split so weights don't depend on it.
+        float px = (res.position.x / (2.0f * sensor_half_w) + 0.5f) * fmt_w;
+        float py = (res.position.y / (2.0f * sensor_half_h) + 0.5f) * fmt_h;
 
         if (!isfinite(px) || !isfinite(py)) continue;
 
@@ -436,6 +487,8 @@ __global__ __launch_bounds__(BLOCK_SIZE) void ghost_kernel(
         int   y0 = (int)floorf(py - 0.5f);
         float fx = (px - 0.5f) - (float)x0;
         float fy = (py - 0.5f) - (float)y0;
+        x0 += (int)fmt_x0_in_buf;
+        y0 += (int)fmt_y0_in_buf;
 
         float w00 = (1.0f - fx) * (1.0f - fy);
         float w10 = fx           * (1.0f - fy);
@@ -972,6 +1025,21 @@ void launch_ghost_render(
     const int  n_ps      = n_pairs * n_src;
     std::vector<float4> ps_rects;   // host copy of finalized rects (adaptive budgets)
 
+    // Windowed: the buffer is a strict sub-rectangle of the format. Sampling
+    // decisions come from a full-format probe; a second probe restricts the
+    // traced samples to those that can reach the window.
+    const bool windowed = fmt_x0_in_buf <= 0 && fmt_y0_in_buf <= 0
+                       && width  - fmt_x0_in_buf <= fmt_w
+                       && height - fmt_y0_in_buf <= fmt_h
+                       && (width < fmt_w || height < fmt_h);
+
+    // Region the probe's on-sensor test uses: buffer size/origin and the sensor
+    // half-extents that map landings into it (inflated by CULL_MARGIN).
+    struct ProbeTarget { float half_w, half_h; int w, h, x0, y0; };
+    ProbeTarget probe_target{ sensor_half_w * CULL_MARGIN, sensor_half_h * CULL_MARGIN,
+                              width, height, fmt_x0_in_buf, fmt_y0_in_buf };
+    bool probe_ok = false;   // set when the probe completes
+
     // Scoped probe, culling, refinement, and concentration stage.
     auto probe_cull_and_concentrate = [&]()
     {
@@ -1047,14 +1115,14 @@ void launch_ghost_render(
                     static_cast<GPUSource*>(cache.d_src),
                     static_cast<ApertureSample*>(cache.d_probe_grid), n_probe,
                     front_R, start_z, baffles, hurb, hurb_seed_base,
-                    sensor_half_w * CULL_MARGIN, sensor_half_h * CULL_MARGIN,  // margin
-                    width, height,
+                    probe_target.half_w, probe_target.half_h,      // margin-inflated
+                    probe_target.w, probe_target.h,
                     cache.d_out_r, cache.d_out_g, cache.d_out_b,   // untouched by STATS
                     config.flare_gain, ray_weight,
                     static_cast<GPUSpectralSample*>(cache.d_spec), n_spec,
                     static_cast<const float*>(cache.d_ior_at),
                     static_cast<const float*>(cache.d_ior_before),
-                    (float)fmt_w, (float)fmt_h, (float)fmt_x0_in_buf, (float)fmt_y0_in_buf,
+                    (float)fmt_w, (float)fmt_h, (float)probe_target.x0, (float)probe_target.y0,
                     static_cast<cudaTextureObject_t*>(cache.apertures.d_textures),
                     static_cast<const cudaTextureObject_t*>(cache.aperture_sdf.d_textures),
                     d_mask,
@@ -1148,13 +1216,13 @@ void launch_ghost_render(
                             static_cast<GPUSource*>(cache.d_src),
                             static_cast<ApertureSample*>(cache.d_probe_grid), n_rprobe,
                             front_R, start_z, baffles, hurb, hurb_seed_base,
-                            sensor_half_w * CULL_MARGIN, sensor_half_h * CULL_MARGIN,
-                            width, height,
+                            probe_target.half_w, probe_target.half_h,
+                            probe_target.w, probe_target.h,
                             cache.d_out_r, cache.d_out_g, cache.d_out_b,
                             config.flare_gain, ray_weight,
                             d_spec3, rns,
                             d_iat3, d_ibf3,
-                            (float)fmt_w, (float)fmt_h, (float)fmt_x0_in_buf, (float)fmt_y0_in_buf,
+                            (float)fmt_w, (float)fmt_h, (float)probe_target.x0, (float)probe_target.y0,
                             static_cast<cudaTextureObject_t*>(cache.apertures.d_textures),
                             static_cast<const cudaTextureObject_t*>(cache.aperture_sdf.d_textures),
                             nullptr,           // trace all pairs; the per-ps mask gates
@@ -1172,6 +1240,7 @@ void launch_ghost_render(
                 cudaMemcpy(onsens.data(), d_po, cnt_b, cudaMemcpyDeviceToHost);
                 for (int p = 0; p < n_pairs; ++p)
                     active[p] = (onsens[p] > 0) ? 1 : 0;
+                probe_ok = true;
 
                 // Finalize the survivor rects: decode the atomic bbox, require
                 // CONC_MIN_HITS distinct surviving pupil positions (thin evidence
@@ -1235,69 +1304,360 @@ void launch_ghost_render(
         cudaFree(d_spec3); cudaFree(d_iat3); cudaFree(d_ibf3);
     }
     };
+
+    // ---- Concentration parameters ----
+    const int   conc_nr  = std::max(1, (int)std::floor(std::sqrt((double)n_grid)));
+    const int   conc_n_r  = (sampler_p.pupil_jitter == 2) ? n_grid : conc_nr * conc_nr;
+    const float conc_N    = (float)config.ray_grid;
+    const float a_ref     = 4.0f * (float)n_grid / (conc_N * conc_N);   // mask area, grid-measured
+
+    auto set_conc_base = [&](ConcParams& c)
+    {
+        c.rects       = static_cast<const float4*>(cache.d_ps_rect);
+        c.mask        = resolve_pupil_mask(lens, sampler_p);
+        c.jitter      = sampler_p.pupil_jitter;
+        c.seed_offset = (unsigned)sampler_p.jitter_seed * 1000003u;
+        c.nr_lattice  = conc_nr;
+        c.n_r         = conc_n_r;
+        c.area_norm   = 1.0f / (a_ref * (float)c.n_r);
+    };
+
+    // Per-(pair, source) adaptive sample budgets.
+    // Each concentrated ps draws a sample COUNT scaled to its survivor-rect
+    // area: raw = boost * n_grid * |R_i| / A_ref = boost * n_grid * (rect's
+    // fraction of the pupil mask). Budgets are floored for visibility,
+    // capped at n_grid, and rounded to a 256-thread block. Reweighting by
+    // |R| * inv_aref / n_r_ps keeps the estimator unbiased. Invalid rects
+    // retain the uniform full-pupil budget.
+    auto adaptive_budgets = [&](const std::vector<float4>& rects) -> std::vector<int2>
+    {
+        std::vector<int2> budgets(n_ps, make_int2(conc_n_r, conc_nr));
+        const float boost   = std::max(1.0f, config.adaptive_density_boost);
+        int   floor_s = std::max(256, config.adaptive_min_samples);
+        floor_s = ((floor_s + 255) / 256) * 256;                 // 256-block multiple
+        const int floor_nr = std::max(1, (int)std::lround(std::sqrt((double)floor_s)));
+        for (int i = 0; i < n_ps; ++i)
+        {
+            const float4 r = rects[i];
+            if (!(r.x <= r.z)) continue;                         // invalid rect -> uniform (unused)
+            const float area = (r.z - r.x) * (r.w - r.y);        // |R_i|, grid-consistent
+            const float raw  = boost * (float)n_grid * area / a_ref;
+            if (sampler_p.pupil_jitter == 2)                     // Halton
+            {
+                int b = (int)std::ceil((double)raw);
+                b = ((b + 255) / 256) * 256;                     // whole 256-blocks
+                b = std::max(floor_s, std::min(b, n_grid));
+                budgets[i] = make_int2(b, conc_nr);
+            }
+            else                                                 // lattice (jitter 0/1)
+            {
+                int nr_ps = (int)std::lround(std::sqrt((double)std::max(0.0f, raw)));
+                nr_ps = std::max(floor_nr, std::min(nr_ps, conc_nr));
+                budgets[i] = make_int2(nr_ps * nr_ps, nr_ps);
+            }
+        }
+        return budgets;
+    };
+
+    // Per-(pair, source) budgets: adaptive, or the uniform concentrated count.
+    auto full_budgets_for = [&](const std::vector<float4>& rects) -> std::vector<int2>
+    {
+        if (config.adaptive_sample_budgets) return adaptive_budgets(rects);
+        return std::vector<int2>(n_ps, make_int2(conc_n_r, conc_nr));
+    };
+
+    // Per-(pair, source) keep rect for a windowed render, from window_probe:
+    //   hits == 0              -> budget 0
+    //   hits < WINDOW_MIN_HITS -> the whole full-frame rect
+    //   otherwise              -> R_win intersect R_full
+    // Samples, budgets and weights are the full-frame ones.
+    auto window_keep = [&](const std::vector<float4>& full_rects,
+                           const std::vector<float4>& wrects,
+                           const std::vector<int>&    hits,
+                           std::vector<float4>&       out_keep,
+                           std::vector<int2>&         out_budgets)
+    {
+        out_keep = full_rects;
+        for (int i = 0; i < n_ps; ++i)
+        {
+            const float4 fr = full_rects[i];
+            if (!(fr.x <= fr.z)) continue;                       // full-pupil path
+            if (hits[i] == 0)
+            {
+                if (config.cull_dead_pairs) out_budgets[i] = make_int2(0, 0);
+                continue;
+            }
+            if (hits[i] < WINDOW_MIN_HITS) continue;
+            const float4 wr = wrects[i];
+            if (!(wr.x <= wr.z)) continue;
+            const float4 r = make_float4(std::max(fr.x, wr.x), std::max(fr.y, wr.y),
+                                         std::min(fr.z, wr.z), std::min(fr.w, wr.w));
+            if (!(r.x <= r.z && r.y <= r.w))
+            {
+                if (config.cull_dead_pairs) out_budgets[i] = make_int2(0, 0);
+                continue;
+            }
+            out_keep[i] = r;
+        }
+    };
+
+    // KeepMap covering the samples of `budget` over rect `fr` that fall in `kr`.
+    auto make_keep_map = [&](const float4& fr, const float4& kr, int2 budget) -> KeepMap
+    {
+        KeepMap km;                                          // KEEP_ALL
+        if (budget.x <= 0) { km.mode = KEEP_NONE; return km; }
+        const float rw = fr.z - fr.x, rh = fr.w - fr.y;
+        if (!(rw > 0.0f && rh > 0.0f)) return km;
+        // Keep rect in the rect's [0,1)^2 sample coordinates.
+        const double u0 = std::max(0.0, (double)(kr.x - fr.x) / rw);
+        const double u1 = std::min(1.0, (double)(kr.z - fr.x) / rw);
+        const double v0 = std::max(0.0, (double)(kr.y - fr.y) / rh);
+        const double v1 = std::min(1.0, (double)(kr.w - fr.y) / rh);
+        if (!(u0 <= u1 && v0 <= v1)) { km.mode = KEEP_NONE; return km; }
+        if (u1 - u0 > 0.95 && v1 - v0 > 0.95) return km;     // ~all of it
+
+        if (sampler_p.pupil_jitter == 2)                     // Halton
+        {
+            // Finest 2^k x 3^m grid covering the keep rect in at most
+            // KEEP_MAX_CELLS cells, with one cell of slack per side.
+            int best_k = 0, best_m = 0;
+            double best_area = 2.0;
+            for (int k = 0; k <= 16; ++k)
+                for (int m = 0; m <= 10; ++m)
+                {
+                    const double A = std::ldexp(1.0, k), C = std::pow(3.0, m);
+                    if (A * C > 1.0e9) continue;
+                    const long long a0 = std::max(0LL,             (long long)std::floor(u0 * A) - 1);
+                    const long long a1 = std::min((long long)A - 1, (long long)std::floor(u1 * A) + 1);
+                    const long long c0 = std::max(0LL,             (long long)std::floor(v0 * C) - 1);
+                    const long long c1 = std::min((long long)C - 1, (long long)std::floor(v1 * C) + 1);
+                    const long long cells = (a1 - a0 + 1) * (c1 - c0 + 1);
+                    if (cells > KEEP_MAX_CELLS) continue;
+                    const double area = (double)cells / (A * C);
+                    if (area < best_area) { best_area = area; best_k = k; best_m = m; }
+                }
+            if (best_area > 0.95) return km;                 // no useful cover
+            const long long A = 1LL << best_k;
+            long long C = 1; for (int i = 0; i < best_m; ++i) C *= 3;
+            const long long P = A * C;
+            const long long a0 = std::max(0LL,   (long long)std::floor(u0 * A) - 1);
+            const long long a1 = std::min(A - 1, (long long)std::floor(u1 * A) + 1);
+            const long long c0 = std::max(0LL,   (long long)std::floor(v0 * C) - 1);
+            const long long c1 = std::min(C - 1, (long long)std::floor(v1 * C) + 1);
+            // Inverse of A modulo C (C is a power of 3, so A is invertible).
+            long long invA = 1 % C;
+            for (long long t = 0; t < C; ++t) if ((A % C) * t % C == 1 % C) { invA = t; break; }
+            int nc = 0;
+            for (long long a = a0; a <= a1; ++a)
+            {
+                long long x = 0;                             // n mod A whose halton2 is in cell a
+                for (int b = 0; b < best_k; ++b) if (a & (1LL << b)) x |= 1LL << (best_k - 1 - b);
+                for (long long c = c0; c <= c1; ++c)
+                {
+                    long long y = 0, cc = c;                 // n mod C whose halton3 is in cell c
+                    for (int d = 0; d < best_m; ++d) { y = y * 3 + cc % 3; cc /= 3; }
+                    const long long t = (((y - x) % C + C) % C) * invA % C;
+                    km.res[nc++] = (int)(x + A * t);        // CRT: r = x (mod A), y (mod C)
+                }
+            }
+            const long long traced  = std::min<long long>(budget.x, n_grid);
+            const long long per_cell = (traced + P - 1) / P;
+            const long long n = (long long)nc * per_cell;
+            if (n >= traced) return km;                      // no saving
+            km.mode = KEEP_HALTON; km.period = (int)P; km.ncell = nc; km.n = (int)n;
+            return km;
+        }
+        // Lattice (jitter 0/1): sample (gx, gy) lies in cell [gx, gx+1)/nr.
+        const int nr  = std::max(1, budget.y);
+        const int gx0 = std::max(0,      (int)std::floor(u0 * nr) - 1);
+        const int gx1 = std::min(nr - 1, (int)std::floor(u1 * nr) + 1);
+        const int gy0 = std::max(0,      (int)std::floor(v0 * nr) - 1);
+        const int gy1 = std::min(nr - 1, (int)std::floor(v1 * nr) + 1);
+        const long long n = (long long)(gx1 - gx0 + 1) * (gy1 - gy0 + 1);
+        if (n >= (long long)nr * nr) return km;
+        km.mode = KEEP_LATTICE; km.period = gx1 - gx0 + 1; km.ncell = gx0; km.gy0 = gy0;
+        km.n = (int)n;
+        return km;
+    };
+
+    auto upload_budgets = [&](const std::vector<int2>& budgets) -> const int2*
+    {
+        if (ensure(cache.d_ps_budget, cache.ps_budget_bytes,
+                   (size_t)n_ps * sizeof(int2), "d_ps_budget")
+            && cudaMemcpy(cache.d_ps_budget, budgets.data(),
+                          (size_t)n_ps * sizeof(int2),
+                          cudaMemcpyHostToDevice) == cudaSuccess)
+            return static_cast<const int2*>(cache.d_ps_budget);
+        return nullptr;
+    };
+
+    // Per (pair, source): probe samples of its full-frame rect landing in the
+    // grown window (hits) and their dilated pupil bbox (wrects; u0 > u1 = none).
+    // Reads the rects from d_ps_rect and the cull mask from d_pair_active.
+    auto window_probe = [&](const std::vector<float4>& full_rects,
+                            std::vector<int>& hits, std::vector<float4>& wrects) -> bool
+    {
+        const int mx = std::max(WINDOW_MARGIN_MIN_PX, (int)std::ceil(WINDOW_MARGIN * width));
+        const int my = std::max(WINDOW_MARGIN_MIN_PX, (int)std::ceil(WINDOW_MARGIN * height));
+        const int n_probe = std::min(WINDOW_PROBE_N, n_grid);
+        const int rns     = std::min(WINDOW_PROBE_SPEC, n_spec);
+        const int li[3]   = { 0, n_spec / 2, n_spec - 1 };   // min / mid / max lambda
+        const size_t cnt_b  = (size_t)n_pairs * sizeof(unsigned long long);
+        const size_t bbox_b = (size_t)n_ps * 5 * sizeof(int);
+        unsigned long long *d_pt = nullptr, *d_ps = nullptr, *d_po = nullptr;
+        GPUSpectralSample*  d_spec3 = nullptr;
+        float*              d_iat3  = nullptr;
+        float*              d_ibf3  = nullptr;
+        bool ok = ensure(cache.d_ps_bbox, cache.ps_bbox_bytes, bbox_b, "d_ps_bbox")
+               && cudaMalloc(&d_pt, cnt_b) == cudaSuccess
+               && cudaMalloc(&d_ps, cnt_b) == cudaSuccess
+               && cudaMalloc(&d_po, cnt_b) == cudaSuccess
+               && cudaMalloc(&d_spec3, (size_t)rns * sizeof(GPUSpectralSample)) == cudaSuccess
+               && cudaMalloc(&d_iat3,  (size_t)rns * n_surfs * sizeof(float)) == cudaSuccess
+               && cudaMalloc(&d_ibf3,  (size_t)rns * n_surfs * sizeof(float)) == cudaSuccess;
+        std::vector<int> bb;
+        if (ok)
+        {
+            int* d_bbox = static_cast<int*>(cache.d_ps_bbox);
+            cudaMemset(d_bbox,            0x7F, (size_t)n_ps * 2 * sizeof(int));
+            cudaMemset(d_bbox + 2 * n_ps, 0x00, (size_t)n_ps * 3 * sizeof(int));
+            cudaMemset(d_pt, 0, cnt_b); cudaMemset(d_ps, 0, cnt_b); cudaMemset(d_po, 0, cnt_b);
+            std::vector<GPUSpectralSample> spec3(rns);
+            std::vector<float> iat3((size_t)rns * n_surfs), ibf3((size_t)rns * n_surfs);
+            for (int k = 0; k < rns; ++k) {
+                spec3[k] = spectral_cpu[li[k]];
+                std::copy_n(&ior_at_host[(size_t)li[k] * n_surfs],     n_surfs, &iat3[(size_t)k * n_surfs]);
+                std::copy_n(&ior_before_host[(size_t)li[k] * n_surfs], n_surfs, &ibf3[(size_t)k * n_surfs]);
+            }
+            cudaMemcpy(d_spec3, spec3.data(), (size_t)rns * sizeof(GPUSpectralSample), cudaMemcpyHostToDevice);
+            cudaMemcpy(d_iat3,  iat3.data(),  (size_t)rns * n_surfs * sizeof(float), cudaMemcpyHostToDevice);
+            cudaMemcpy(d_ibf3,  ibf3.data(),  (size_t)rns * n_surfs * sizeof(float), cudaMemcpyHostToDevice);
+
+            ConcParams wp;                                   // Halton over each rect
+            wp.rects      = static_cast<const float4*>(cache.d_ps_rect);
+            wp.mask       = resolve_pupil_mask(lens, sampler_p);
+            wp.jitter     = 2;
+            wp.n_r        = n_probe;
+            wp.nr_lattice = 1;
+            int  wg_blocks = (n_probe + BLOCK_SIZE - 1) / BLOCK_SIZE;
+            dim3 wgrid((unsigned)n_ps, (unsigned)wg_blocks, 1);
+            GHOST_LAUNCH(true, wgrid,
+                static_cast<Surface*>(cache.d_surfs), n_surfs,
+                static_cast<GPUPair*>(cache.d_pairs), n_src,
+                static_cast<GPUSource*>(cache.d_src),
+                static_cast<ApertureSample*>(cache.d_grid), n_probe,
+                front_R, start_z, baffles, hurb, hurb_seed_base,
+                sensor_half_w, sensor_half_h,
+                width + 2 * mx, height + 2 * my,
+                cache.d_out_r, cache.d_out_g, cache.d_out_b,   // untouched by STATS
+                config.flare_gain, ray_weight,
+                d_spec3, rns, d_iat3, d_ibf3,
+                (float)fmt_w, (float)fmt_h,
+                (float)(fmt_x0_in_buf + mx), (float)(fmt_y0_in_buf + my),
+                static_cast<cudaTextureObject_t*>(cache.apertures.d_textures),
+                static_cast<const cudaTextureObject_t*>(cache.aperture_sdf.d_textures),
+                static_cast<const unsigned char*>(cache.d_pair_active),
+                nullptr, wp, d_bbox, d_pt, d_ps, d_po);
+            ok = cudaDeviceSynchronize() == cudaSuccess;
+            if (ok)
+            {
+                bb.resize((size_t)n_ps * 5);
+                ok = cudaMemcpy(bb.data(), d_bbox, bbox_b, cudaMemcpyDeviceToHost) == cudaSuccess;
+            }
+        }
+        cudaFree(d_pt); cudaFree(d_ps); cudaFree(d_po);
+        cudaFree(d_spec3); cudaFree(d_iat3); cudaFree(d_ibf3);
+        if (!ok) return false;
+
+        hits.assign(n_ps, 0);
+        wrects.assign(n_ps, make_float4(2.f, 2.f, -2.f, -2.f));
+        const float cells = std::sqrt((float)n_probe);
+        for (int i = 0; i < n_ps; ++i)
+        {
+            hits[i] = bb[(size_t)4 * n_ps + i];
+            const float4 fr = full_rects[i];
+            if (hits[i] <= 0 || !(fr.x <= fr.z)) continue;
+            float u0 = dec_pupil_host(bb[(size_t)2 * i]);
+            float v0 = dec_pupil_host(bb[(size_t)2 * i + 1]);
+            float u1 = dec_pupil_host(bb[(size_t)2 * n_ps + 2 * i]);
+            float v1 = dec_pupil_host(bb[(size_t)2 * n_ps + 2 * i + 1]);
+            if (!(u0 <= u1 && v0 <= v1)) continue;
+            const float du = WINDOW_DILATE_CELLS * (fr.z - fr.x) / cells;
+            const float dv = WINDOW_DILATE_CELLS * (fr.w - fr.y) / cells;
+            wrects[i] = make_float4(std::max(-1.0f, u0 - du), std::max(-1.0f, v0 - dv),
+                                    std::min( 1.0f, u1 + du), std::min( 1.0f, v1 + dv));
+        }
+        return true;
+    };
+
+    // A windowed render takes its sampling decisions from the whole format.
+    if (windowed)
+        probe_target = ProbeTarget{ sensor_half_w * CULL_MARGIN, sensor_half_h * CULL_MARGIN,
+                                    fmt_w, fmt_h, 0, 0 };
     probe_cull_and_concentrate();
+
+    // Windowed + concentrated: trace only the part of each rect that can
+    // reach the window.
+    std::vector<int2>   win_budgets;
+    std::vector<float4> win_keep;
+    if (windowed && want_conc && probe_ok && rect_ready && ps_rects.size() == (size_t)n_ps)
+    {
+        win_budgets = full_budgets_for(ps_rects);
+        win_keep    = ps_rects;
+        std::vector<int>    hits;
+        std::vector<float4> wrects;
+        if (window_probe(ps_rects, hits, wrects))
+            window_keep(ps_rects, wrects, hits, win_keep, win_budgets);
+        if (out_stats != nullptr)
+        {
+            if (!hits.empty()) out_stats->ps_hits = hits;
+            out_stats->ps_rect.assign((size_t)n_ps * 4, 0.0f);
+            for (int i = 0; i < n_ps; ++i)
+            {
+                out_stats->ps_rect[4 * i + 0] = win_keep[i].x;
+                out_stats->ps_rect[4 * i + 1] = win_keep[i].y;
+                out_stats->ps_rect[4 * i + 2] = win_keep[i].z;
+                out_stats->ps_rect[4 * i + 3] = win_keep[i].w;
+            }
+        }
+    }
 
     // Concentration params for the real launch (rects == nullptr when off).
     ConcParams conc;
-    if (rect_ready)
+    if (rect_ready && !win_budgets.empty())
     {
-        conc.rects       = static_cast<const float4*>(cache.d_ps_rect);
-        conc.mask        = resolve_pupil_mask(lens, sampler_p);
-        conc.jitter      = sampler_p.pupil_jitter;
-        conc.seed_offset = (unsigned)sampler_p.jitter_seed * 1000003u;
-        const int nr     = std::max(1, (int)std::floor(std::sqrt((double)n_grid)));
-        conc.nr_lattice  = nr;
-        conc.n_r         = (sampler_p.pupil_jitter == 2) ? n_grid : nr * nr;
-        const float N    = (float)config.ray_grid;
-        const float a_ref = 4.0f * (float)n_grid / (N * N);   // mask area, grid-measured
-        conc.area_norm   = 1.0f / (a_ref * (float)conc.n_r);
-
-        // Per-(pair, source) adaptive sample budgets.
-        // Each concentrated ps draws a sample COUNT scaled to its survivor-rect
-        // area: raw = boost * n_grid * |R_i| / A_ref = boost * n_grid * (rect's
-        // fraction of the pupil mask). Budgets are floored for visibility,
-        // capped at n_grid, and rounded to a 256-thread block. Reweighting by
-        // |R| * inv_aref / n_r_ps keeps the estimator unbiased. Invalid rects
-        // retain the uniform full-pupil budget.
+        set_conc_base(conc);
+        conc.budgets  = upload_budgets(win_budgets);
+        conc.inv_aref = 1.0f / a_ref;
+        std::vector<KeepMap> maps(n_ps);
+        for (int i = 0; i < n_ps; ++i)
+            maps[i] = make_keep_map(ps_rects[i], win_keep[i], win_budgets[i]);
+        if (ensure(cache.d_ps_keep, cache.ps_keep_bytes, (size_t)n_ps * sizeof(KeepMap), "d_ps_keep")
+            && cudaMemcpy(cache.d_ps_keep, maps.data(), (size_t)n_ps * sizeof(KeepMap),
+                          cudaMemcpyHostToDevice) == cudaSuccess)
+            conc.keep = static_cast<const KeepMap*>(cache.d_ps_keep);
+        if (conc.budgets == nullptr || conc.keep == nullptr)
+            conc = ConcParams{};                             // upload failed: full pupil
+        if (out_stats != nullptr)
+        {
+            out_stats->ps_budget.resize(n_ps);
+            for (int i = 0; i < n_ps; ++i) out_stats->ps_budget[i] = win_budgets[i].x;
+        }
+    }
+    else if (rect_ready)
+    {
+        set_conc_base(conc);
         if (config.adaptive_sample_budgets && ps_rects.size() == (size_t)n_ps)
         {
-            std::vector<int2> budgets(n_ps, make_int2(conc.n_r, conc.nr_lattice));
-            const float boost   = std::max(1.0f, config.adaptive_density_boost);
-            int   floor_s = std::max(256, config.adaptive_min_samples);
-            floor_s = ((floor_s + 255) / 256) * 256;                 // 256-block multiple
-            const int floor_nr = std::max(1, (int)std::lround(std::sqrt((double)floor_s)));
-            for (int i = 0; i < n_ps; ++i)
-            {
-                const float4 r = ps_rects[i];
-                if (!(r.x <= r.z)) continue;                         // invalid rect -> uniform (unused)
-                const float area = (r.z - r.x) * (r.w - r.y);        // |R_i|, grid-consistent
-                const float raw  = boost * (float)n_grid * area / a_ref;
-                if (sampler_p.pupil_jitter == 2)                     // Halton
-                {
-                    int b = (int)std::ceil((double)raw);
-                    b = ((b + 255) / 256) * 256;                     // whole 256-blocks
-                    b = std::max(floor_s, std::min(b, n_grid));
-                    budgets[i] = make_int2(b, conc.nr_lattice);
-                }
-                else                                                 // lattice (jitter 0/1)
-                {
-                    int nr_ps = (int)std::lround(std::sqrt((double)std::max(0.0f, raw)));
-                    nr_ps = std::max(floor_nr, std::min(nr_ps, conc.nr_lattice));
-                    budgets[i] = make_int2(nr_ps * nr_ps, nr_ps);
-                }
-            }
+            const std::vector<int2> budgets = adaptive_budgets(ps_rects);
             if (out_stats != nullptr)
             {
                 out_stats->ps_budget.resize(n_ps);
                 for (int i = 0; i < n_ps; ++i) out_stats->ps_budget[i] = budgets[i].x;
             }
-            if (ensure(cache.d_ps_budget, cache.ps_budget_bytes,
-                       (size_t)n_ps * sizeof(int2), "d_ps_budget")
-                && cudaMemcpy(cache.d_ps_budget, budgets.data(),
-                              (size_t)n_ps * sizeof(int2),
-                              cudaMemcpyHostToDevice) == cudaSuccess)
+            if (const int2* d_b = upload_budgets(budgets))
             {
-                conc.budgets  = static_cast<const int2*>(cache.d_ps_budget);
+                conc.budgets  = d_b;
                 conc.inv_aref = 1.0f / a_ref;
             }
         }

@@ -15,11 +15,26 @@
 #include "source_map.h"
 #include "spectral.h"
 
+#include <algorithm>
 #include <cmath>
 #include <cstdio>
 #include <limits>
 #include <string>
 #include <vector>
+
+namespace {
+
+// Copy a window out of a full-format (w-wide) layer.
+std::vector<float> crop_window(const std::vector<float>& full, int w,
+                               int wx, int wy, int ww, int wh)
+{
+    std::vector<float> out((size_t)ww * wh);
+    for (int y = 0; y < wh; ++y)
+        std::copy_n(&full[(size_t)(wy + y) * w + wx], ww, &out[(size_t)y * ww]);
+    return out;
+}
+
+} // namespace
 
 bool render_source_flare(int width, int height,
                          const float*            offsets,
@@ -27,7 +42,8 @@ bool render_source_flare(int width, int height,
                          const OpticalSystem&    lens,
                          const LensCalibration&  calib,
                          const PointFlareConfig& cfg,
-                         FlareBuffers&           out)
+                         FlareBuffers&           out,
+                         const RenderWindow*     window)
 {
     if (width <= 0 || height <= 0) {
         fprintf(stderr, "SourceFlareRenderer: width and height must be positive\n");
@@ -53,9 +69,22 @@ bool render_source_flare(int width, int height,
         fprintf(stderr, "SourceFlareRenderer: image has too many pixels\n");
         return false;
     }
+    // Output buffers cover [wx, wx+ww) x [wy, wy+wh) of the format.
+    int wx = 0, wy = 0, ww = w, wh = h;
+    if (window != nullptr) {
+        if (window->w <= 0 || window->h <= 0 || window->x < 0 || window->y < 0
+            || window->w > w - window->x || window->h > h - window->y) {
+            fprintf(stderr, "SourceFlareRenderer: render window must lie within the format\n");
+            return false;
+        }
+        wx = window->x; wy = window->y; ww = window->w; wh = window->h;
+    }
+    const bool   windowed = (ww != w || wh != h);
+    const size_t wnpx     = (size_t)ww * wh;
+
     FlareBuffers next;
 
-    std::vector<float> ghost_r(npx, 0.0f), ghost_g(npx, 0.0f), ghost_b(npx, 0.0f);
+    std::vector<float> ghost_r(wnpx, 0.0f), ghost_g(wnpx, 0.0f), ghost_b(wnpx, 0.0f);
 
     // source_x/y are screen/image-space coordinates ([0,1], 0.5 = optical axis).
     // Solved to a field angle by tracing (source_map.h): the angle whose beam
@@ -126,7 +155,7 @@ bool render_source_flare(int width, int height,
     next.has_stats = cfg.collect_stats;
     GhostRenderStats* stats_ptr = cfg.collect_stats ? &next.stats : nullptr;
     if (!render_ghost_pipeline(lens, calib, sources,
-                               w, h, w, h, 0, 0,
+                               ww, wh, w, h, -wx, -wy,
                                ghost_r.data(), ghost_g.data(), ghost_b.data(),
                                cfg, &cuda_error, aov_ptr, stats_ptr)) {
         fprintf(stderr, "SourceFlareRenderer: CUDA error: %s\n", cuda_error.c_str());
@@ -146,6 +175,11 @@ bool render_source_flare(int width, int height,
                              w, h, w, h, eff_half_w_pf, eff_half_h_pf, cfg,
                              sb_r.data(), sb_g.data(), sb_b.data(), &sb_err))
         {
+            if (windowed) {
+                sb_r = crop_window(sb_r, w, wx, wy, ww, wh);
+                sb_g = crop_window(sb_g, w, wx, wy, ww, wh);
+                sb_b = crop_window(sb_b, w, wx, wy, ww, wh);
+            }
             next.starburst_r = std::move(sb_r);
             next.starburst_g = std::move(sb_g);
             next.starburst_b = std::move(sb_b);
@@ -166,6 +200,11 @@ bool render_source_flare(int width, int height,
                         w, h, w, h, eff_half_w_pf, eff_half_h_pf, cfg,
                         ve_r.data(), ve_g.data(), ve_b.data(), &ve_err))
         {
+            if (windowed) {
+                ve_r = crop_window(ve_r, w, wx, wy, ww, wh);
+                ve_g = crop_window(ve_g, w, wx, wy, ww, wh);
+                ve_b = crop_window(ve_b, w, wx, wy, ww, wh);
+            }
             next.veil_r = std::move(ve_r);
             next.veil_g = std::move(ve_g);
             next.veil_b = std::move(ve_b);
@@ -184,10 +223,10 @@ bool render_source_flare(int width, int height,
     // stand the wall off the frame edge and the fold would land out of view.
     if (cfg.gate.enabled)
     {
-        std::vector<float> ga_r(npx, 0.0f), ga_g(npx, 0.0f), ga_b(npx, 0.0f);
+        std::vector<float> ga_r(wnpx, 0.0f), ga_g(wnpx, 0.0f), ga_b(wnpx, 0.0f);
         std::string ga_err;
         if (render_gate(lens, calib, sources,
-                        w, h, w, h, 0, 0, eff_half_w_pf, eff_half_h_pf, cfg,
+                        ww, wh, w, h, -wx, -wy, eff_half_w_pf, eff_half_h_pf, cfg,
                         ga_r.data(), ga_g.data(), ga_b.data(), &ga_err))
         {
             next.gate_r = std::move(ga_r);
@@ -201,8 +240,10 @@ bool render_source_flare(int width, int height,
         }
     }
 
-    next.width = w;
-    next.height = h;
+    next.width = ww;
+    next.height = wh;
+    next.x0 = wx;
+    next.y0 = wy;
     out = std::move(next);
     return true;
 }

@@ -47,6 +47,8 @@ inline py::dict flare_buffers_to_dict(FlareBuffers&& b)
     py::dict d;
     d["width"]   = b.width;
     d["height"]  = b.height;
+    d["x0"]      = b.x0;   // buffer origin in the format
+    d["y0"]      = b.y0;
     d["ghost_r"] = view_vector_moved(std::move(b.ghost_r), b.height, b.width);
     d["ghost_g"] = view_vector_moved(std::move(b.ghost_g), b.height, b.width);
     d["ghost_b"] = view_vector_moved(std::move(b.ghost_b), b.height, b.width);

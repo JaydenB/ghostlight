@@ -403,6 +403,7 @@ class OpticalSystem(_OpticalSystem):
         config: PointFlareConfig,
         *,
         calib: Optional[LensCalibration] = None,
+        window: Optional[tuple] = None,
     ) -> dict:
         """Render ghost flares from an extended source sampled as angular offsets.
 
@@ -413,9 +414,12 @@ class OpticalSystem(_OpticalSystem):
                  subset of those weights to accumulate a progressive chunk
                  (results are linear, so chunk sums equal a single full call).
                  See ghostlight.source_sampling for shape samplers.
+        window:  optional (x, y, w, h) sub-rectangle of the format in raster
+                 pixels (row 0 at the top) to render instead of the whole frame.
 
         Returns a dict of float32 numpy arrays: ghost_r/g/b (and starburst_r/g/b
-        when DiffractionConfig.starburst is set).
+        when DiffractionConfig.starburst is set), sized to the window when one
+        is given; "x0"/"y0" are the buffers' origin in the format.
         """
         import numpy as np
 
@@ -426,7 +430,9 @@ class OpticalSystem(_OpticalSystem):
                 "of [d_angle_x, d_angle_y, weight] rows with N >= 1"
             )
         cal = calib if calib is not None else self.calibration()
-        return _render_source_flare(arr, width, height, self, cal, config)
+        if window is None:
+            return _render_source_flare(arr, width, height, self, cal, config)
+        return _render_source_flare(arr, width, height, self, cal, config, tuple(window))
 
     def render_psf(
         self,

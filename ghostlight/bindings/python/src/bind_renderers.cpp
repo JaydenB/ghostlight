@@ -16,7 +16,9 @@
 
 #include <cmath>
 #include <limits>
+#include <optional>
 #include <string>
+#include <tuple>
 
 // cudaGetDeviceCount resolved at link time from ghostlight_core's static CUDA runtime.
 extern "C" int cudaGetDeviceCount(int*);
@@ -106,12 +108,25 @@ void bind_renderers(py::module_& m)
     // config.source_x/source_y, each weighted by its quadrature weight.
     // Weights summing to 1 average an extended source; a subset of those
     // weights renders a partial (progressive) accumulation chunk.
+    //
+    // window: optional (x, y, w, h) sub-rectangle of the format in raster
+    // pixels (row 0 at the top); buffers then cover only that rectangle, with
+    // its origin in "x0"/"y0".
     m.def("render_source_flare",
         [](FloatArray offsets, int w, int h,
            const OpticalSystem&       lens,
            const LensCalibration&  calib,
-           const PointFlareConfig& cfg) -> py::dict
+           const PointFlareConfig& cfg,
+           std::optional<std::tuple<int, int, int, int>> window) -> py::dict
         {
+            RenderWindow win;
+            if (window) {
+                std::tie(win.x, win.y, win.w, win.h) = *window;
+                if (win.w <= 0 || win.h <= 0 || win.x < 0 || win.y < 0
+                    || win.w > w - win.x || win.h > h - win.y)
+                    throw py::value_error("render_source_flare: window must be (x, y, w, h) "
+                                          "with a positive size, lying within the format");
+            }
             require_positive_dimensions("render_source_flare", w, h);
             if (offsets.ndim() != 2 || offsets.shape(1) != 3 || offsets.shape(0) < 1)
                 throw py::value_error("render_source_flare: offsets must be a (N, 3) "
@@ -125,13 +140,15 @@ void bind_renderers(py::module_& m)
             bool ok;
             {
                 py::gil_scoped_release nogil;   // let the caller's UI thread run during the GPU render
-                ok = render_source_flare(w, h, offsets.data(), n, lens, calib, cfg, out);
+                ok = render_source_flare(w, h, offsets.data(), n, lens, calib, cfg, out,
+                                         window ? &win : nullptr);
             }
             if (!ok)
                 throw std::runtime_error("render_source_flare: CUDA error");
             return flare_buffers_to_dict(std::move(out));
         },
-        "offsets"_a, "width"_a, "height"_a, "lens"_a, "calibration"_a, "config"_a);
+        "offsets"_a, "width"_a, "height"_a, "lens"_a, "calibration"_a, "config"_a,
+        "window"_a = py::none());
 
     // ----------------------------------------------------------- PSFCellStatus
     py::enum_<PSFCellStatus>(m, "PSFCellStatus")
@@ -362,6 +379,15 @@ void bind_renderers(py::module_& m)
             // Row-major d(landing_mm)/d(angle_rad): [dx/dax, dx/day, dy/dax, dy/day].
             d["jacobian"]    = py::make_tuple(sm.J[0], sm.J[1], sm.J[2], sm.J[3]);
             d["probe_evals"] = sm.probe_evals;
+            // Which path produced the answer, for the scrub audit.
+            static const char* const kBranch[] = {
+                "ATTEMPT1", "ATTEMPT2", "ATTEMPT3", "BEST_ITERATE",
+                "CONTINUED_ANCHOR", "CONTINUED_AXIS", "FALLBACK"};
+            d["branch"]           = kBranch[static_cast<int>(sm.branch)];
+            d["attempt_res"]      = py::make_tuple(sm.attempt_res[0], sm.attempt_res[1],
+                                                   sm.attempt_res[2]);
+            d["have_anchor"]      = sm.have_anchor;
+            d["anchor_radius_mm"] = sm.anchor_radius;
             // Where the solved angle puts the source on screen — the forward
             // direction every splatted layer uses.
             float sx = 0.0f, sy = 0.0f;
