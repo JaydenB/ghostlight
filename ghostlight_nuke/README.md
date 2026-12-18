@@ -64,8 +64,8 @@ Inputs: **plate** (optional) and **source** (optional, for per-pixel mode: what 
 - **exposure, colour**. One light: exposure 0 is a light whose direct image would sum to 1e5 on the lens axis. Off axis the
   lens vignettes it and the ghosts follow the lens's own transmission, so a light panned in from far off frame fades in
   smoothly (before 2026-12-04 the ghosts were divided by the light's own vignetted direct beam and flashed at the frame edge).
-- **Flare types**: every element on one list, each with on / off, solo and gain (below). The soft whites have a **tool
-  marks** slider under them; the matte box / barn door flare a **preset** menu.
+- **Flare types**: every element on one list, each with on / off, solo and gain (below). The matte box / barn door
+  flare has a **preset** menu.
 - **film back, IR-cut filter, f-stop, focus distance, blades, rotation**. (The IR-cut filter serves the edge flare, the
   barrel's flares and the matte box flare.) Focus distance is in metres, 0 = infinity; picking an anamorphic
   sets 3 m (other lenses infinity; a focus you set is kept). The light is at infinity, so focusing closer defocuses it. An
@@ -291,8 +291,8 @@ gives two images, a sharp one and a soft white, each with its own checkbox, solo
 - **Soft white** (one in each section): what the ground bevel, or the rough metal, scatters instead: a wide, soft glow with
   a dark hole near the light. It works on its own, with its section's sharp image off. The bevel's soft white is gone by
   f/4 on a Helios: stopping down blocks the light that enters at the glass's edge.
-- **tool marks** (under each soft white, 0 to 1, default 0 = as released): dissolves the soft white from an even glow into
-  thousands of tiny rainbows, each pointing back at the light (as a Cooke Anamorphic/i SF 32's barrel shows). The rough
+- **soft white tool marks** (in each section of the Barrel tab, 0 to 1, default 0 = as released): dissolves the soft white from an even glow into
+  thousands of tiny rainbows, each pointing back at the light. The rough
   metal's and the ground bevel's scatter as fixed facets 30 um across, each traced exactly from the light at three
   wavelengths, so the texture holds still as the light moves; the node keeps the glints and their smooth equal apart and
   adds glow + m x marks, so moving the slider renders nothing (above 0 the first render also traces the facets).

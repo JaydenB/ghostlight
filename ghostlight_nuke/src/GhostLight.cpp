@@ -428,7 +428,7 @@ class GhostLight : public Iop {
     Bool_knob(f, &_loopsSoft, "loops_soft", "barrel loops soft white");
     SetFlags(f, Knob::STARTLINE);
     Tooltip(f, "A wide, soft white glow: the light the rough metal scatters instead of mirroring (more of it as the Barrel tab's 'satin' goes up). "
-               "The same render as the loops: with the loops on, switching it renders nothing new. 'tool marks' dissolves it into tiny rainbows.");
+               "The same render as the loops: with the loops on, switching it renders nothing new. The Barrel tab's 'soft white tool marks' dissolves it into tiny rainbows.");
     Bool_knob(f, &_solo[eLoopsSoft], "loops_soft_solo", "solo");
     ClearFlags(f, Knob::STARTLINE);
     Tooltip(f, kSoloTip);
@@ -436,10 +436,6 @@ class GhostLight : public Iop {
     ClearFlags(f, Knob::STARTLINE);
     SetRange(f, 0, 4);
     Tooltip(f, "Brightness of the barrel loops' soft white (1 = as traced).");
-    Float_knob(f, &_loopsSoftMarks, "loops_soft_marks", "tool marks");
-    SetFlags(f, Knob::STARTLINE);
-    SetRange(f, 0, 1);
-    Tooltip(f, "Dissolves the soft white from an even glow (0, as released) to tool marks (1): thousands of tiny rainbows, each pointing back at the light. The machined metal of the front bezel is a patchwork of facets a few hundredths of a millimetre across, each with its own fixed tilt; each throws one sharp glint, and its roughness spreads that glint into a short spectrum. A real lens's soft white up close is usually somewhere between. Leaving 0 renders the barrel loops once more; any other change renders nothing.");
     Bool_knob(f, &_lip, "lip_ring", "Lip Ring");
     SetFlags(f, Knob::STARTLINE);
     Tooltip(f, "Lip Ring: a rainbow ring centred on the lens, not on the light, with a dark disc inside it. The disc grows as the iris closes "
@@ -473,7 +469,7 @@ class GhostLight : public Iop {
     Bool_knob(f, &_bevelSoft, "bevel_soft", "Soviet ring soft white");
     SetFlags(f, Knob::STARTLINE);
     Tooltip(f, "A wide, soft white glow round the light with a dark hole near it: the light the ground bevel scatters instead of bending. "
-               "The same render as the Soviet ring: with the ring on, switching it renders nothing new. 'tool marks' dissolves it into tiny rainbows.");
+               "The same render as the Soviet ring: with the ring on, switching it renders nothing new. The Barrel tab's 'soft white tool marks' dissolves it into tiny rainbows.");
     Bool_knob(f, &_solo[eBevelSoft], "bevel_soft_solo", "solo");
     ClearFlags(f, Knob::STARTLINE);
     Tooltip(f, kSoloTip);
@@ -481,10 +477,6 @@ class GhostLight : public Iop {
     ClearFlags(f, Knob::STARTLINE);
     SetRange(f, 0, 4);
     Tooltip(f, "Brightness of the Soviet ring's soft white (1 = as traced).");
-    Float_knob(f, &_bevelSoftMarks, "bevel_soft_marks", "tool marks");
-    SetFlags(f, Knob::STARTLINE);
-    SetRange(f, 0, 1);
-    Tooltip(f, "Dissolves the soft white from an even glow (0, as released) to tool marks (1): thousands of tiny rainbows, each pointing back at the light. The ground bevel is a patchwork of facets a few hundredths of a millimetre across, each with its own fixed tilt; each throws one sharp glint, and its roughness spreads that glint into a short spectrum. A real lens's soft white up close is usually somewhere between. Leaving 0 renders the Soviet ring once more; any other change renders nothing.");
     Bool_knob(f, &_box, "box_flare", "matte box / barn doors");
     SetFlags(f, Knob::STARTLINE);
     Tooltip(f, "Matte box and barn door flare. A matte box: soft bands of light, sometimes rainbow, along the frame's edges, "
@@ -811,6 +803,10 @@ class GhostLight : public Iop {
     SetRange(f, 0, 10);
     ClearFlags(f, Knob::STARTLINE);
     Tooltip(f, "Another lens: the same streaks, laid out differently.");
+    Float_knob(f, &_loopsSoftMarks, "loops_soft_marks", "soft white tool marks");
+    SetFlags(f, Knob::STARTLINE);
+    SetRange(f, 0, 1);
+    Tooltip(f, "Dissolves the soft white from an even glow (0, as released) to tool marks (1): thousands of tiny rainbows, each pointing back at the light. The machined metal of the front bezel is a patchwork of facets a few hundredths of a millimetre across, each with its own fixed tilt; each throws one sharp glint, and its roughness spreads that glint into a short spectrum. A real lens's soft white up close is usually somewhere between. Leaving 0 renders the barrel loops once more; any other change renders nothing.");
     Divider(f, "Lip Ring");
     Float_knob(f, &_lipSize, "lip_size", "lip size");
     SetRange(f, 0.6, 1.0);
@@ -827,6 +823,10 @@ class GhostLight : public Iop {
     SetRange(f, 30, 55);
     Tooltip(f, "The bevel's angle: it sets the size of the ring. A steeper bevel bends the light further: a larger ring. Most are "
                "ground near 45 degrees.");
+    Float_knob(f, &_bevelSoftMarks, "bevel_soft_marks", "soft white tool marks");
+    SetFlags(f, Knob::STARTLINE);
+    SetRange(f, 0, 1);
+    Tooltip(f, "Dissolves the soft white from an even glow (0, as released) to tool marks (1): thousands of tiny rainbows, each pointing back at the light. The ground bevel is a patchwork of facets a few hundredths of a millimetre across, each with its own fixed tilt; each throws one sharp glint, and its roughness spreads that glint into a short spectrum. A real lens's soft white up close is usually somewhere between. Leaving 0 renders the Soviet ring once more; any other change renders nothing.");
     Tab_knob(f, "Matte box");
     Named_Text_knob(f, "box_note", "", "In front of the lens: a matte box, its barn doors or its flags.<br>On / off, gain and the presets: the GhostLight tab.");
     Enumeration_knob(f, &_boxKind, glw::kWallKinds, "box_kind", "walls");
