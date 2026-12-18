@@ -424,11 +424,16 @@ ghostlight_designer/     Desktop optical-design and flare-rendering application
 ghostlight_viewport/     Reusable PySide6/OpenGL lens viewport
 lenses/                  Lens schema, tools, and prescription collection
 validation/              Numerical oracles, golden references, and render gates
+ghostlight_nuke/         Nuke plugin (C++; CUDA, Metal, CPU), built on its own
 build_dev.ps1            Fast Windows native-development build
 ```
 
-A Nuke integration is **not implemented yet** and is not part
-of the current build.
+A Nuke plugin lives in [`ghostlight_nuke/`](ghostlight_nuke/). It is built and
+installed on its own (its README), with its own copy of the optics; it is not
+part of the engine's build and does not use the engine yet. Porting its features
+into the engine and the Designer is planned in
+[`ghostlight_nuke/PORT.md`](ghostlight_nuke/PORT.md); the first step
+(`ghostlight/src/nuke_bridge.h`, the engine's lens as the node's lens data) is in.
 
 ## Lineage
 

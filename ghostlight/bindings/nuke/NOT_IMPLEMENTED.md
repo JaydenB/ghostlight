@@ -1,9 +1,16 @@
-# Nuke node — not implemented
+# Nuke node — not implemented on the engine yet
 
-There is no Nuke integration yet. This directory is a placeholder so the intent
-is visible in the repo, and so the note below is not lost.
+A Nuke node now exists in [`ghostlight_nuke/`](../../../ghostlight_nuke/): a
+standalone C++ plugin (CUDA on Linux, Metal on macOS, CPU everywhere) with its
+own copy of the optics. It is not built on this engine. Moving its features into
+the engine and the Designer, and then driving the engine from a Nuke node, is
+planned step by step in [`ghostlight_nuke/PORT.md`](../../../ghostlight_nuke/PORT.md).
+The first step is in: `src/nuke_bridge.h` writes a loaded `OpticalSystem` as the
+node's lens data.
 
-Nothing here is wired into the build. There is no stub in the bindings.
+An engine-backed node is still not implemented, and this directory still holds
+only this note: nothing here is wired into the build. The note below is the plan
+for that node, and the hook it describes is still the one to use.
 
 ---
 

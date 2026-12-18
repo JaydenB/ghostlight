@@ -44,6 +44,10 @@ desktop.ini
 # Local working notes and generated media
 # ---------------------------------------------------------------------------
 docs/
+# (but the Nuke plugin's design notes, linked from its README)
+!ghostlight_nuke/docs/
+# the Nuke plugin's Mac build (./build.sh: build/ above, its test runner here)
+ghostlight_nuke/bin/
 
 # Generated validation reports and figures (goldens are tracked separately).
 validation/artifacts/
