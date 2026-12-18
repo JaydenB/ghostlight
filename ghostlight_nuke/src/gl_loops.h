@@ -480,6 +480,18 @@ inline bool render(const glc::LensData& L, const Settings& S, Result& R, std::st
   Cone bev{za, ra, zr, rb, 1.0, 77, {}, 0};
   const double bl = std::hypot(zr - za, rb - ra), bn = (zr - za) / bl, bt = (rb - ra) / bl;   // its length up the slope; its normal's part away from the axis (and bt toward the light)
   const bf::Hood hood = bf::makeHood(B, T);
+  // the bevel's shade (2026-12-18; always on, the user's call): the front glass sits behind its retaining ring and the filter thread, the
+  // bezel just outside the bevel. Seen from a bevel point, the light can be behind that metal: the half of the bevel nearest
+  // the light is in its shade, so only the arc facing the frame's centre lights, swinging round the light as it moves, and
+  // less of it as the light goes further off axis. A point's light, traced back toward the light: lost on the bezel, the bore
+  // in front of it, or the cell the glass sits in (the bezel's last radius, from the vertex's plane to behind the bevel).
+  // INFERRED: the metal's shape is the barrel model's (model(): a Helios's, scaled to the front glass), not the lens's own.
+  std::vector<Cone> shadeBy(M.gap[0]);
+  if (!shadeBy.empty()) { double zb = zr; for (double z : zEdge) zb = std::max(zb, z + (zr - za)); shadeBy.push_back({M.z0 + 14.7 * T.sSA[0] / 14.599, std::max(rb + 1e-3, shadeBy.back().r1), zb + 0.5, std::max(rb + 1e-3, shadeBy.back().r1), 0.0, 0, {}, 0}); }
+  auto shaded = [&](const double p[3], const double d[3]) {
+    const double b[3] = {-d[0], -d[1], -d[2]}; for (const Cone& c : shadeBy) { double tb = 1e9; if (meets(c, p, b, tb)) return true; }
+    return false;
+  };
   // the direction of the light, and its disc
   const double tx = T.tX, ty = T.tY, tz = std::sqrt(std::max(1e-9, 1 - tx * tx - ty * ty)), sun = 0.5 * std::max(0.0f, B.lightSizeDeg) * M_PI / 180;
   const double D[3] = {tx, ty, tz}; double e1[3] = {tz, 0, -tx}; { const double l = std::hypot(tz, tx); e1[0] /= l; e1[2] /= l; }
@@ -537,7 +549,7 @@ inline bool render(const glc::LensData& L, const Settings& S, Result& R, std::st
           if (B.hood > 0 && !hood.passes(r.p[0] - tx / tz * lead, r.p[1] - ty / tz * lead, tx, ty)) continue;
           const double sa = sun * std::sqrt(rng.u()), sb = 2 * M_PI * rng.u(), ca = sa * std::cos(sb), cb = sa * std::sin(sb); double l = 0;
           for (int k = 0; k < 3; ++k) { r.d[k] = D[k] + ca * e1[k] + cb * e2[k]; l += r.d[k] * r.d[k]; } l = 1 / std::sqrt(l); for (double& v : r.d) v *= l;
-          if (bevel) { const double ci = -(n3[0] * r.d[0] + n3[1] * r.d[1] + n3[2] * r.d[2]); if (ci < 1e-4) continue; cell *= ci / r.d[2]; }   // (the light's share that meets a slanted face, per area of the front's plane)
+          if (bevel) { const double ci = -(n3[0] * r.d[0] + n3[1] * r.d[1] + n3[2] * r.d[2]); if (ci < 1e-4 || shaded(r.p, r.d)) continue; cell *= ci / r.d[2]; }   // (the light's share that meets a slanted face, per area of the front's plane)
           const double area = cell / (pdf[c] / cdf.back()) / double(n) * front * span / 3; const double l0 = rng.u(); const uint64_t keep = rng.s;
           for (int k = 0; k < 3; ++k) {
             const double f = (l0 + k) / 3 * span - 0.5, fc = std::min(std::max(f, 0.0), nL - 1.0), lam = sp.lam[0] + fc * band; double o[3]; kl(f, o);
@@ -622,7 +634,7 @@ inline bool render(const glc::LensData& L, const Settings& S, Result& R, std::st
               const double lead = P[2] - T.sZ[0];
               if (B.hood > 0 && !hood.passes(P[0] - tx / tz * lead, P[1] - ty / tz * lead, tx, ty)) continue;
               const double n3[3] = {ex * bn, ey * bn, -bt}, t1[3] = {ex * bt, ey * bt, bn}, t2[3] = {-ey, ex, 0};
-              const double ci = -(n3[0] * d[0] + n3[1] * d[1] + n3[2] * d[2]); if (ci < 1e-4) continue;
+              const double ci = -(n3[0] * d[0] + n3[1] * d[1] + n3[2] * d[2]); if (ci < 1e-4 || shaded(P, d)) continue;
               area = fm * fm * ci / d[2];
               for (int i = 0; i < 3; ++i) { rk.p[i] = P[i]; rk.d[i] = d[i]; }
               const int i0l = std::min(int(fc), T.nL - 2); const double al = fc - i0l;

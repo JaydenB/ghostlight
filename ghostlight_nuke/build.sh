@@ -36,6 +36,7 @@ T=(-std=c++17 -O2 -Isrc -mmacosx-version-min=13.1)
 clang++ $T tests/cli.cpp -o build/cli
 clang++ $T tests/scatter_cli.cpp -o build/scatter_cli
 clang++ $T tests/loops_cli.cpp -o build/loops_cli
+clang++ $T tests/bevel_shade_test.cpp -o build/bevel_shade_test
 clang++ $T tests/frame_test.cpp build/gl_metal.o build/gl_cpu.o $MF -o build/frame_test
 clang++ $T tests/hood_test.cpp build/gl_metal.o build/gl_cpu.o $MF -o build/hood_test
 clang++ $T tests/rings_test.cpp build/gl_metal.o build/gl_cpu.o $MF -o build/rings_test
@@ -68,6 +69,8 @@ echo "\n== the hood / matte box: never in the frame, deeper cuts more, every bac
 ./build/hood_test
 echo "\n== the metal aperture rings: light against a separate tracer, every backend, every lens"
 ./build/rings_test
+echo "\n== the Soviet ring: the barrel shades the bevel (on axis whole; off axis an arc on the axis side)"
+./build/bevel_shade_test
 echo "\n== the CUDA backend standing in for the GPU, run on the CPU (src/gl_cuda_emu.h): the same tests"
 clang++ -std=c++20 -O3 -DGL_CUDA_EMU -DGL_CUDA_EMU_AS_GPU -Isrc -x c++ -c src/gl_cuda.cu -o build/gl_cuda_emu.o
 clang++ -std=c++20 -O3 -Isrc tests/frame_test.cpp build/gl_cuda_emu.o build/gl_cpu.o -o build/frame_test_cuda

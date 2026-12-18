@@ -456,7 +456,8 @@ class GhostLight : public Iop {
     SetFlags(f, Knob::STARTLINE);
     Tooltip(f, "Soviet ring: a large ring centred on the light, red inside and blue outside: the big ring of a Helios. It needs the light in or near the frame. "
                "How: the front glass's edge is ground to a narrow bevel, a ring-shaped prism that bends the light entering there by nearly one angle "
-               "all round. Traced through this lens, from the same light, iris, focus, coatings and hood, in the same units as the ghosts. Single "
+               "all round. The metal in front of the glass shades the half of the bevel nearest the light, so off axis the ring is an arc "
+               "facing the lens's axis that swings round the light as it moves. Traced through this lens, from the same light, iris, focus, coatings and hood, in the same units as the ghosts. Single "
                "light only; on the CPU, under a second an HD frame on an M1 Pro. Details: the Barrel tab. The bevel is fitted on a Helios "
                "(44 degrees, 0.6 mm wide): an estimate for other lenses.");
     Bool_knob(f, &_solo[eBevel], "bevel_solo", "solo");

@@ -277,8 +277,9 @@ gives two images, a sharp one and a soft white, each with its own checkbox, solo
 
 - **Soviet ring** (the big ring of a Helios; called the front bevel ring before 2026-12-14): the edge of the front glass is
   ground to a narrow bevel (44 degrees, 0.6 mm wide). Light that enters there goes through a ring-shaped prism and is bent by nearly one angle all round (about 16 degrees on a Helios), so it
-  lands as one large ring centred on the light, dark inside, red on its inner edge and blue on its outer. How soft it is, is
-  the grind's. The **bevel** menu:
+  lands as one large ring centred on the light, dark inside, red on its inner edge and blue on its outer. The metal in front of
+  the glass shades the half of the bevel nearest the light, so off axis the ring is an arc facing the lens's axis that swings
+  round the light as it moves. How soft it is, is the grind's. The **bevel** menu:
   - **ground (smooth ring)**: even, softly edged.
   - **scratches across the bevel**: fine scratches from the edge inward (20 um apart) spread the light around the ring: wider,
     brighter, white in the middle.
@@ -314,6 +315,8 @@ metal's facets, its roughness, its marks and the bevel's two finishes are estima
 ![Soviet ring](ref/card_soviet_ring.png)
 
 ![Soviet ring: alone, and with soft white and veil](ref/gif_soviet_ring.gif)
+
+![The Soviet ring as the light moves off axis](ref/soviet_ring_shade.png)
 
 ![Barrel loops](ref/card_barrel_loops.png)
 
@@ -618,7 +621,8 @@ python3 dev/overnight.py --render build-linux/ghostlight_render --plate shot.exr
 | Metal light / ghost light, Helios, a light in the frame | f/2 0.0002, f/2.8 0.18, f/5.6 2.3, f/8 5.8 |
 | Aperture rings off vs the source before them: ghosts, starburst, body flare, 3 cases | identical within re-render noise (2e-6 of the peak) |
 | Aperture rings inside `libDDImage`: on = the node without + the metal's light x gain; gain renders nothing; motion blur | 1.1e-6; 1 ms; the metal's light kept to 0.1% |
-| Soviet ring (then the front bevel ring) vs a separate tracer (any surface may follow any other), Helios, both finishes x 2 lights | the ring's and the soft white's light within 9%, all of it two definitions of the direct beam (coatings 4%, where its edge is clipped 4%); 0.6% left |
+| Soviet ring, the barrel's shade (`tests/bevel_shade_test.cpp`), Helios f/2 seen whole | on axis whole and centred (0.2% of its radius); 10 degrees off axis 44% of the light left, its centre 0.56 of the radius toward the axis |
+| Soviet ring (then the front bevel ring; before the barrel's shade) vs a separate tracer (any surface may follow any other), Helios, both finishes x 2 lights | the ring's and the soft white's light within 9%, all of it two definitions of the direct beam (coatings 4%, where its edge is clipped 4%); 0.6% left |
 | Barrel loops vs that tracer, satin 0.25 and 0.6 um | loops and glow within 5% |
 | Soviet ring, barrel loops and their two soft whites inside `libDDImage`: on = the node without + each x its gain; soft white switches and gains; all on with gains 0, and all off; per pixel; hood + focus; motion blur | 5.7e-8; switching a soft white and the gains 1 ms (first frame 1.4 s); off = to the bit; energy 0.997 |
 | Every element's checkbox and solo inside `libDDImage`, Helios, at two lights (in the frame at f/2; just right of it at f/4), all ten on: the layers add up to the frame; each solo = its own layer; three solos add; clearing them = the frame; each checkbox off = the frame less its layer; a solo shows an unchecked element; every element shows at one of the lights | layers 1.2e-7; each solo to the bit, 2 ms (no render; the full frame 3.6-9.6 s); cleared to the bit; checkbox off 3e-7 of the frame; unchecked solo 2e-7 |
