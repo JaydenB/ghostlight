@@ -1,0 +1,308 @@
+{
+  "format": "ghostlight-optical",
+  "version": {
+    "major": 1,
+    "minor": 0
+  },
+  "metadata": {
+    "name": "Mir-1B 37mm f/2.8",
+    "description": "M42 - VOMZ Mir-1B (Mir-1V) 37mm f/2.8, 6 elements / 5 groups",
+    "focal_length_mm": 34.720837939090664,
+    "nominal_f_number": 2.8,
+    "status": "FITTED: the Flektogon patent (US 2,793,565) scaled to 37 mm, then altered for its flare (not the patent's own data)",
+    "base_prescription": "US2793565 example 1",
+    "coating_variant": "A",
+    "coating_era": "uncoated",
+    "ghostlight_nuke_preset": "Mir-1B 37mm f/2.8",
+    "data": "FITTED: the Flektogon patent (US 2,793,565) scaled to 37 mm, then altered for its flare (not the patent's own data)"
+  },
+  "glass_catalogue": {
+    "G_1p6224_60p3": {
+      "name": "G_1p6224_60p3",
+      "dispersion": {
+        "model": "abbe",
+        "nd": 1.6224,
+        "Vd": 60.3
+      }
+    },
+    "G_1p6051_42p2": {
+      "name": "G_1p6051_42p2",
+      "dispersion": {
+        "model": "abbe",
+        "nd": 1.6051,
+        "Vd": 42.2
+      }
+    },
+    "G_1p6583_51p0": {
+      "name": "G_1p6583_51p0",
+      "dispersion": {
+        "model": "abbe",
+        "nd": 1.6583,
+        "Vd": 51.0
+      }
+    },
+    "G_1p6645_35p9": {
+      "name": "G_1p6645_35p9",
+      "dispersion": {
+        "model": "abbe",
+        "nd": 1.6645,
+        "Vd": 35.9
+      }
+    },
+    "G_1p7588_26p7": {
+      "name": "G_1p7588_26p7",
+      "dispersion": {
+        "model": "abbe",
+        "nd": 1.7588,
+        "Vd": 26.7
+      }
+    },
+    "Mir_front_0": {
+      "name": "Mir_front_0",
+      "dispersion": {
+        "model": "abbe",
+        "nd": 1.902274347931598,
+        "Vd": 60.3
+      }
+    },
+    "Mir_front_1": {
+      "name": "Mir_front_1",
+      "dispersion": {
+        "model": "abbe",
+        "nd": 1.6697388184070203,
+        "Vd": 42.2
+      }
+    }
+  },
+  "optical_system": [
+    {
+      "type": "element",
+      "id": "5fc9f0e7-7202-4ff7-a381-7ed9db95ad9d",
+      "name": "front dispersive meniscus",
+      "transform": {
+        "position": {
+          "mode": "absolute",
+          "x": 0.0,
+          "y": 0.0,
+          "z": -60.63397601432978
+        }
+      },
+      "surfaces": [
+        {
+          "id": "7058f10a-ae95-4af0-8fd3-04438319a213",
+          "semi_aperture": 17.377615503361735,
+          "thickness": 3.2067898879556997,
+          "form": {
+            "type": "sphere",
+            "radius": 33.73957387435003
+          }
+        },
+        {
+          "id": "e699f5ef-5ff4-4cdd-b5e7-11eb1cb9d6c8",
+          "semi_aperture": 17.377615503361735,
+          "thickness": 25.312234742196708,
+          "form": {
+            "type": "sphere",
+            "radius": 19.897625355181844
+          }
+        }
+      ],
+      "materials": [
+        {
+          "glass": "Mir_front_0"
+        }
+      ]
+    },
+    {
+      "type": "element",
+      "id": "95acfbcb-b5e6-4bb0-b44f-35b57a193bd0",
+      "name": "collective singlet",
+      "transform": {
+        "position": {
+          "mode": "absolute",
+          "x": 0.0,
+          "y": 0.0,
+          "z": -34.3331255481974
+        }
+      },
+      "surfaces": [
+        {
+          "id": "5c81fe30-d53a-4b3f-a22f-8f34ffa3182d",
+          "semi_aperture": 9.38391237181534,
+          "thickness": 3.5814763848004403,
+          "form": {
+            "type": "sphere",
+            "radius": 19.523371722727752
+          }
+        },
+        {
+          "id": "207b4cde-b74d-4b54-a763-ef3f4ffa20a7",
+          "semi_aperture": 9.38391237181534,
+          "thickness": 1.8733069512623954,
+          "form": {
+            "type": "sphere",
+            "radius": 288.5667746364852
+          }
+        }
+      ],
+      "materials": [
+        {
+          "glass": "Mir_front_1"
+        }
+      ]
+    },
+    {
+      "type": "element",
+      "id": "64deb980-c6f8-4967-b097-622c993452e3",
+      "name": "cemented dispersive meniscus",
+      "transform": {
+        "position": {
+          "mode": "absolute",
+          "x": 0.0,
+          "y": 0.0,
+          "z": -29.21507294143711
+        }
+      },
+      "surfaces": [
+        {
+          "id": "c0b3a117-c36e-49a4-9f5e-2e06b638f6a5",
+          "semi_aperture": 7.993703131546399,
+          "thickness": 3.3747329307528497,
+          "form": {
+            "type": "sphere",
+            "radius": 13.37466824179427
+          }
+        },
+        {
+          "id": "5a9473dd-f23c-4b0e-a3eb-826e7b2d89c5",
+          "semi_aperture": 7.993703131546399,
+          "thickness": 1.1260694846178407,
+          "form": {
+            "type": "sphere",
+            "radius": 78.35220063220402
+          }
+        },
+        {
+          "id": "2cc43c9b-8315-49dd-9ac5-23be20635479",
+          "semi_aperture": 7.646150821479164,
+          "thickness": 2.6240199410076226,
+          "form": {
+            "type": "sphere",
+            "radius": 8.741019435733262
+          }
+        }
+      ],
+      "materials": [
+        {
+          "glass": "G_1p6583_51p0"
+        },
+        {
+          "glass": "G_1p6645_35p9"
+        }
+      ]
+    },
+    {
+      "type": "element",
+      "id": "5eaeeb96-9bf4-415d-919f-8f78054df46d",
+      "name": "Aperture Stop",
+      "transform": {
+        "position": {
+          "mode": "absolute",
+          "x": 0.0,
+          "y": 0.0,
+          "z": -20.20085800906869
+        }
+      },
+      "surfaces": [
+        {
+          "id": "216a4b47-dfdb-49e8-91f3-cefdf0ce6c16",
+          "semi_aperture": 6.318529497776443,
+          "thickness": 2.8116981884439287,
+          "form": {
+            "type": "sphere",
+            "radius": 0.0
+          },
+          "is_stop": true
+        }
+      ],
+      "materials": []
+    },
+    {
+      "type": "element",
+      "id": "bf7a5199-e638-41b5-b726-709faeec39df",
+      "name": "rear dispersive meniscus",
+      "transform": {
+        "position": {
+          "mode": "absolute",
+          "x": 0.0,
+          "y": 0.0,
+          "z": -18.925144706491423
+        }
+      },
+      "surfaces": [
+        {
+          "id": "6d05d976-a53a-4499-aa2f-255f2cc3e376",
+          "semi_aperture": 7.29859851141193,
+          "thickness": 1.1260694846178407,
+          "form": {
+            "type": "sphere",
+            "radius": -9.120622824371576
+          }
+        },
+        {
+          "id": "1f73303c-cee2-4354-8b78-2f8c47d8094d",
+          "semi_aperture": 7.29859851141193,
+          "thickness": 0.09383912371815338,
+          "form": {
+            "type": "sphere",
+            "radius": -19.97081117184621
+          }
+        }
+      ],
+      "materials": [
+        {
+          "glass": "G_1p7588_26p7"
+        }
+      ]
+    },
+    {
+      "type": "element",
+      "id": "16ff41ca-e35a-4a20-8d48-8f046302c7d4",
+      "name": "rear collective meniscus",
+      "transform": {
+        "position": {
+          "mode": "absolute",
+          "x": 0.0,
+          "y": 0.0,
+          "z": -17.47177491628286
+        }
+      },
+      "surfaces": [
+        {
+          "id": "0b58396f-0b8e-4d4c-8eb6-cac97cf665e9",
+          "semi_aperture": 8.688807751680867,
+          "thickness": 3.2357120067259557,
+          "form": {
+            "type": "sphere",
+            "radius": 126.9772985459653
+          }
+        },
+        {
+          "id": "f405023e-edb1-40a7-aec6-5699a769911a",
+          "semi_aperture": 8.688807751680867,
+          "thickness": 38.60221477557892,
+          "form": {
+            "type": "sphere",
+            "radius": -12.573035336419093
+          }
+        }
+      ],
+      "materials": [
+        {
+          "glass": "G_1p6224_60p3"
+        }
+      ]
+    }
+  ],
+  "pivots": []
+}

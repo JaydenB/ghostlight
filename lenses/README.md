@@ -28,6 +28,13 @@ coatings, and final image distances are reconstruction choices where the source
 does not publish them, and each file records that in its `metadata`. Files under
 `experiments/` are original designs and are labelled as such.
 
+Files with `metadata.ghostlight_nuke_preset` are the lenses of the Nuke plugin's
+lens menu (`ghostlight_nuke/`), under that menu name. Their `metadata.data` says
+how far to trust them: REAL (a published table), FITTED (a patent design altered
+for its flare), or DESIGNED (an original lens: the ten
+projector anamorphics in `experiments/`, a projection anamorphoser's patent glass
+in front of a taking lens).
+
 This directory holds designs only. The compact specimen the format
 examples below are drawn from, `example_doublet.lens`, is not a design --
 it exists to exercise every structural feature of the format at once -- so

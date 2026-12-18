@@ -1,0 +1,631 @@
+{
+  "format": "ghostlight-optical",
+  "version": {
+    "major": 1,
+    "minor": 0
+  },
+  "metadata": {
+    "name": "Projector anamorphic 135mm f/1.5 2.01x (135B: Schneider + Canon 85 f/1.5)",
+    "description": "Projector anamorphic 135mm f/1.5 2.01x (135B: Schneider + Canon 85 f/1.5)",
+    "focal_length_mm": 135.0,
+    "nominal_f_number": 1.5,
+    "squeeze": 2.01,
+    "sensor_mm": [
+      21.95,
+      18.458
+    ],
+    "status": "Edited lens data with Claude. An original design (round 1 of the projector-anamorphic set, 2026-12-15), not a production lens. REAL: the glass tables of Schneider projection anamorphoser (US 6,310,731) and of the Canon 85 f/1.5 design (JP S27-5233). ASSUMED: the pairing, each part's scale, the spacing, the f-number, a zero-power cylinder meniscus, power vertical (R 3.2 entrance-pupil diameters x 0.60). INFERRED: the anamorphoser's focusing gap, 163.09 mm, set so both meridians focus together at infinity. Paraxial f_y 135.00, f_x 67.17, squeeze 2.010. Clear apertures traced (full beams to 70% of the frame + 0.5 mm). Uncoated in the file; rendered with the node's Canon FD coatings, seed 2.",
+    "base_prescription": "Schneider projection anamorphoser (US 6,310,731) + Canon 85 f/1.5 design (JP S27-5233)",
+    "coating_variant": "A",
+    "coating_era": "uncoated",
+    "design": {
+      "key": "135B",
+      "name": "135B",
+      "f": 135.0,
+      "unit": "sch_cinelux",
+      "prime": "canon_85",
+      "fno": 1.5,
+      "coat": 2,
+      "gap": 6.0,
+      "null_cy": [
+        3.2,
+        0.25
+      ],
+      "vert": "plate R3.2",
+      "idea": "Canon FD",
+      "s_u": 2.4,
+      "plate_k": 0.6
+    },
+    "render_coating": {
+      "preset": "Canon FD",
+      "seed": 2
+    },
+    "ghostlight_nuke_preset": "Projector anamorphic 135mm f/1.5 2.01x (135B: Schneider + Canon 85 f/1.5)",
+    "data": "DESIGNED: an original lens, not a production one: a projection anamorphoser's patent glass in front of a taking lens (a patent table or a GhostLight Nuke design), spaced and focused by tools/anamorphic_design (round 1)"
+  },
+  "pivots": [],
+  "optical_system": [
+    {
+      "type": "element",
+      "id": "68a7c9d0-b060-4a2a-a9ad-3b0f06adf352",
+      "name": "L1",
+      "transform": {
+        "position": {
+          "mode": "absolute",
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        }
+      },
+      "surfaces": [
+        {
+          "id": "163b7a56-a882-4be9-b87d-d2eebc728785",
+          "semi_aperture": 61.53911168566939,
+          "thickness": 9.174102912009912,
+          "form": {
+            "type": "cylindrical",
+            "radius": -232.33415624665102,
+            "axis": "y"
+          },
+          "modifiers": [
+            {
+              "type": "coating",
+              "model": "simple",
+              "ar_layers": 0
+            }
+          ]
+        },
+        {
+          "id": "721c0025-8eca-47d2-bf7b-62cd22a65819",
+          "semi_aperture": 61.01586544928508,
+          "thickness": 17.660148105619083,
+          "form": {
+            "type": "cylindrical",
+            "radius": 114.67628640012391,
+            "axis": "y"
+          },
+          "modifiers": [
+            {
+              "type": "coating",
+              "model": "simple",
+              "ar_layers": 0
+            }
+          ]
+        },
+        {
+          "id": "f4712e34-153c-4505-8bd4-2eea7a8643e1",
+          "semi_aperture": 60.28350738120185,
+          "thickness": 163.09240332473283,
+          "form": {
+            "type": "cylindrical",
+            "radius": 200.22479605461632,
+            "axis": "y"
+          },
+          "modifiers": [
+            {
+              "type": "coating",
+              "model": "simple",
+              "ar_layers": 0
+            }
+          ]
+        }
+      ],
+      "materials": [
+        {
+          "glass": "135B_n1.5910_v61.00"
+        },
+        {
+          "glass": "135B_n1.7620_v27.20"
+        }
+      ]
+    },
+    {
+      "type": "element",
+      "id": "ddd99bd5-cc3d-40ab-a7f8-0ff392ed4d54",
+      "name": "L2",
+      "transform": {
+        "position": {
+          "mode": "absolute",
+          "x": 0.0,
+          "y": 0.0,
+          "z": 189.92665434236181
+        }
+      },
+      "surfaces": [
+        {
+          "id": "d9238af3-9e84-4a5e-80cd-f5754e84c112",
+          "semi_aperture": 53.18910953371286,
+          "thickness": 10.091513203210905,
+          "form": {
+            "type": "sphere",
+            "radius": 0.0
+          },
+          "modifiers": [
+            {
+              "type": "coating",
+              "model": "simple",
+              "ar_layers": 0
+            }
+          ]
+        },
+        {
+          "id": "d75c736d-3550-4c8f-b0bd-c5139e958a6a",
+          "semi_aperture": 52.910613150304926,
+          "thickness": 21.788494416023543,
+          "form": {
+            "type": "cylindrical",
+            "radius": 280.7275491075033,
+            "axis": "y"
+          },
+          "modifiers": [
+            {
+              "type": "coating",
+              "model": "simple",
+              "ar_layers": 0
+            }
+          ]
+        },
+        {
+          "id": "ea9bb13b-7cd6-40ef-bce7-487195b46316",
+          "semi_aperture": 52.40703011813709,
+          "thickness": 1.9112714400020652,
+          "form": {
+            "type": "cylindrical",
+            "radius": -280.7275491075033,
+            "axis": "y"
+          },
+          "modifiers": [
+            {
+              "type": "coating",
+              "model": "simple",
+              "ar_layers": 0
+            }
+          ]
+        }
+      ],
+      "materials": [
+        {
+          "glass": "135B_n1.7110_v30.30"
+        },
+        {
+          "glass": "135B_n1.7160_v53.80"
+        }
+      ]
+    },
+    {
+      "type": "element",
+      "id": "c4f1b8a1-d6d6-4174-81c4-00c6574cdd29",
+      "name": "L3",
+      "transform": {
+        "position": {
+          "mode": "absolute",
+          "x": 0.0,
+          "y": 0.0,
+          "z": 223.71793340159832
+        }
+      },
+      "surfaces": [
+        {
+          "id": "69569940-45df-48b2-b579-fa0eb8790416",
+          "semi_aperture": 51.75569977790741,
+          "thickness": 21.501803700023235,
+          "form": {
+            "type": "cylindrical",
+            "radius": 165.13385241617843,
+            "axis": "x"
+          },
+          "modifiers": [
+            {
+              "type": "coating",
+              "model": "simple",
+              "ar_layers": 0
+            }
+          ]
+        },
+        {
+          "id": "a1cf7a76-94a0-4085-8c04-c548634446bb",
+          "semi_aperture": 49.57230602692521,
+          "thickness": 5.7338143200061955,
+          "form": {
+            "type": "cylindrical",
+            "radius": 157.80781592344897,
+            "axis": "x"
+          },
+          "modifiers": [
+            {
+              "type": "coating",
+              "model": "simple",
+              "ar_layers": 0
+            }
+          ]
+        }
+      ],
+      "materials": [
+        {
+          "glass": "135B_n1.5168_v64.20"
+        }
+      ]
+    },
+    {
+      "type": "element",
+      "id": "a4ea6aa5-4e22-4583-bb51-69910782dee4",
+      "name": "L4",
+      "transform": {
+        "position": {
+          "mode": "absolute",
+          "x": 0.0,
+          "y": 0.0,
+          "z": 250.95355142162774
+        }
+      },
+      "surfaces": [
+        {
+          "id": "0f0320ed-ef09-4eb2-8f78-27c07253b033",
+          "semi_aperture": 48.487872797674264,
+          "thickness": 13.545278093714744,
+          "form": {
+            "type": "sphere",
+            "radius": 106.0401770765097
+          },
+          "modifiers": [
+            {
+              "type": "coating",
+              "model": "simple",
+              "ar_layers": 0
+            }
+          ]
+        },
+        {
+          "id": "d7ec839b-39d1-4e89-a784-441f464129df",
+          "semi_aperture": 47.784039200147106,
+          "thickness": 0.2580052970231379,
+          "form": {
+            "type": "sphere",
+            "radius": 1225.5251608599053
+          },
+          "modifiers": [
+            {
+              "type": "coating",
+              "model": "simple",
+              "ar_layers": 0
+            }
+          ]
+        }
+      ],
+      "materials": [
+        {
+          "glass": "135B_n1.6228_v56.90"
+        }
+      ]
+    },
+    {
+      "type": "element",
+      "id": "7eee6a5c-f0e7-4066-ba14-c35b647d7e0d",
+      "name": "L5",
+      "transform": {
+        "position": {
+          "mode": "absolute",
+          "x": 0.0,
+          "y": 0.0,
+          "z": 264.75683481236564
+        }
+      },
+      "surfaces": [
+        {
+          "id": "7dce07cf-41ec-4b94-a09d-b8ef648ea3fa",
+          "semi_aperture": 41.51346783984459,
+          "thickness": 10.965225123483362,
+          "form": {
+            "type": "sphere",
+            "radius": 56.761165345090355
+          },
+          "modifiers": [
+            {
+              "type": "coating",
+              "model": "simple",
+              "ar_layers": 0
+            }
+          ]
+        },
+        {
+          "id": "d2d800c8-0ada-427c-90c1-901931640405",
+          "semi_aperture": 40.61583255005177,
+          "thickness": 24.510503217198107,
+          "form": {
+            "type": "sphere",
+            "radius": 103.84713205181302
+          },
+          "modifiers": [
+            {
+              "type": "coating",
+              "model": "simple",
+              "ar_layers": 0
+            }
+          ]
+        },
+        {
+          "id": "289c9b1f-bd9d-48fd-be07-9130b978c6ae",
+          "semi_aperture": 31.807206255672916,
+          "thickness": 2.58005297023138,
+          "form": {
+            "type": "sphere",
+            "radius": -238.6548997464026
+          },
+          "modifiers": [
+            {
+              "type": "coating",
+              "model": "simple",
+              "ar_layers": 0
+            }
+          ]
+        },
+        {
+          "id": "74a424d8-7902-4593-afc0-9641ff9c9cf1",
+          "semi_aperture": 24.27122098541324,
+          "thickness": 13.65910396004848,
+          "form": {
+            "type": "sphere",
+            "radius": 32.50866742491539
+          },
+          "modifiers": [
+            {
+              "type": "coating",
+              "model": "simple",
+              "ar_layers": 0
+            }
+          ]
+        }
+      ],
+      "materials": [
+        {
+          "glass": "135B_n1.6385_v55.50"
+        },
+        {
+          "glass": "135B_n1.5163_v64.00"
+        },
+        {
+          "glass": "135B_n1.6889_v31.10"
+        }
+      ]
+    },
+    {
+      "type": "element",
+      "id": "0e37ae70-b2f8-4a4b-af5f-5270e9671d22",
+      "name": "Aperture Stop",
+      "transform": {
+        "position": {
+          "mode": "absolute",
+          "x": 0.0,
+          "y": 0.0,
+          "z": 316.471720083327
+        }
+      },
+      "surfaces": [
+        {
+          "id": "e23abdac-1be8-4ea8-8404-636715565e9c",
+          "semi_aperture": 23.2038226150191,
+          "form": {
+            "type": "sphere",
+            "radius": 0.0
+          },
+          "is_stop": true,
+          "thickness": 10.851399257149625
+        }
+      ],
+      "materials": []
+    },
+    {
+      "type": "element",
+      "id": "f6dd32e2-2f16-492d-8c4f-a28b4ecfacf6",
+      "name": "L7",
+      "transform": {
+        "position": {
+          "mode": "absolute",
+          "x": 0.0,
+          "y": 0.0,
+          "z": 327.32311934047664
+        }
+      },
+      "surfaces": [
+        {
+          "id": "b9fb6159-2275-4e6f-9cd7-2bef43d61cc7",
+          "semi_aperture": 23.65267722087295,
+          "thickness": 1.9350397276735345,
+          "form": {
+            "type": "sphere",
+            "radius": -39.99082103858639
+          },
+          "modifiers": [
+            {
+              "type": "coating",
+              "model": "simple",
+              "ar_layers": 0
+            }
+          ]
+        },
+        {
+          "id": "21584ae1-e505-454f-b879-1342ecfba76a",
+          "semi_aperture": 27.722032937060273,
+          "thickness": 13.287272796691607,
+          "form": {
+            "type": "sphere",
+            "radius": 73.78951494861745
+          },
+          "modifiers": [
+            {
+              "type": "coating",
+              "model": "simple",
+              "ar_layers": 0
+            }
+          ]
+        },
+        {
+          "id": "cdac2bbe-f5e5-4de7-8e13-0672b0f1e97e",
+          "semi_aperture": 27.95225038263654,
+          "thickness": 0.2580052970231405,
+          "form": {
+            "type": "sphere",
+            "radius": -56.761165345090355
+          },
+          "modifiers": [
+            {
+              "type": "coating",
+              "model": "simple",
+              "ar_layers": 0
+            }
+          ]
+        }
+      ],
+      "materials": [
+        {
+          "glass": "135B_n1.5317_v48.90"
+        },
+        {
+          "glass": "135B_n1.6584_v50.80"
+        }
+      ]
+    },
+    {
+      "type": "element",
+      "id": "4dcea138-45c1-4e5c-af84-caef4cfc65c8",
+      "name": "L8",
+      "transform": {
+        "position": {
+          "mode": "absolute",
+          "x": 0.0,
+          "y": 0.0,
+          "z": 342.8034371618649
+        }
+      },
+      "surfaces": [
+        {
+          "id": "138c5e07-5db0-41ef-888e-4e887b79fb7f",
+          "semi_aperture": 28.236733604323664,
+          "thickness": 7.740158910694138,
+          "form": {
+            "type": "sphere",
+            "radius": 193.50397276735347
+          },
+          "modifiers": [
+            {
+              "type": "coating",
+              "model": "simple",
+              "ar_layers": 0
+            }
+          ]
+        },
+        {
+          "id": "cb4b47da-0c9b-4f01-aa70-faa9f8b4cd6f",
+          "semi_aperture": 28.154303162687466,
+          "thickness": 67.9809749621134,
+          "form": {
+            "type": "sphere",
+            "radius": -109.13624064078735
+          },
+          "modifiers": [
+            {
+              "type": "coating",
+              "model": "simple",
+              "ar_layers": 0
+            }
+          ]
+        }
+      ],
+      "materials": [
+        {
+          "glass": "135B_n1.6385_v55.50"
+        }
+      ]
+    }
+  ],
+  "glass_catalogue": {
+    "135B_n1.5910_v61.00": {
+      "name": "nd 1.5910 Vd 61.00",
+      "dispersion": {
+        "model": "abbe",
+        "nd": 1.591,
+        "Vd": 61.0
+      }
+    },
+    "135B_n1.7620_v27.20": {
+      "name": "nd 1.7620 Vd 27.20",
+      "dispersion": {
+        "model": "abbe",
+        "nd": 1.762,
+        "Vd": 27.2
+      }
+    },
+    "135B_n1.7110_v30.30": {
+      "name": "nd 1.7110 Vd 30.30",
+      "dispersion": {
+        "model": "abbe",
+        "nd": 1.711,
+        "Vd": 30.3
+      }
+    },
+    "135B_n1.7160_v53.80": {
+      "name": "nd 1.7160 Vd 53.80",
+      "dispersion": {
+        "model": "abbe",
+        "nd": 1.716,
+        "Vd": 53.8
+      }
+    },
+    "135B_n1.5168_v64.20": {
+      "name": "nd 1.5168 Vd 64.20",
+      "dispersion": {
+        "model": "abbe",
+        "nd": 1.5168,
+        "Vd": 64.2
+      }
+    },
+    "135B_n1.6228_v56.90": {
+      "name": "nd 1.6228 Vd 56.90",
+      "dispersion": {
+        "model": "abbe",
+        "nd": 1.6228,
+        "Vd": 56.9
+      }
+    },
+    "135B_n1.6385_v55.50": {
+      "name": "nd 1.6385 Vd 55.50",
+      "dispersion": {
+        "model": "abbe",
+        "nd": 1.6385,
+        "Vd": 55.5
+      }
+    },
+    "135B_n1.5163_v64.00": {
+      "name": "nd 1.5163 Vd 64.00",
+      "dispersion": {
+        "model": "abbe",
+        "nd": 1.5163,
+        "Vd": 64.0
+      }
+    },
+    "135B_n1.6889_v31.10": {
+      "name": "nd 1.6889 Vd 31.10",
+      "dispersion": {
+        "model": "abbe",
+        "nd": 1.6889,
+        "Vd": 31.1
+      }
+    },
+    "135B_n1.5317_v48.90": {
+      "name": "nd 1.5317 Vd 48.90",
+      "dispersion": {
+        "model": "abbe",
+        "nd": 1.5317,
+        "Vd": 48.9
+      }
+    },
+    "135B_n1.6584_v50.80": {
+      "name": "nd 1.6584 Vd 50.80",
+      "dispersion": {
+        "model": "abbe",
+        "nd": 1.6584,
+        "Vd": 50.8
+      }
+    }
+  }
+}
