@@ -41,6 +41,7 @@ add_library(ghostlight_core STATIC
     src/gate_render.cu
     src/fft_cufft.cu
     src/optical_system.cpp
+    src/nuke_bridge.cpp
     src/trace.cpp
     src/ghost.cpp
     src/aperture_sdf.cpp
