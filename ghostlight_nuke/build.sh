@@ -69,7 +69,7 @@ echo "\n== the hood / matte box: never in the frame, deeper cuts more, every bac
 ./build/hood_test
 echo "\n== the metal aperture rings: light against a separate tracer, every backend, every lens"
 ./build/rings_test
-echo "\n== the Soviet ring: the barrel shades the bevel (on axis whole; off axis an arc on the axis side)"
+echo "\n== the Soviet ring: the retaining ring shades the bevel (on axis whole; a degree off axis a sharp half on the axis side)"
 ./build/bevel_shade_test
 echo "\n== the CUDA backend standing in for the GPU, run on the CPU (src/gl_cuda_emu.h): the same tests"
 clang++ -std=c++20 -O3 -DGL_CUDA_EMU -DGL_CUDA_EMU_AS_GPU -Isrc -x c++ -c src/gl_cuda.cu -o build/gl_cuda_emu.o

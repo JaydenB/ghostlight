@@ -28,6 +28,7 @@
 // Units are GhostLight's, relative to the direct beam on axis (gl_frame.h). The light's disc is sampled, not blurred in.
 #pragma once
 #include "bf_core.h"
+#include <cstdlib>
 
 namespace gll {
 
@@ -488,8 +489,18 @@ inline bool render(const glc::LensData& L, const Settings& S, Result& R, std::st
   // INFERRED: the metal's shape is the barrel model's (model(): a Helios's, scaled to the front glass), not the lens's own.
   std::vector<Cone> shadeBy(M.gap[0]);
   if (!shadeBy.empty()) { double zb = zr; for (double z : zEdge) zb = std::max(zb, z + (zr - za)); shadeBy.push_back({M.z0 + 14.7 * T.sSA[0] / 14.599, std::max(rb + 1e-3, shadeBy.back().r1), zb + 0.5, std::max(rb + 1e-3, shadeBy.back().r1), 0.0, 0, {}, 0}); }
+  // And the retaining ring sits ON the bevel: only a hair at the bevel's inner edge is uncovered, and the ring's bore is a wall in
+  // front of it. A degree off axis that wall hides the hair from the light on the light's side, so the ring is a sharp half, a C
+  // facing the frame's centre whose ends sit square to the line from the light to the axis; passing near the centre, the C swings
+  // round the light. The whole bevel's light is kept (on axis the ring is as before); each point takes the shade of its place on
+  // the hair. INFERRED: the hair is 0.035 mm and the wall 3 mm high (at the Helios's size), so the half forms by about 1 degree.
+  constexpr double kHair = 0.035, kWall = 3.0;
+  const double qh = T.sSA[0] / 14.599, rl = ra + kHair * qh, tanB = (zr - za) / (rb - ra);
+  { double zEmin = 1e9, zb = zr; for (double z : zEdge) { zEmin = std::min(zEmin, z); zb = std::max(zb, z + (zr - za)); } shadeBy.push_back({std::min(M.z0 + 14.7 * qh, zEmin - kWall * qh), rl, zb + 0.5, rl, 0.0, 0, {}, 0}); }
   auto shaded = [&](const double p[3], const double d[3]) {
-    const double b[3] = {-d[0], -d[1], -d[2]}; for (const Cone& c : shadeBy) { double tb = 1e9; if (meets(c, p, b, tb)) return true; }
+    double pm[3] = {p[0], p[1], p[2]};
+    { const double r = std::hypot(p[0], p[1]), u = std::min(1.0, std::max(0.0, (r - ra) / (rb - ra))), rr = ra + u * (rl - ra) - 1e-6; pm[0] *= rr / r; pm[1] *= rr / r; pm[2] -= (r - rr) * tanB; }
+    const double b[3] = {-d[0], -d[1], -d[2]}; for (const Cone& c : shadeBy) { double tb = 1e9; if (meets(c, pm, b, tb)) return true; }
     return false;
   };
   // the direction of the light, and its disc
