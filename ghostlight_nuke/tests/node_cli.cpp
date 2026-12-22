@@ -151,7 +151,7 @@ int main(int argc, char** argv) {
     B.nL = S.nL; B.space = S.space; B.coatPreset = S.coat.preset; B.coatSeed = S.coat.seed; B.ircut = int(g("ircut", 0));
     Q.focusMm = S.focusMm; Q.lightDistMm = S.lightDistMm; const int pr = int(g("wpreset", 0)); if (pr > 0 && pr <= glw::kNumPresets) Q.shape = glw::kPresets[pr - 1].s;
     Q.shape.kind = int(g("wkind", Q.shape.kind)); Q.shape.depth = float(g("wdepth", Q.shape.depth)); Q.shape.reach = float(g("wreach", Q.shape.reach));
-    Q.shape.flags = float(g("wflags", Q.shape.flags)); Q.shape.finish = int(g("wfinish", Q.shape.finish)); Q.raysM = float(g("wrays", 8)); Q.smoothPx = float(g("wsmooth", 1.3));
+    Q.shape.flags = float(g("wflags", Q.shape.flags)); Q.shape.finish = int(g("wfinish", Q.shape.finish)); Q.shape.open = float(g("wopen", Q.shape.open)); Q.raysM = float(g("wrays", 8)); Q.smoothPx = float(g("wsmooth", 1.3));
     if (g("wdebug", 0) != 0) { const glw::Box Bx = glw::boxFor(L, Q); for (const auto& q : Bx.q) { std::printf("quad"); for (int k = 0; k < 4; ++k) std::printf("  %.2f %.2f %.2f", q.c[k][0], q.c[k][1], q.c[k][2]); std::printf("   n %.3f %.3f %.3f\n", q.n[0], q.n[1], q.n[2]); }
       std::printf("lens %.2f plate %d %.2f %.2f %.2f\n", Bx.zLens, int(Bx.plate), Bx.pz, Bx.pX, Bx.pY); }
     const auto t0 = std::chrono::steady_clock::now();

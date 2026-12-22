@@ -1,7 +1,7 @@
 # GhostLight for Nuke: C++ plugin
 
 This plugin traces lens ghosts from real lens prescriptions and adds the light's own scatter on top of the plate: the
-aperture's starburst, the sensor's grid flare and veil. The light is either one tracked light, or **every bright pixel of a
+aperture's starburst, rainbow streaks off marks on the front glass, the sensor's grid flare and veil. The light is either one tracked light, or **every bright pixel of a
 source, masked by alpha**. It renders on the GPU: **CUDA on Linux and Windows** (the default) and Metal on an Apple Silicon
 Mac. Without a GPU the same code runs on CPU threads: the same frame, aperture marks included, only slower. The GhostLight
 tab says which one is rendering. Optional flares, traced from the same light and lens: the **edge flare** (the light the
@@ -202,9 +202,7 @@ rotation, curvature, wear) but has its own marks (Source scatter tab).
 
 ![The starburst's obstacles at size 1, 5 and 20, wide open and f/8](ref/starburst_obstacles.png)
 
-- **Glass marks** (off by default): a burst of short rainbow streaks off hairline marks on the front glass; they slide through the light as it moves.
-
-![Glass marks](ref/gif_glass_marks.gif)
+- **Glass marks** (off by default): short rainbow streaks off marks on the front glass. See below.
 
 - **Pixel diffraction (grid flare)**: the sensor as a reflective diffraction grating, exactly `tools/microlens_diffraction.py`.
   The orders travel to a reflector and back, and land as images of the aperture 2L/N across. The knobs are:
@@ -265,6 +263,15 @@ BodyFlare node's image.
 ![Edge flare in four camera bodies](ref/gif_edge_flare_bodies.gif)
 
 ![Edge flare: alone, and with ghosts and veil](ref/gif_edge_flare.gif)
+
+## Glass Marks
+
+A burst of short rainbow streaks off hairline marks on the front glass (off by default). They slide through the light as it
+moves. Settings: the [Source scatter tab](knobs/source_scatter.md).
+
+![Glass Marks](ref/card_glass_marks.png)
+
+![Glass Marks: the light crossing the frame](ref/gif_glass_marks.gif)
 
 ## The barrel: Soviet ring and barrel loops
 
@@ -417,12 +424,14 @@ the walls cut into the edge of each pixel's beam (`src/gl_walls.h`). A wall seen
 - **matte box / barn doors** (on / off), **solo**, **gain** (renders nothing) and **preset** on the GhostLight tab. The
   presets are generic, not tied to a lens: matte boxes for wide, normal and long lenses (24-150 mm); barn doors for wide
   (opened out), normal and long (closed in) lenses; top and bottom flags; and matte boxes with machined walls (rainbows),
-  lathe-cut walls (rainbow copies) or gloss black walls. Editing a detail sets it to custom.
+  lathe-cut walls (rainbow copies) or gloss black walls; side streaks, soft sides, narrow bands; and walls
+  leaning in, lit from outside the frame. Editing a detail sets it to custom.
 - **Matte box tab: walls** (matte box; barn doors, left and right; flags, top and bottom), **cut-in** (how far into the
   picture the walls or the doors' tips reach, as a share of the way from the frame's edge to its centre: where the band
-  sits), **depth** (the box's length, mm), **flags / doors** (a matte box's flags, or the doors' length, mm), **finish** (flocked
+  sits), **wall angle** (degrees the walls open outward: 5-12, as on real boxes, fades out as the light leaves the frame;
+  0 stays lit a good way outside; below 0 lights up only from there), **depth** (the box's length, mm), **flags / doors** (a matte box's flags, or the doors' length, mm), **finish** (flocked
   black, satin black, gloss black, machined along or across the walls).
-- **The walls are placed from the lens's own beams**: a wall's front edge sits where the beam of the pixel (1 - cut-in) of
+- **The walls are placed from the lens's own beams, wide open** (stopping down slides the bands outward, as on a real box): a wall's front edge sits where the beam of the pixel (1 - cut-in) of
   the way out passes, so a preset fits any lens, anamorphics included (their visible edge is found first: 40B's own rims
   cut the frame at 0.89 across).
 - **Flags matter at the extremes.** A bare box lit by a light past ~55 degrees off axis keeps a bright strip by its front
@@ -605,6 +614,7 @@ python3 dev/overnight.py --render build-linux/ghostlight_render --plate shot.exr
 | Anamorphic focus at the Cooke zoom patent's own refocus position (1965 mm) | each meridian's plane as `dev/focus_model_check.py` found against the refocused patent lens |
 | Hood and matte box, 250 mm deep (`tests/hood_test.cpp`): lights 41 a side round the frame edge, 10 lenses (Nikkor 24 mustache, Vivitars, 4 anamorphics incl. the Cooke zoom) | never shadowed: every edge ray clears the opening by 0.03-0.44 mm (4 of the Cooke zoom's 164 edge lights left out: their aim solve fails, with or without a hood) |
 | The same edge lights rendered with a round hood and a matte box vs none, GPU and CPU backends, 3 lenses | as without a hood: light within 7e-9, any pixel within 2e-6 of the peak (re-render noise) |
+| The matte box's walls (`tests/walls_test.cpp`), 3 lenses: the light leaving the frame | the bands only fade: 13-17% of their peak 8 deg outside the frame, under 2% at 40 deg |
 | Helios, sun 3 deg beside the frame: ghost light kept | round 60 mm 0.976, matte box 60 mm 0.837, 120 mm 0.570; deeper boxes 20 / 40 / 80 / 160 / 250 mm keep 0.960 / 0.909 / 0.750 / 0.406 / 0.079 |
 | Helios, 6 deg beside, round hood and matte box 60 mm: CPU backend and the CPU renderer vs GPU | CPU backend energy 1.00000, correlation 1.000000; CPU renderer within 0.43%, correlation 0.996-0.997 |
 | `src/gl_hood.h`'s `hoodPasses` vs the generated trace, 3 lenses x 2 types x 4 depths, rays up to 26 deg off axis | the same rays cut: 107,350 rays through the lens, 7,935 shadowed, 0 differ |

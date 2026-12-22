@@ -94,7 +94,7 @@ static const char* const kKnobsBevelSoft[] = {"bevel_soft_gain", "bevel_soft_mar
 static const char* const kKnobsLoops[] = {"loops_gain", nullptr};
 static const char* const kKnobsLoopsSoft[] = {"loops_soft_gain", "loops_soft_marks", nullptr};
 static const char* const kKnobsLip[] = {"lip_gain", "lip_size", nullptr};
-static const char* const kKnobsBox[] = {"box_gain", "box_preset", "box_kind", "box_reach", "box_depth", "box_flags", "box_finish", "box_rays",
+static const char* const kKnobsBox[] = {"box_gain", "box_preset", "box_kind", "box_reach", "box_depth", "box_open", "box_flags", "box_finish", "box_rays",
                                         "box_denoise", nullptr};
 static const char* const kKnobsMarks[] = {"marks_gain", "marks_count", "marks_length", "marks_width", "marks_curve", "marks_wipe", "marks_rotate",
                                           "marks_seed", nullptr};
@@ -185,7 +185,7 @@ class GhostLight : public Iop {
   Hash _loopHash, _bevelHash, _lipHash;
   // the matte box flare (gl_walls.h): walls in front of the lens, from a preset (glw::kPresets; 0 custom); on the CPU, its own cache
   bool _box = false; float _boxGain = 1.0f; int _boxPreset = 2;
-  int _boxKind = glw::kMatteBox; float _boxReach = 0.3f, _boxDepth = 150.0f, _boxFlags = 100.0f; int _boxFinish = glw::kFlocked;
+  int _boxKind = glw::kMatteBox; float _boxReach = 0.3f, _boxDepth = 150.0f, _boxFlags = 100.0f, _boxOpen = 8.0f; int _boxFinish = glw::kFlocked;
   float _boxRays = 16.0f, _boxSmooth = 2.5f;
   Hash _boxHash;
   // the glass marks (gl_marks.h): their own lens, as the starburst; worked out on the CPU in a fraction of a second, its own cache
@@ -883,11 +883,19 @@ class GhostLight : public Iop {
     Float_knob(f, &_boxReach, "box_reach", "cut-in");
     SetRange(f, 0, 0.8);
     Tooltip(f, "How far the walls (the doors' tips) cut into the picture, as a share of the way from the frame's edge to its centre: it "
-               "sets where the band of flare sits. 0 = just clear of the frame; 0.3 a typical matte box. Only out of focus: the walls "
-               "are much too close to the lens to be seen sharp. The plate itself isn't darkened.");
+               "sets where the band of flare starts. 0 = just clear of the frame; 0.3 a typical matte box. Only out of focus: the walls "
+               "are much too close to the lens to be seen sharp. The plate itself isn't darkened.\n"
+               "Set with the lens wide open. The walls stay there, so stopping down slides the bands out toward the frame's edge.");
     Float_knob(f, &_boxDepth, "box_depth", "depth (mm)");
     SetRange(f, 30, 300);
     Tooltip(f, "The box's length, from the front glass to its front edge (barn doors and flags: their hinges).");
+    Float_knob(f, &_boxOpen, "box_open", "wall angle (deg)");
+    SetRange(f, -15, 20);
+    Tooltip(f, "matte box: how far its walls open outward, away from the lens, like a funnel. It decides where the light has to be "
+               "to light the bands. 5-12, as on most real boxes: brightest with the light part way in from the far side, fading out as "
+               "it leaves the frame. 0 (parallel walls): brightest as the light crosses the frame's edge, and still lit a good way "
+               "outside. Below 0 (leaning in): lit only by a light near the edge or outside the frame, its soft reflection sliding out "
+               "through the band. The walls never open past the picture's own angle, where the lens would stop seeing them.");
     Float_knob(f, &_boxFlags, "box_flags", "flags / doors (mm)");
     SetRange(f, 0, 250);
     Tooltip(f, "matte box: the flags on its front edges, opened out along the frame's edge (0: a bare box). They keep steep light "
@@ -1087,6 +1095,7 @@ class GhostLight : public Iop {
       for (const char* k : {"texture", "cool_warm"}) en(k, fin);
       for (const char* k : {"roughness", "tool_marks"}) en(k, satin);
       for (const char* k : {"mark_pitch", "mark_angle", "mark_irregularity"}) en(k, marks);
+      en("box_open", live[eBox] && int(val("box_kind", _boxKind)) == glw::kMatteBox);   // (doors and flags are swung in by the cut-in)
     }
     std::string g, c;
     const bool gpu = glc::gpuAvailable(g);
@@ -1107,7 +1116,7 @@ class GhostLight : public Iop {
   void applyBox(int k) {
     if (k < 1 || k > glw::kNumPresets) return;
     const glw::Shape& b = glw::kPresets[k - 1].s;
-    setv("box_kind", b.kind); setv("box_reach", b.reach); setv("box_depth", b.depth); setv("box_flags", b.flags); setv("box_finish", b.finish);
+    setv("box_kind", b.kind); setv("box_reach", b.reach); setv("box_depth", b.depth); setv("box_open", b.open); setv("box_flags", b.flags); setv("box_finish", b.finish);
   }
 
   int knob_changed(Knob* k) override {
@@ -1115,7 +1124,7 @@ class GhostLight : public Iop {
     _busy = true;
     if (k->is("aperture_preset")) applyAperture(int(k->get_value()));
     if (k->is("box_preset")) applyBox(int(k->get_value()));
-    else if (k->is("box_kind") || k->is("box_reach") || k->is("box_depth") || k->is("box_flags") || k->is("box_finish")) setv("box_preset", 0);   // edited: custom
+    else if (k->is("box_kind") || k->is("box_reach") || k->is("box_depth") || k->is("box_open") || k->is("box_flags") || k->is("box_finish")) setv("box_preset", 0);   // edited: custom
     refreshPanel(k->is("lens") || k->is("lens_data"));
     _busy = false;
     return 1;
@@ -1199,7 +1208,7 @@ class GhostLight : public Iop {
       xh.append(_motionBlur); for (const auto& p : _mbPath) { xh.append(p[0]); xh.append(p[1]); }
       xh.append(_light[0]); xh.append(_light[1]); xh.append(_tint[0]); xh.append(_tint[1]); xh.append(_tint[2]); xh.append(_lightSize);
       xh.append(_fstop); xh.append(_focus); xh.append(_blades); xh.append(_rot); xh.append(_clear); xh.append(_backW); xh.append(_curve); xh.append(_wear); xh.append(_bladeSeed);
-      xh.append(_ir); xh.append(_boxKind); xh.append(_boxReach); xh.append(_boxDepth); xh.append(_boxFlags); xh.append(_boxFinish);
+      xh.append(_ir); xh.append(_boxKind); xh.append(_boxReach); xh.append(_boxDepth); xh.append(_boxOpen); xh.append(_boxFlags); xh.append(_boxFinish);
       xh.append(_boxRays); xh.append(_boxSmooth); xh.append(_preview); xh.append(_wave); xh.append(_space);
     }
     _boxHash = xh;
@@ -1524,7 +1533,7 @@ class GhostLight : public Iop {
     glw::Settings S; S.b = bodySettings(); S.focusMm = 1000.0f * std::max(0.0f, _focus);
     S.shape.kind = std::max(0, std::min(2, _boxKind)); S.shape.reach = std::max(0.0f, std::min(0.8f, _boxReach));
     S.shape.depth = std::max(10.0f, std::min(1000.0f, _boxDepth)); S.shape.flags = std::max(0.0f, std::min(1000.0f, _boxFlags));
-    S.shape.finish = std::max(0, std::min(4, _boxFinish));
+    S.shape.finish = std::max(0, std::min(4, _boxFinish)); S.shape.open = std::max(-20.0f, std::min(45.0f, _boxOpen));
     const float pr = _preview == 2 ? 0.15f : _preview == 1 ? 0.35f : 1.0f;
     S.raysM = std::max(0.25f, std::min(256.0f, _boxRays * pr)); S.smoothPx = std::max(0.0f, _boxSmooth) / std::sqrt(std::sqrt(pr));
     return S;
@@ -1773,7 +1782,7 @@ class GhostLight : public Iop {
     else if (n == "bevel_soft") _bevelSoft = v != 0; else if (n == "bevel_soft_gain") _bevelSoftGain = float(v);
     else if (n == "bevel_soft_marks") _bevelSoftMarks = float(v); else if (n == "loops_soft_marks") _loopsSoftMarks = float(v);
     else if (n == "box_flare") _box = v != 0; else if (n == "box_gain") _boxGain = float(v); else if (n == "box_kind") _boxKind = int(v);
-    else if (n == "box_reach") _boxReach = float(v); else if (n == "box_depth") _boxDepth = float(v); else if (n == "box_flags") _boxFlags = float(v);
+    else if (n == "box_reach") _boxReach = float(v); else if (n == "box_depth") _boxDepth = float(v); else if (n == "box_flags") _boxFlags = float(v); else if (n == "box_open") _boxOpen = float(v);
     else if (n == "box_finish") _boxFinish = int(v); else if (n == "box_rays") _boxRays = float(v); else if (n == "box_denoise") _boxSmooth = float(v);
     else if (n == "glass_marks") _gm = v != 0; else if (n == "marks_gain") _gmGain = float(v); else if (n == "marks_count") _gmCount = int(v); else if (n == "marks_length") _gmLength = float(v);
     else if (n == "marks_width") _gmWidth = float(v); else if (n == "marks_curve") _gmCurve = float(v); else if (n == "marks_wipe") _gmWipe = float(v); else if (n == "marks_rotate") _gmRot = float(v); else if (n == "marks_seed") _gmSeed = int(v);

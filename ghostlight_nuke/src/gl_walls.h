@@ -35,8 +35,8 @@ inline Finish finish(int id) {
   switch (id) {
     case kSatin: return {0.30, 6.0, 6.0, 0.05, 0.05, 0.0, 150, 1, 8, 2.5, 0.03, 1.0};              // flat black paint / anodising
     case kGloss: return {0.05, 3.0, 3.0, 0.02, 0.02, 0.0, 150, 1, 8, 2.5, 0.02, 1.0};              // gloss paint: sharper copies
-    case kMachined: return {0.15, 4.0, 1.0, 0.05, 0.05, 1.0, 25, 0, 16, 5.0, 0.03, 1.0};           // anodised, milled along the wall
-    case kMachinedAcross: return {0.15, 4.0, 1.0, 0.05, 0.05, 1.0, 25, 1, 16, 5.0, 0.03, 1.0};     // ... across it (a fly cutter)
+    case kMachined: return {0.15, 4.0, 1.0, 0.05, 0.05, 1.0, 25, 0, 16, 5.0, 0.005, 1.0};           // anodised, milled along the wall
+    case kMachinedAcross: return {0.15, 4.0, 1.0, 0.05, 0.05, 1.0, 25, 1, 16, 5.0, 0.005, 1.0};     // ... across it (a fly cutter)
     default: return {0.30, 6.0, 6.0, 0.05, 0.05, 0.0, 150, 1, 8, 2.5, 0.005, 1.0};                  // flocked: satin black, 0.5 % matte
   }
 }
@@ -48,22 +48,29 @@ struct Shape {
   float reach = 0.3f;          // how far into the frame the walls (barn doors: their tips) cut: 0 just clear, 0.5 half way in
   float flags = 100.0f;        // a matte box's flags / the doors' length, mm (0: a bare box)
   int finish = kFlocked;
+  float open = 8.0f;           // a matte box's walls opening outward, away from the lens, deg (0 parallel, < 0 leaning in). A light at x lands its copy
+                               // on the far wall at -x (plus 2 x open): parallel walls show it only with the light near the frame's
+                               // edge, opened ones with the light near the middle (and fade as it leaves), ones leaning in with it outside
 };
 
 // generic presets, not tied to a lens (the user, 2026-12-17: "generic presets for barn doors and mattebox for multiple
 // focal lengths ... 24mm to 150mm"): the walls are placed from whatever lens is loaded
 struct Preset { const char* name; Shape s; };
 static const Preset kPresets[] = {
-    {"matte box, wide lens (24-35 mm)", {kMatteBox, 100.0f, 0.20f, 60.0f, kFlocked}},
-    {"matte box, normal lens (40-65 mm)", {kMatteBox, 150.0f, 0.30f, 100.0f, kFlocked}},
-    {"matte box, long lens (75-150 mm)", {kMatteBox, 200.0f, 0.40f, 150.0f, kFlocked}},
+    {"matte box, wide lens (24-35 mm)", {kMatteBox, 100.0f, 0.20f, 60.0f, kFlocked, 9.0f}},
+    {"matte box, normal lens (40-65 mm)", {kMatteBox, 150.0f, 0.30f, 100.0f, kFlocked, 8.0f}},
+    {"matte box, long lens (75-150 mm)", {kMatteBox, 200.0f, 0.40f, 150.0f, kFlocked, 5.0f}},
     {"barn doors, wide lens, opened out (24-35 mm)", {kBarnDoors, 150.0f, 0.25f, 120.0f, kSatin}},
     {"barn doors, normal lens (40-65 mm)", {kBarnDoors, 150.0f, 0.35f, 120.0f, kSatin}},
     {"barn doors, long lens, closed in (75-150 mm)", {kBarnDoors, 150.0f, 0.45f, 120.0f, kSatin}},
     {"flags, top and bottom", {kFlags, 150.0f, 0.25f, 120.0f, kSatin}},
-    {"matte box, machined walls (rainbows)", {kMatteBox, 150.0f, 0.30f, 100.0f, kMachined}},
-    {"matte box, lathe-cut walls (rainbow copies)", {kMatteBox, 150.0f, 0.30f, 100.0f, kMachinedAcross}},
-    {"matte box, gloss black walls", {kMatteBox, 150.0f, 0.30f, 100.0f, kGloss}},
+    {"matte box, machined walls (rainbows)", {kMatteBox, 150.0f, 0.30f, 100.0f, kMachined, 8.0f}},
+    {"matte box, lathe-cut walls (rainbow copies)", {kMatteBox, 150.0f, 0.30f, 100.0f, kMachinedAcross, 8.0f}},
+    {"matte box, gloss black walls", {kMatteBox, 150.0f, 0.30f, 100.0f, kGloss, 8.0f}},
+    {"matte box, opened walls, side streaks", {kMatteBox, 100.0f, 0.36f, 60.0f, kMachinedAcross, 9.0f}},
+    {"matte box, opened walls, soft sides", {kMatteBox, 150.0f, 0.38f, 100.0f, kSatin, 6.0f}},
+    {"matte box, opened walls, narrow bands (wide lens)", {kMatteBox, 100.0f, 0.14f, 60.0f, kFlocked, 10.0f}},
+    {"matte box, walls leaning in (lit from outside the frame)", {kMatteBox, 150.0f, 0.38f, 100.0f, kSatin, -7.0f}},
 };
 constexpr int kNumPresets = int(sizeof(kPresets) / sizeof(kPresets[0]));
 inline const char* const* presetMenu() {
@@ -211,7 +218,8 @@ inline double beamReach(const std::array<double, 6>& b, double D, int axis) {
   return std::max(std::fabs(b[3] - D * b[1] / tz), std::fabs(b[5] - D * b[1] / tz));
 }
 
-// the walls in tracer coordinates (z toward the sensor), for the lens in T (its frame W x H, film back half width halfX)
+// the walls in tracer coordinates (z toward the sensor), for the lens in T0 WIDE OPEN, focused far (its frame W x H, film back
+// half width halfX): a matte box doesn't move with the iris -- stopping down narrows the beams and the band slides out
 inline Box build(const glc::Tracer& T0, const Shape& s, int W, int H, float halfX) {
   glc::Tracer T = T0; T.lightX = 0.5f * W; T.lightY = 0.5f * H; T.init();
   Box B; B.fin = finish(s.finish);
@@ -225,12 +233,25 @@ inline Box build(const glc::Tracer& T0, const Shape& s, int W, int H, float half
   const double Af = box || s.kind == kFlags ? opening(box ? 1 - reach : 1.0, 0) : opening(0.95, 0);
   const double Bf = box || s.kind == kBarnDoors ? opening(box ? 1 - reach : 1.0, 1) : opening(0.95, 1);
   const char* sides = box ? "rltb" : s.kind == kBarnDoors ? "rl" : "tb";
+  // the walls' opening angle, kept under the slope of the beam that meets their front edge (past it no beam would touch them)
+  double ta[2] = {0, 0};
+  if (box && s.open < 0) ta[0] = ta[1] = std::tan(std::max(-20.0, double(s.open)) * M_PI / 180);      // leaning in toward the front
+  if (box && s.open > 0) for (int ax = 0; ax < 2; ++ax) {
+    const auto b = pixelBeam(T, std::min(0.999, 1 - reach), ax, vis, W, H); const double sl = std::fabs(b[ax]) / std::sqrt(std::max(1e-9, 1 - b[0] * b[0] - b[1] * b[1]));
+    ta[ax] = std::tan(std::min(double(s.open) * M_PI / 180, 0.9 * std::atan(sl)));
+  }
+  // half widths z away from the lens; an opened wall starts where it clears the front glass
+  auto wide = [&](int ax, double z) { return (ax ? Bf : Af) - (z - zF) * ta[ax]; };
+  auto start = [&](int ax) { const double A0 = ax ? Bf : Af, lo = std::min(A0, R0); return ta[ax] > 1e-9 ? std::min(zL, zF + (A0 - lo) / ta[ax]) : zL; };
   for (const char* p = sides; *p; ++p) {
     const bool rl = *p == 'r' || *p == 'l'; const double sg = (*p == 'r' || *p == 't') ? 1 : -1;
     const double in[3] = {rl ? -sg : 0.0, rl ? 0.0 : -sg, 0.0};
-    // the wall itself, from the lens to the box's front (parallel)
-    if (rl) B.q.push_back(makeQuad({{{sg * Af, -Bf, zL}, {sg * Af, Bf, zL}, {sg * Af, Bf, zF}, {sg * Af, -Bf, zF}}}, in));
-    else B.q.push_back(makeQuad({{{-Af, sg * Bf, zL}, {Af, sg * Bf, zL}, {Af, sg * Bf, zF}, {-Af, sg * Bf, zF}}}, in));
+    // the wall itself, from the lens to the box's front
+    const double zS = start(rl ? 0 : 1), a = wide(0, zS), b = wide(1, zS);
+    if (zS > zF + 1) {
+      if (rl) B.q.push_back(makeQuad({{{sg * a, -b, zS}, {sg * a, b, zS}, {sg * Af, Bf, zF}, {sg * Af, -Bf, zF}}}, in));
+      else B.q.push_back(makeQuad({{{-a, sg * b, zS}, {a, sg * b, zS}, {Af, sg * Bf, zF}, {-Af, sg * Bf, zF}}}, in));
+    }
     // its flag / door, from the box's front edge on
     double ext = std::max(0.0, double(s.flags)), tilt = 0;
     if (ext <= 0) continue;
@@ -272,10 +293,15 @@ inline void tracer(const glc::LensData& L, const Settings& S, const glc::Spectra
   G.coat.preset = std::max(0, std::min(8, B.coatPreset)); G.coat.seed = std::max(0, std::min(10, B.coatSeed));
   glc::fillCommon(T, L, sp, G); T.init();
 }
+// the lens the walls are placed by: wide open and focused far (the box stays put when the iris or the focus moves)
+inline Box place(const glc::LensData& L, const Settings& S, const glc::SpectralTable& sp) {
+  Settings Q = S; Q.b.fno = 0; Q.focusMm = 0; Q.lightDistMm = 0; Q.b.bladeCurve = Q.b.bladeWear = 0;
+  glc::Tracer T; tracer(L, Q, sp, T); return build(T, S.shape, S.b.W, S.b.H, S.b.halfX);
+}
 // the walls for these settings (tests)
 inline Box boxFor(const glc::LensData& L, const Settings& S) {
   const glc::SpectralTable& sp = glc::spectralTable(S.b.space, std::max(3, std::min(S.b.nL, glc::ML)));
-  glc::Tracer T; tracer(L, S, sp, T); return build(T, S.shape, S.b.W, S.b.H, S.b.halfX);
+  return place(L, S, sp);
 }
 
 inline bool render(const glc::LensData& L, const Settings& S, Result& R, std::string& err, const std::function<bool()>& aborted = nullptr) {
@@ -288,7 +314,7 @@ inline bool render(const glc::LensData& L, const Settings& S, Result& R, std::st
   double eAxis = 0;
   { glc::Tracer A = T; A.lightX = 0.5f * W; A.lightY = 0.5f * H; A.init(); for (int l = 0; l < A.nL; ++l) eAxis += double(A.directEnergy(l)) * A.cmf[l * 3 + 1]; }
   if (!(eAxis > 1e-12)) { err = "no light gets through this lens on axis"; return false; }
-  const Box Bx = build(T, S.shape, W, H, B.halfX);
+  const Box Bx = place(L, S, sp);
   // the empty barrel: the glass only (its clear apertures, as gl_loops.h's)
   gll::Settings S0; S0.metal = gll::kBezel; S0.streakDeg = 0; gll::Model M = gll::model(S0, T); for (auto& gp : M.gap) gp.clear();
   double wb[3] = {1, 1, 1};
@@ -314,16 +340,23 @@ inline bool render(const glc::LensData& L, const Settings& S, Result& R, std::st
   const double Sx = -dist * tx, Sy = -dist * ty, Sz = Bx.zLens - dist * tz, sun = 0.5 * std::max(0.0f, B.lightSizeDeg) * M_PI / 180;
   const double big = bf::pictureScale(W);                      // above HD: more rays and a wider smoothing, so 4K is as clean as HD
   const long nRays = long(std::max(0.25f, std::min(256.0f, S.raysM)) * big * 1e6);
-  std::vector<std::vector<float>> img(3, std::vector<float>(size_t(W) * H * 3, 0.0f)); std::mutex lock; std::atomic<long> next{0}; std::atomic<bool> stop{false}; double share = 0;
+  std::vector<std::vector<float>> img(3, std::vector<float>(size_t(W) * H * 3, 0.0f)); std::mutex lock; std::atomic<bool> stop{false}; double share = 0;
+  // each wall has its own rays, the same ones every frame. First a few for each, then the rest where they count: most walls
+  // send nothing to the picture for a given light
+  const size_t nq = Bx.q.size(); const long first = std::max(20000L, nRays / 32);
+  std::vector<long> num(nq, first), from(nq, 0); std::vector<double> sent(nq, 0.0);
+  for (int pass = 0; pass < 2 && !stop; ++pass) {
+  const bool trial = pass == 0; long total = 0; for (size_t q = 0; q < nq; ++q) { from[q] = total; total += num[q]; }
+  std::atomic<long> next{0};
   std::vector<std::thread> pool;
   for (int th = 0; th < threads; ++th) pool.emplace_back([&]() {
-    glc::Tracer Tt = T; std::vector<std::vector<float>> loc(3, std::vector<float>(size_t(W) * H * 3, 0.0f)); double sh = 0;
+    glc::Tracer Tt = T; std::vector<std::vector<float>> loc(3, std::vector<float>(trial ? 0 : size_t(W) * H * 3, 0.0f)); double sh = 0; std::vector<double> ls(nq, 0.0);
     const long block = 4096;
-    for (long b0; !stop && (b0 = next.fetch_add(block)) < nRays;) {
+    for (long b0; !stop && (b0 = next.fetch_add(block)) < total;) {
       if (aborted && aborted()) { stop = true; break; }
-      for (long i = b0; i < std::min(nRays, b0 + block); ++i) {
-        gll::Rng rng{uint64_t(S.seed + 1) * 0x9E3779B97F4A7C15ull + uint64_t(i) * 0xD1342543DE82EF95ull}; rng.u();   // (the same rays every frame)
-        const double x = rng.u() * cdf.back(); const size_t qi = std::min(Bx.q.size() - 1, size_t(std::lower_bound(cdf.begin(), cdf.end(), x) - cdf.begin()));
+      for (long i0 = b0; i0 < std::min(total, b0 + block); ++i0) {
+        const size_t qi = size_t(std::upper_bound(from.begin(), from.end(), i0) - from.begin()) - 1; const long i = i0 - from[qi];
+        gll::Rng rng{uint64_t(S.seed + 1) * 0x9E3779B97F4A7C15ull + uint64_t(qi) * 0xA24BAED4963EE407ull + uint64_t(i) * 0xD1342543DE82EF95ull}; rng.u();   // (the same rays every frame)
         const Quad& q = Bx.q[qi]; double u = rng.u(), v = rng.u(); if (u + v > 1) { u = 1 - u; v = 1 - v; }
         const int tri = rng.u() < split[qi] ? 1 : 2; double P[3];
         for (int k = 0; k < 3; ++k) P[k] = q.c[0][k] + u * (q.c[tri][k] - q.c[0][k]) + v * (q.c[tri + 1][k] - q.c[0][k]);
@@ -334,11 +367,11 @@ inline bool render(const glc::LensData& L, const Settings& S, Result& R, std::st
         { double tb = 1e9; bool fr; const double back[3] = {-d[0], -d[1], -d[2]}; const double P1[3] = {P[0] + 1e-4 * back[0], P[1] + 1e-4 * back[1], P[2] + 1e-4 * back[2]};
           if (hitQuad(Bx, P1, back, tb, fr) >= 0) continue;                // another wall shadows P
           if (Bx.plate && P[2] > Bx.pz && back[2] < 0) { const double t = (Bx.pz - P[2]) / back[2], X = P[0] + t * back[0], Y = P[1] + t * back[1]; if (std::fabs(X) > Bx.pX || std::fabs(Y) > Bx.pY) continue; } }
-        const double w0 = front * (cn / d[2]) * cdf.back() / double(nRays);
+        const double w0 = front * (cn / d[2]) * (cdf[qi] - (qi ? cdf[qi - 1] : 0.0)) / double(num[qi]);
         const double l0 = rng.u(); const uint64_t keep = rng.s;
         for (int k = 0; k < 3; ++k) {
           const double f = (l0 + k) / 3 * span - 0.5, fc = std::min(std::max(f, 0.0), nL - 1.0), lam = sp.lam[0] + fc * band; double o[3]; kl(f, o);
-          gll::Rng r2{keep + uint64_t(k) * 7919}; double p[3] = {P[0], P[1], P[2]}, dd[3] = {d[0], d[1], d[2]}; double w = w0 * span / 3; int kind = 0, worst = 0; const Quad* at = &q;
+          gll::Rng r2{keep}; double p[3] = {P[0], P[1], P[2]}, dd[3] = {d[0], d[1], d[2]}; double w = w0 * span / 3; int kind = 0, worst = 0; const Quad* at = &q;
           bool alive = true;
           for (int nb = 0; nb < 4 && alive; ++nb) {
             if (!bounce(*at, Bx.fin, lam, r2, dd, w, kind, p, Bx.zLens, double(T.R0))) { alive = false; break; }
@@ -360,6 +393,7 @@ inline bool render(const glc::LensData& L, const Settings& S, Result& R, std::st
             const float px = Tt.toPxX(float(X)), py = Tt.toPxY(float(Y)); if (!(px > -1 && py > -1 && px < W + 1 && py < H + 1)) return;
             ww *= bf::irCut(B.ircut, lam, cz);
             const float qx = px - 0.5f, qy = py - 0.5f; const int ix = int(std::floor(qx)), iy = int(std::floor(qy)); const float fx = qx - ix, fy = qy - iy;
+            if (trial) { ls[qi] += ww; return; }
             std::vector<float>& I = loc[size_t(worst)]; sh += ww * o[1] * fix[1];
             for (int c4 = 0; c4 < 4; ++c4) {
               const int X2 = ix + (c4 & 1), Y2 = iy + (c4 >> 1); if (X2 < 0 || Y2 < 0 || X2 >= W || Y2 >= H) continue;
@@ -371,10 +405,16 @@ inline bool render(const glc::LensData& L, const Settings& S, Result& R, std::st
       }
     }
     std::lock_guard<std::mutex> lk(lock);
-    for (int m = 0; m < 3; ++m) for (size_t j = 0; j < img[m].size(); ++j) img[m][j] += loc[m][j];
+    for (size_t q = 0; q < nq; ++q) sent[q] += ls[q];
+    if (!trial) for (int m = 0; m < 3; ++m) for (size_t j = 0; j < img[m].size(); ++j) img[m][j] += loc[m][j];
     share += sh;
   });
   for (auto& t : pool) t.join();
+  if (trial) {
+    double sum = 0; for (double& v : sent) { v = std::sqrt(v); sum += v; }          // (the root: a wall's bright mirror spot mustn't starve the soft bands)
+    for (size_t q = 0; q < nq; ++q) num[q] = std::max(first, long(nRays * (sum > 0 ? sent[q] / sum : 1.0 / double(nq))));
+  }
+  }
   if (stop) { err = "aborted"; return false; }
   const float sharpPx = float(S.smoothPx * std::sqrt(big));
   bf::gaussBlur(img[0], W, H, sharpPx, threads); bf::gaussBlur(img[1], W, H, sharpPx, threads); bf::gaussBlur(img[2], W, H, float(S.smoothPx * 3 * big), threads);

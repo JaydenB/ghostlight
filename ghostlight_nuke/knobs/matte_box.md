@@ -9,9 +9,10 @@
 </tr>
 <tr>
 <td width="50%"><img src="gif/box_depth.gif" alt="depth (mm)"></td>
-<td width="50%"><img src="gif/box_flags.gif" alt="flags / doors (mm)"></td>
+<td width="50%"><img src="gif/box_open.gif" alt="wall angle (deg)"></td>
 </tr>
 <tr>
+<td width="50%"><img src="gif/box_flags.gif" alt="flags / doors (mm)"></td>
 <td width="50%"><img src="gif/box_finish.gif" alt="finish"></td>
 </tr>
 </table>

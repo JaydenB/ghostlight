@@ -39,6 +39,7 @@ clang++ $T tests/loops_cli.cpp -o build/loops_cli
 clang++ $T tests/bevel_shade_test.cpp -o build/bevel_shade_test
 clang++ $T tests/aim_test.cpp -o build/aim_test
 clang++ $T tests/marks_test.cpp -o build/marks_test
+clang++ $T tests/walls_test.cpp -o build/walls_test
 clang++ $T tests/frame_test.cpp build/gl_metal.o build/gl_cpu.o $MF -o build/frame_test
 clang++ $T tests/hood_test.cpp build/gl_metal.o build/gl_cpu.o $MF -o build/hood_test
 clang++ $T tests/rings_test.cpp build/gl_metal.o build/gl_cpu.o $MF -o build/rings_test
@@ -77,6 +78,8 @@ echo "\n== a smooth move of the light is a smooth move of the flare, in the fram
 ./build/aim_test
 echo "\n== the glass marks: steady, the same at any size, each streak in its disc"
 ./build/marks_test
+echo "\n== the matte box: its walls stay put, open outward by their angle, and light up from the right side"
+./build/walls_test
 echo "\n== the CUDA backend standing in for the GPU, run on the CPU (src/gl_cuda_emu.h): the same tests"
 clang++ -std=c++20 -O3 -DGL_CUDA_EMU -DGL_CUDA_EMU_AS_GPU -Isrc -x c++ -c src/gl_cuda.cu -o build/gl_cuda_emu.o
 clang++ -std=c++20 -O3 -Isrc tests/frame_test.cpp build/gl_cuda_emu.o build/gl_cpu.o -o build/frame_test_cuda
