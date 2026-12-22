@@ -224,7 +224,7 @@ rotation, curvature, wear) but has its own marks (Source scatter tab).
 
 ![Pixel diffraction](ref/card_pixel_diffraction.png)
 
-![scatter](ref/scatter_sheet.png)
+![Pixel diffraction at four settings](ref/pixel_diffraction_grid.png)
 
 **Pairs tab**: every ghost on its own switch. **Quality tab**: preview, GPU / CPU, wavelengths, colour space; the ghosts'
 paths and rays; the rays and denoise of the edge flare, the barrel's flares and the matte box flare.
