@@ -142,8 +142,6 @@ tracer reads at every surface.
 
 ![Ghosts](ref/card_ghosts.png)
 
-![Canon FD (left) and uncoated (right)](ref/canon_fd_renders.png)
-
 ![Helios 44-2 with the Helios coatings at f/2, f/2.8, f/4](ref/helios_coating.png)
 
 **Aperture tab**: the iris and what's on the glass. They shape the ghosts. The starburst shares the blades (count,
@@ -348,8 +346,6 @@ the lip sits after the widest air gap in front of the iris, at 0.83 of the clear
 rule (the widest air gap between two elements in front of the iris that has room for a lip at its edge; behind the
 iris if none has), and **its finish is
 ASSUMED** (25 um marks 0.9 um deep, chatter, satin paint streaked along the axis).
-
-![Lip Ring: alone (left), with the ghosts (right)](ref/lip_ring_renders.png)
 
 ![Lip Ring](ref/card_lip_ring.png)
 
