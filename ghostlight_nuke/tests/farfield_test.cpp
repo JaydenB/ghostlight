@@ -7,6 +7,8 @@
 //  3. Stopped down the rays come in: even blades give as many rays, odd blades twice as many.
 //  4. The time to build it (once per settings) and to lay it into a kernel.
 //  5. It is the same whatever the lens: the frame's starburst through different lens prescriptions.
+//  6. A drawn crack and strokes wide open, amount by amount: past the table their streaks fade the same whether or not one
+//     of them is sharp enough to be found as a ray (they flickered on and off along the slider, up to 2K).
 #include "gl_frame.h"
 #include "test_lenses.h"
 #include <chrono>
@@ -172,6 +174,22 @@ int main() {
       bad += !ok;
       std::printf("%-34.34s  %s  largest difference %.1e of the peak\n", L.name.c_str(), ok ? "ok  " : "FAIL", d / std::max(1e-30, m));
     }
+  }
+  std::printf("-- 6. a drawn crack's and strokes' streaks well past the table: the strongest over the ring's middle level (faded: ~1)\n");
+  for (int W : {480, 1920}) for (int kind = 0; kind < 2; ++kind) for (double v : {0.05, 0.3, 0.7}) {
+    glc::Settings S; S.fno = 2; S.blades = 6; S.W = W; S.H = W * 9 / 16; S.halfX = 18;
+    glc::StarSettings St; (kind ? St.strokes : St.crack) = float(v); St.glow = St.fringe = 0;
+    const double ppmm = W / 36.0; glc::Starburst SB;
+    auto none = [](const std::vector<glc::cf>&, int, int, std::vector<float>&) { return false; };
+    if (!glc::buildStarburst(S, St, 2048, 1.0 / ppmm, 1, 8, none, SB, nullptr)) { std::printf("build failed\n"); ++bad; continue; }
+    glc::ScatterGeom G; G.nL = sp.n; G.lam = sp.lam; G.cmf = sp.cmf; G.ppmm = ppmm; G.efl = 50; G.eDir.assign(sp.n, 1.0);
+    glc::StarTailRGB T; glc::starTails(SB, G, 1, T);
+    const int r = int(std::max(30.0, 4 * T.reachPx)); glc::Kernel K; K.init(r + 3, r + 3); glc::starKernel(K, SB, T, G, 1, 8, true);
+    std::vector<double> a;
+    for (int i = 0; i < 2880; ++i) { const double t = 2 * M_PI * i / 2880; a.push_back(K.a[(size_t(K.cy + r * std::sin(t) + 0.5) * K.w + size_t(K.cx + r * std::cos(t) + 0.5)) * 3 + 1]); }
+    std::sort(a.begin(), a.end()); double top = 0; for (int i = 0; i < 30; ++i) top += a[a.size() - 1 - i] / 30; top /= a[a.size() / 2];
+    const bool ok = top < 1.5; bad += !ok;
+    std::printf("%4d wide  %s %.2f  %s  %.2f at %d px, %zu rays found\n", W, kind ? "strokes" : "crack  ", v, ok ? "ok  " : "FAIL", top, r, SB.b[0].rays.size());
   }
   std::printf(bad ? "%d FAILED\n" : "ALL OK\n", bad);
   return bad;

@@ -573,6 +573,23 @@ static bool convGraph(int w, int h, ConvGraph& out) {
 }
 static MPSGraphTensorData* td(id<MTLBuffer> b, NSArray<NSNumber*>* shape, MPSDataType t) { return [[MPSGraphTensorData alloc] initWithMTLBuffer:b shape:shape dataType:t]; }
 
+// Run a graph to its end. False when the GPU didn't finish it: macOS cancels jobs while the GPU is swamped, and a plain
+// run says nothing, so its result would be a wrong picture.
+static bool runGraph(id<MTLCommandQueue> q, MPSGraph* g, MPSGraphTensorDataDictionary* feeds, MPSGraphTensorDataDictionary* results, std::string& err) {
+  MPSGraphExecutionDescriptor* d = [MPSGraphExecutionDescriptor new];
+  dispatch_semaphore_t end = dispatch_semaphore_create(0); __block NSError* e = nil;
+  d.waitUntilCompleted = NO; d.completionHandler = ^(MPSGraphTensorDataDictionary*, NSError* er) { e = er; dispatch_semaphore_signal(end); };
+  [g runAsyncWithMTLCommandQueue:q feeds:feeds targetOperations:nil resultsDictionary:results executionDescriptor:d];
+  dispatch_semaphore_wait(end, DISPATCH_TIME_FOREVER);
+  if (e) { err = std::string("the GPU didn't finish: ") + (e.localizedDescription.UTF8String ? e.localizedDescription.UTF8String : ""); return false; }
+  return true;
+}
+static bool finish(id<MTLCommandBuffer> cb, std::string& err) {
+  [cb commit]; [cb waitUntilCompleted];
+  if (cb.error) { err = std::string("the GPU didn't finish: ") + cb.error.localizedDescription.UTF8String; return false; }
+  return true;
+}
+
 bool gpuKernel(const Kernel& K, int fw, int fh, GpuKernel& out, std::string& err) {
   GPU& G = gpu();
   if (!G.dev) { err = G.err; return false; }
@@ -595,8 +612,8 @@ bool gpuKernel(const Kernel& K, int fw, int fh, GpuKernel& out, std::string& err
       });
       I->k[c] = [G.dev newBufferWithLength:size_t(w / 2 + 1) * h * 8 options:MTLResourceStorageModeShared];
       NSArray* cs = @[@(h), @(w / 2 + 1)];
-      [g.fwd runWithMTLCommandQueue:G.queue feeds:@{g.fx : td(x, @[@(h), @(w)], MPSDataTypeFloat32)} targetOperations:nil
-                  resultsDictionary:@{g.fo : td(I->k[c], cs, MPSDataTypeComplexFloat32)}];
+      if (!runGraph(G.queue, g.fwd, @{g.fx : td(x, @[@(h), @(w)], MPSDataTypeFloat32)},
+                    @{g.fo : td(I->k[c], cs, MPSDataTypeComplexFloat32)}, err)) return false;
     }
     out.impl = I; out.fw = fw; out.fh = fh;
   }
@@ -624,8 +641,8 @@ bool gpuConvolve(const GpuKernel& k, const std::vector<float>& src, std::vector<
         for (int x = 0; x < W; ++x) r[x] = s[(y * W + x) * 3 + c];
         std::memset(r + W, 0, size_t(w - W) * 4);
       });
-      [g.full runWithMTLCommandQueue:G.queue feeds:@{g.x : td(G.cx, rs, MPSDataTypeFloat32), g.kt : td(I->k[c], cs, MPSDataTypeComplexFloat32)} targetOperations:nil
-                   resultsDictionary:@{g.o : td(G.co, rs, MPSDataTypeFloat32)}];
+      if (!runGraph(G.queue, g.full, @{g.x : td(G.cx, rs, MPSDataTypeFloat32), g.kt : td(I->k[c], cs, MPSDataTypeComplexFloat32)},
+                    @{g.o : td(G.co, rs, MPSDataTypeFloat32)}, err)) return false;
       dispatch_apply(size_t(H), q, ^(size_t y) { for (int x = 0; x < W; ++x) o[(y * W + x) * 3 + c] += po[y * w + x]; });
     }
   }
@@ -658,7 +675,8 @@ bool gpuNearField(const std::vector<cf>& A, int n, double half, const std::vecto
     di.inverse = YES; di.scalingMode = MPSGraphFFTScalingModeSize;
     MPSGraphTensor* x1 = [g1 placeholderWithShape:sh dataType:MPSDataTypeComplexFloat32 name:nil];
     MPSGraphTensor* f1 = [g1 fastFourierTransformWithTensor:x1 axes:@[@0, @1] descriptor:df name:nil];
-    [g1 runWithMTLCommandQueue:G.queue feeds:@{x1 : td(a, sh, MPSDataTypeComplexFloat32)} targetOperations:nil resultsDictionary:@{f1 : td(F, sh, MPSDataTypeComplexFloat32)}];
+    if (!runGraph(G.queue, g1, @{x1 : td(a, sh, MPSDataTypeComplexFloat32)},
+                    @{f1 : td(F, sh, MPSDataTypeComplexFloat32)}, err)) return false;
     MPSGraph* g = [MPSGraph new];
     MPSGraphTensor* ft = [g placeholderWithShape:sh dataType:MPSDataTypeComplexFloat32 name:nil];
     MPSGraphTensor* qt = [g placeholderWithShape:sh dataType:MPSDataTypeFloat32 name:nil];
@@ -674,27 +692,27 @@ bool gpuNearField(const std::vector<cf>& A, int n, double half, const std::vecto
     MPSGraphTensor* u = [g fastFourierTransformWithTensor:[g multiplicationWithPrimaryTensor:ft secondaryTensor:Ht name:nil] axes:@[@0, @1] descriptor:di name:nil];
     MPSGraphTensor *re = [g realPartOfTensor:u name:nil], *im = [g imaginaryPartOfTensor:u name:nil];
     MPSGraphTensor* o = [g additionWithPrimaryTensor:[g squareWithTensor:re name:nil] secondaryTensor:[g squareWithTensor:im name:nil] name:nil];
-    auto put = [&](int slice) {
+    auto put = [&](int slice) -> bool {
       id<MTLCommandBuffer> cb = [G.queue commandBuffer];
       id<MTLComputeCommandEncoder> c = [cb computeCommandEncoder];
       const uint32_t ns[2] = {uint32_t(n), uint32_t(slice)};
       [c setComputePipelineState:G.toTex]; [c setBuffer:v offset:0 atIndex:0]; [c setBytes:ns length:8 atIndex:1]; [c setTexture:T atIndex:0];
       [c dispatchThreads:MTLSizeMake(n, n, 1) threadsPerThreadgroup:MTLSizeMake(32, 8, 1)];
-      [c endEncoding]; [cb commit]; [cb waitUntilCompleted];
+      [c endEncoding]; return finish(cb, err);
     };
     for (size_t i = 0; i < A.size(); ++i) ((float*)v.contents)[i] = std::norm(A[i]);
-    put(0);
+    if (!put(0)) return false;
     float tv[1], lv[1];
     for (size_t k = 0; k < taus.size(); ++k) @autoreleasepool {
       tv[0] = float(taus[k]); lv[0] = float(std::min(half / taus[k], 0.5 * n / (2 * half) * 1.5));
       id<MTLBuffer> tb = [G.dev newBufferWithBytes:tv length:4 options:MTLResourceStorageModeShared], lb = [G.dev newBufferWithBytes:lv length:4 options:MTLResourceStorageModeShared];
-      [g runWithMTLCommandQueue:G.queue feeds:@{ft : td(F, sh, MPSDataTypeComplexFloat32), qt : td(q2, sh, MPSDataTypeFloat32), tau : td(tb, one, MPSDataTypeFloat32), lim : td(lb, one, MPSDataTypeFloat32)}
-                targetOperations:nil resultsDictionary:@{o : td(v, sh, MPSDataTypeFloat32)}];
-      put(int(k) + 1);
+      if (!runGraph(G.queue, g, @{ft : td(F, sh, MPSDataTypeComplexFloat32), qt : td(q2, sh, MPSDataTypeFloat32), tau : td(tb, one, MPSDataTypeFloat32), lim : td(lb, one, MPSDataTypeFloat32)},
+                    @{o : td(v, sh, MPSDataTypeFloat32)}, err)) return false;
+      if (!put(int(k) + 1)) return false;
     }
     id<MTLCommandBuffer> cb = [G.queue commandBuffer];
     id<MTLBlitCommandEncoder> b = [cb blitCommandEncoder];
-    [b generateMipmapsForTexture:T]; [b endEncoding]; [cb commit]; [cb waitUntilCompleted];
+    [b generateMipmapsForTexture:T]; [b endEncoding]; if (!finish(cb, err)) return false;
     out.impl = std::shared_ptr<void>((__bridge_retained void*)T, [](void* t) { CFRelease(t); });
     out.half = float(half);
   }
@@ -703,6 +721,7 @@ bool gpuNearField(const std::vector<cf>& A, int n, double half, const std::vecto
 
 // |FFT|^2 of an n x n complex raster (the far field)
 bool gpuPower(const std::vector<cf>& A, int n, int bin, std::vector<float>& out) {
+  std::string err;                                      // (a failure: the caller does it on the CPU)
   GPU& G = gpu();
   if (!G.dev || bin < 1 || n % bin) return false;
   std::lock_guard<std::mutex> lk(G.lock);
@@ -723,7 +742,8 @@ bool gpuPower(const std::vector<cf>& A, int n, int bin, std::vector<float>& out)
     }
     id<MTLBuffer> a = [G.dev newBufferWithBytes:A.data() length:A.size() * 8 options:MTLResourceStorageModeShared];
     id<MTLBuffer> r = [G.dev newBufferWithLength:size_t(nb) * nb * 4 options:MTLResourceStorageModeShared];
-    [g runWithMTLCommandQueue:G.queue feeds:@{x : td(a, @[@(n), @(n)], MPSDataTypeComplexFloat32)} targetOperations:nil resultsDictionary:@{o : td(r, @[@(nb), @(nb)], MPSDataTypeFloat32)}];
+    if (!runGraph(G.queue, g, @{x : td(a, @[@(n), @(n)], MPSDataTypeComplexFloat32)},
+                    @{o : td(r, @[@(nb), @(nb)], MPSDataTypeFloat32)}, err)) return false;
     out.assign((const float*)r.contents, (const float*)r.contents + size_t(nb) * nb);
     return true;
   }
@@ -741,7 +761,7 @@ bool gpuReadSlice(const GpuAperture& ap, int slice, std::vector<float>& out) {
   id<MTLCommandBuffer> cb = [G.queue commandBuffer];
   id<MTLBlitCommandEncoder> e = [cb blitCommandEncoder];
   [e copyFromTexture:T sourceSlice:slice sourceLevel:0 sourceOrigin:MTLOriginMake(0, 0, 0) sourceSize:MTLSizeMake(n, n, 1) toBuffer:b destinationOffset:0 destinationBytesPerRow:n * 2 destinationBytesPerImage:size_t(n) * n * 2];
-  [e endEncoding]; [cb commit]; [cb waitUntilCompleted];
+  [e endEncoding]; std::string err; if (!finish(cb, err)) return false;
   out.resize(size_t(n) * n);
   const __fp16* p = (const __fp16*)b.contents;
   for (size_t i = 0; i < out.size(); ++i) out[i] = p[i];

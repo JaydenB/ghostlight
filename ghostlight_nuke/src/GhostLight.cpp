@@ -35,7 +35,7 @@ static const char* const HELP =
     "the second input, or the plate when nothing is connected there.\n\n"
     "Every flare type is listed on the GhostLight tab with its own on / off, solo and gain (while any solo is on, only the soloed ones "
     "show); each has its details on its own tab, and the list follows the tabs' order. Besides the lens's ghosts, the iris's own metal "
-    "(aperture rings) and the light's own scatter (veil, starburst, pixel diffraction), "
+    "(aperture reflection) and the light's own scatter (veil, starburst, pixel diffraction), "
     "xy position only: the glass marks (Source scatter tab: a burst of short rainbow streaks off hairline marks on the front glass); the edge flare (Edge flare tab: the light the lens lets into the camera body, off the body's walls -- the flare a "
     "light just outside the frame throws in at the frame's edge); three of the lens's own barrel (Barrel tab): barrel loops (rainbow "
     "loops with the light on their edge), the Lip Ring (a rainbow ring centred on the lens, off a lip in front of an element) and the "
@@ -67,14 +67,14 @@ static const int kLayers = 14;           // (from body on: only while those are 
 // The flare's elements. Each has a checkbox (on / off) and a solo; while any solo is on only the soloed ones are shown.
 // An element renders while its checkbox or its solo is on, so soloing one that is on renders nothing new.
 enum Element { eGhosts, eStarburst, eDots, eVeil, eRings, eBody, eBevel, eBevelSoft, eLoops, eLoopsSoft, eLip, eBox, eMarks, kElements };
-static const char* const kElementName[kElements] = {"ghosts", "starburst", "pixel diffraction", "veil", "aperture rings", "edge flare",
+static const char* const kElementName[kElements] = {"ghosts", "starburst", "pixel diffraction", "veil", "aperture reflection", "edge flare",
                                                     "Soviet ring", "Soviet ring soft white", "barrel loops", "barrel loops soft white", "Lip Ring",
                                                     "matte box / barn door flare", "glass marks"};
 static const char* const kElementOn[kElements] = {"ghosts_on", "spikes", "dots", "veil", "aperture_rings", "body_flare", "bevel_ring", "bevel_soft",
                                                   "metal_loops", "loops_soft", "lip_ring", "box_flare", "glass_marks"};
-// the order the GhostLight tab lists them in: the tabs' order (Aperture, Source scatter, Edge flare, Barrel, Matte box) and
-// each tab's own order, so the list gives no type more weight than its tab does
-static const Element kPanelOrder[kElements] = {eGhosts, eRings, eVeil, eStarburst, eMarks, eDots, eBody, eLoops, eLoopsSoft, eLip, eBevel,
+// the order the GhostLight tab lists them in: the tabs' order (Source scatter, Edge flare, Barrel, Matte box) and each
+// tab's own, with the aperture reflection below the glass marks
+static const Element kPanelOrder[kElements] = {eGhosts, eVeil, eStarburst, eMarks, eRings, eDots, eBody, eLoops, eLoopsSoft, eLip, eBevel,
                                                eBevelSoft, eBox};
 static const char* const kElementSolo[kElements] = {"ghosts_solo", "spikes_solo", "dots_solo", "veil_solo", "rings_solo", "body_solo", "bevel_solo",
                                                     "bevel_soft_solo", "loops_solo", "loops_soft_solo", "lip_solo", "box_solo", "marks_solo"};
@@ -357,19 +357,6 @@ class GhostLight : public Iop {
     ClearFlags(f, Knob::STARTLINE);
     SetRange(f, 0, 4);
     Tooltip(f, "Brightness of the ghosts (1 = as traced). It renders nothing new.");
-    Bool_knob(f, &_ring.on, "aperture_rings", "aperture rings");
-    SetFlags(f, Knob::STARTLINE);
-    Tooltip(f, "Aperture rings: the iris blades themselves in the flare, blurred or nearly sharp, their scratches running through the ghosts, "
-               "as in many vintage lenses. Nothing shows wide open; the first stops down give thin rainbow-edged slivers, f/5.6 and up the most metal. "
-               "How: light that hits the iris's metal and comes back off the glass. The blades follow the f-stop, blades, rotation and curvature. "
-               "For the xy position source and for grouped lights (not the anchor grid). Details: the Aperture tab.");
-    Bool_knob(f, &_solo[eRings], "rings_solo", "solo");
-    ClearFlags(f, Knob::STARTLINE);
-    Tooltip(f, kSoloTip);
-    Float_knob(f, &_ring.gain, "ring_gain", "gain");
-    ClearFlags(f, Knob::STARTLINE);
-    SetRange(f, 0, 4);
-    Tooltip(f, "Brightness of the aperture rings. 1 = the metal's own brightness next to the ghosts.");
     Bool_knob(f, &_sc.veil, "veil");
     SetFlags(f, Knob::STARTLINE);
     Tooltip(f, "Veil: a soft glow round the light that lifts the blacks near it. Details: the Source scatter tab.");
@@ -407,6 +394,19 @@ class GhostLight : public Iop {
     ClearFlags(f, Knob::STARTLINE);
     SetRange(f, 0, 10);
     Tooltip(f, "Brightness of the glass marks. It renders nothing new.");
+    Bool_knob(f, &_ring.on, "aperture_rings", "aperture reflection");
+    SetFlags(f, Knob::STARTLINE);
+    Tooltip(f, "Aperture reflection: the iris blades themselves in the flare, blurred or nearly sharp, their scratches running through the ghosts, "
+               "as in many vintage lenses. Nothing shows wide open; the first stops down give thin rainbow-edged slivers, f/5.6 and up the most metal. "
+               "How: light that hits the iris's metal and comes back off the glass. The blades follow the f-stop, blades, rotation and curvature. "
+               "For the xy position source and for grouped lights (not the anchor grid). Details: the Aperture tab.");
+    Bool_knob(f, &_solo[eRings], "rings_solo", "solo");
+    ClearFlags(f, Knob::STARTLINE);
+    Tooltip(f, kSoloTip);
+    Float_knob(f, &_ring.gain, "ring_gain", "gain");
+    ClearFlags(f, Knob::STARTLINE);
+    SetRange(f, 0, 4);
+    Tooltip(f, "Brightness of the aperture reflection. 1 = the metal's own brightness next to the ghosts.");
     Bool_knob(f, &_sc.dots, "dots", "pixel diffraction");
     SetFlags(f, Knob::STARTLINE);
     Tooltip(f, "Pixel diffraction (grid flare): a grid of small coloured dots round the light. "
@@ -597,7 +597,7 @@ class GhostLight : public Iop {
     SetRange(f, 0, 10);
     ClearFlags(f, Knob::STARTLINE);
     Tooltip(f, "0 to 10: another set of these.");
-    Divider(f, "Aperture rings (the iris's own metal)");
+    Divider(f, "Aperture reflection (the iris's own metal)");
     Enumeration_knob(f, &_ring.finish, kRingMetal, "ring_metal", "metal");
     Tooltip(f, "black paint: dim and soft. blackened steel: dark satin. worn blades: the same rubbed down in places, the usual vintage "
                "look. blued steel: thin blue oxide. bare steel: bright, the sharpest reflections.");

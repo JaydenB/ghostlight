@@ -229,7 +229,7 @@ extern "C" int run_test() {
           glc::FrameSettings G = F; double x, y;
           if (pts) { x = pts[2 * i]; y = pts[2 * i + 1]; } else at((i + 0.5) / m - 0.5, x, y);
           G.S.lightX = float(x); G.S.lightY = float(y);
-          glc::FrameLayers O; ff.render(L, G, nullptr, O, err);
+          glc::FrameLayers O; if (!ff.render(L, G, nullptr, O, err)) { std::printf("  a render failed: %s\n", err.c_str()); return; }
           for (size_t k = 0; k < o.size(); ++k) o[k] += (double(O.ghosts[k]) + O.spikes[k]) / m;
         }
       };

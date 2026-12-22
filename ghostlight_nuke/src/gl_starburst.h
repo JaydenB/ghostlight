@@ -557,8 +557,9 @@ inline bool buildStarburst(const Settings& S, const StarSettings& St, int n, dou
   // each ray's share from the obstacle image: the outer ring read again without it. Past the table the image's streaks
   // fade (its edges are a pixel soft, as V-Ray's obstacle images' are) while the blades' and the drawn marks' edges are
   // sharp and keep falling as lines: the tails need to know which is which (starTails). (A second transform, only when
-  // there is an image.)
-  if (!noImage.empty() && !SB.b[0].rays.empty() && SB.imgPx > 0) {
+  // there is an image. Also when no ray was found: wide open its streaks stand in the baseline, and left out of this they
+  // carried on to the frame's edge at some amounts and faded at others.)
+  if (!noImage.empty() && SB.imgPx > 0) {
     StarBand& G = SB.b[0];
     sb_detail::blur(noImage, n, std::sqrt(SB_SIGMA * SB_SIGMA + 1.0 / 12.0 - 1.0 / 3.0), threads);
     std::vector<float> pw0;

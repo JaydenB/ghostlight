@@ -29,7 +29,7 @@ numerically, then by eye.
    | Edge flare (the camera body's walls lit through the lens) | `src/bf_core.h` (BodyFlare's renderer) | `gate.h` / `gate_render.cu` scatter off the film gate's edges only |
    | Soviet ring (the ground bevel of the front glass), barrel loops, soft whites | `src/gl_loops.h` | none |
    | Lip Ring (a turned lip cutting into the beam) | `src/gl_loops.h` | none |
-   | Aperture rings (light off the iris metal) | `src/gl_rings.h` | none |
+   | Aperture Reflection (light off the iris metal) | `src/gl_rings.h` | none |
    | Hood and matte box (what they cut off) | `src/gl_hood.h` | `baffle.h` (flags clip the rays); the node also cuts the veil and starburst |
    | Matte box and barn door flare (light off their walls) | `src/gl_walls.h` | none |
 3. **The GPU features in the engine's kernels.** The node's CUDA backend (`src/gl_cuda.cu`) against
