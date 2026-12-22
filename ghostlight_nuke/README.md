@@ -83,9 +83,9 @@ Inputs: **plate** (optional) and **source** (optional, for per-pixel mode: what 
   **Pairs** tab switches the first 96 on and off.
 - **output** (plate + flare, flare only, sources) and separate layers.
 
-**Every element: on / off and solo.** Twelve elements, listed together on the GhostLight tab (**Flare types**), each with
+**Every element: on / off and solo.** Thirteen elements, listed together on the GhostLight tab (**Flare types**), each with
 its own checkbox, a **solo** and a **gain** beside it, in the order of the tabs that hold their details (so the list gives
-no type more weight than its tab does): ghosts; aperture rings (Aperture tab); veil, starburst and pixel diffraction (Source
+no type more weight than its tab does): ghosts; aperture rings (Aperture tab); veil, starburst, glass marks and pixel diffraction (Source
 scatter); edge flare (Edge flare); the barrel loops and their soft white, the Lip Ring, the Soviet ring and its soft white
 (Barrel); and the matte box / barn door flare (Matte box). How many rays each traces is on the Quality tab. (Until 2026-12-17 each checkbox sat in its type's own section; the knob names are unchanged, so
 older scripts keep their settings.)
@@ -158,14 +158,14 @@ rotation, curvature, wear) but has its own marks (Source scatter tab).
   plus that many times the fringes, never below 0): from about 10 they show as fine rings and a rainbow edge on the soft,
   defocused ghosts. 0 - 1 render as before.
 
-**Source scatter tab**: the details of three layers, veil first, then the starburst and the grid flare (their on / off, solo and gain: the GhostLight tab).
+**Source scatter tab**: the details of four layers: the veil, the starburst, the glass marks and the grid flare (their on / off, solo and gain: the GhostLight tab).
 
 - **Veil**: the engine's glare spread function: **spread** (the size of its bright core) and **falloff** (how fast it fades outside it).
 - **Starburst**: the light's diffraction star and glow: one point spread function for the whole frame
   (`src/gl_starburst.h`). **It is its own lens, the same whatever lens prescription is chosen**: switching from the Helios
   to the Canon keeps a tuned starburst exactly (checked to the bit across five prescriptions). The lens's vignetting doesn't
   dim it either. It shares the frame's f-stop and blades (count, rotation, curve, wear).
-  - The starburst's lens is an ideal one, fully open at its own **wide open** f-stop. Its pupil is the round stop with the
+  - The starburst's lens is an ideal one, fully open at f/2 and wider. Its pupil is the round stop with the
     blades intruding (clear stop) and the starburst's own obstacles. Its diffraction is |FFT|^2 of that pupil; one transform
     serves every wavelength, scaled by it. Past the FFT's reach it carries on to the frame's edge as measured tails: a
     1/r^3 baseline per direction (2048 directions), and rays as constant-width lines falling as 1/r^2, pixel-averaged as
@@ -208,6 +208,10 @@ rotation, curvature, wear) but has its own marks (Source scatter tab).
 ![The obstacles' streaks fade at their tips: without the fade (left), now (middle), a 4x larger FFT (right); a bright light, 40x overexposed 20 px out](ref/starburst_tail_fade.png)
 
 ![Scratches and hairs at size 1, f/8: each streak runs from its rainbow part into its tail without a seam; the fans of a bent scratch or curved hair stay fans](ref/starburst_fans.png)
+
+- **Glass marks** (off by default): a burst of short rainbow streaks off hairline marks on the front glass; they slide through the light as it moves.
+
+![Glass marks](ref/gif_glass_marks.gif)
 
 - **Pixel diffraction (grid flare)**: the sensor as a reflective diffraction grating, exactly `tools/microlens_diffraction.py`.
   The orders travel to a reflector and back, and land as images of the aperture 2L/N across. The knobs are:
@@ -505,7 +509,7 @@ frame and view shares it):
 |---|---|
 | Ghosts | anything that moves or reshapes them changes: light, lens, f-stop, iris, marks, rays, wavelengths, format |
 | Near field (marks and ringing in the ghosts) | the iris or marks change |
-| Starburst (the FFT and its blur) | the f-stop, blades, its own lens (wide open), its own marks, size or the format change: never when the light moves or the lens prescription changes |
+| Starburst (the FFT and its blur) | the f-stop, blades, its own lens, its own marks, size or the format change: never when the light moves or the lens prescription changes |
 | Grid flare, veil kernels | their own settings, the iris or the format change |
 | Exposure, ghost gain, starburst intensity, grid-flare gain, veil gain | never: applied as rows are served |
 

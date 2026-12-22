@@ -21,6 +21,8 @@ arr["glc::kLensMenu"] = re.findall(r'"((?:[^"\\]|\\.)*)"', re.search(r"kLensMenu
 def default(var):
     if var.startswith("_ap."):
         n = var[4:]; m = re.search(r"\b%s = ([-\w.]+?)f?[;,]" % n, hap); return m[1]
+    if var.startswith("_st.") and "marks." not in var:
+        return re.search(r"\b%s = ([-\w.]+?)f?[;,]" % var[4:], (H / "src/gl_starburst.h").read_text())[1]
     if var.startswith("_ring."):
         return re.search(r"\b%s = ([-\w.]+?)f?;" % var[6:], (H / "src/gl_rings.h").read_text())[1]
     if var.startswith("_sc."):

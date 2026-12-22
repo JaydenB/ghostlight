@@ -517,20 +517,29 @@ extern "C" int run_test() {
     const bool ok4 = std::fabs(mbMetal / metal - 1) < 0.1;
     std::printf("%-34s %s  the metal's light, moving / still %.3f\n", "aperture rings with motion blur", ok4 ? "ok  " : "FAIL", mbMetal / metal);
     failures += ok4 ? 0 : 1;
+    // the glass marks alone: their own lens, the gain rendering nothing, and across a moving shutter the same light, spread
+    set("motion_blur", 0); set("mb_dx", 0); set("fstop", 2); set("glass_marks", 1); set("marks_solo", 1);
+    std::vector<float> a, b, c, e; const double tm = pull(a); set("marks_gain", 2); const double tg = pull(b); set("marks_gain", 1); set("lens", 1); pull(c); set("lens", 0);
+    set("motion_blur", 1); set("mb_dx", 30); pull(e);
+    double sa = 0, se = 0, ma = 0, me = 0; for (size_t i = 0; i < a.size(); ++i) { sa += a[i]; se += e[i]; ma = std::max(ma, double(a[i])); me = std::max(me, double(e[i])); }
+    const double dg = worst(b, [&](size_t i) { return 2.0 * a[i]; }), dl = worst(c, [&](size_t i) { return double(a[i]); });
+    const bool ok5 = sa > 0 && dg < 1e-5 && dl < 1e-6 && std::fabs(se / sa - 1) < 0.1 && me < 0.8 * ma;
+    std::printf("%-34s %s  gain x2 %.1e (%.0f ms, first %.0f ms)  another lens %.1e  moving / still: light %.3f, peak %.2f\n", "glass marks", ok5 ? "ok  " : "FAIL", dg, tg, tm, dl, se / sa, me / ma);
+    failures += ok5 ? 0 : 1;
   }
-  // every element's checkbox and solo (Helios, all twelve on), at two lights, as no one light shows them all: in the frame at f/2
+  // every element's checkbox and solo (Helios, all thirteen on), at two lights, as no one light shows them all: in the frame at f/2
   // (the bevel's ring), and just right of it at f/4 (the edge flare, the iris metal). At each: solo = that element's own
   // layer, rendering nothing new; two solos add up; clearing them = the full frame; each checkbox takes exactly its element
   // out; a soloed element shows with its checkbox off. Every element shows at one of the two at least.
   {
-    constexpr int NE = 12;
+    constexpr int NE = 13;
     static const char* const on[NE] = {"ghosts_on", "spikes", "dots", "veil", "aperture_rings", "body_flare", "bevel_ring", "bevel_soft", "metal_loops", "loops_soft", "lip_ring",
-                                       "box_flare"};
+                                       "box_flare", "glass_marks"};
     static const char* const solo[NE] = {"ghosts_solo", "spikes_solo", "dots_solo", "veil_solo", "rings_solo", "body_solo", "bevel_solo", "bevel_soft_solo",
-                                         "loops_solo", "loops_soft_solo", "lip_solo", "box_solo"};
+                                         "loops_solo", "loops_soft_solo", "lip_solo", "box_solo", "marks_solo"};
     static const char* const nm[NE] = {"ghosts", "starburst", "pixel diffraction", "veil", "aperture rings", "edge flare", "bevel rainbow", "bevel soft white",
-                                       "barrel loops", "loops soft white", "Lip Ring", "matte box / barn door flare"};
-    static const int layerOf[NE] = {0, 1, 2, 3, 6, 5, 7, 8, 9, 10, 11, 12};
+                                       "barrel loops", "loops soft white", "Lip Ring", "matte box / barn door flare", "glass marks"};
+    static const int layerOf[NE] = {0, 1, 2, 3, 6, 5, 7, 8, 9, 10, 11, 12, 13};
     struct Pos { const char* name; double fstop, lx, ly; } pos[2] = {{"in the frame, f/2", 2.0, 0.36, 0.66}, {"just right of the frame, f/4", 4.0, 1.04, 0.5}};
     bool shows[NE] = {};
     const size_t N = size_t(W) * H * 3;
@@ -542,16 +551,16 @@ extern "C" int run_test() {
       set("output", 1); set("layers", 1); set("barrel_rays", 1); set("body_rays", 1024); set("box_rays", 2);
       for (const char* k : on) set(k, 1);
       Iop* iop = dynamic_cast<Iop*>(op);
-      ChannelSet want = Mask_RGB; for (int i = 0; i < 3 * 13; ++i) want += Channel(20 + i);
+      ChannelSet want = Mask_RGB; for (int i = 0; i < 3 * 14; ++i) want += Channel(20 + i);
       auto pull = [&](std::vector<float>& o, std::vector<std::vector<float>>* lay) {
         const auto t = std::chrono::steady_clock::now();
         iop->invalidate(); iop->validate(true); iop->request(0, 0, W, H, want, 1); o.assign(N, 0.0f);
-        if (lay) lay->assign(13, std::vector<float>(N, 0.0f));
+        if (lay) lay->assign(14, std::vector<float>(N, 0.0f));
         for (int y = 0; y < H; ++y) {
           Row row(0, W); iop->get(y, 0, W, want, row);
           for (int x = 0; x < W; ++x) for (int k = 0; k < 3; ++k) {
             const size_t i = (size_t(y) * W + x) * 3 + k; o[i] = row[Channel(Chan_Red + k)][x];
-            if (lay) for (int L = 0; L < 13; ++L) (*lay)[L][i] = row[Channel(20 + 3 * L + k)][x];
+            if (lay) for (int L = 0; L < 14; ++L) (*lay)[L][i] = row[Channel(20 + 3 * L + k)][x];
           }
         }
         return std::chrono::duration<double>(std::chrono::steady_clock::now() - t).count() * 1000;
@@ -567,14 +576,14 @@ extern "C" int run_test() {
         double s = 0; for (size_t i = 0; i < N; ++i) { sum[i] += lay[layerOf[e]][i]; s += lay[layerOf[e]][i]; }
         if (s > 0) { shows[e] = true; here += std::string(here.empty() ? "" : ", ") + nm[e]; }
       }
-      say("twelve elements: layers add up", rel(full, sum) < 1e-5, str("max rel diff %.1e  %.0f ms  showing: %s", rel(full, sum), tFull, here.c_str()));
+      say("13 elements: layers add up", rel(full, sum) < 1e-5, str("max rel diff %.1e  %.0f ms  showing: %s", rel(full, sum), tFull, here.c_str()));
       double worst = 0, slow = 0; std::string bad;
       for (int e = 0; e < NE; ++e) {
         set(solo[e], 1); const double t = pull(o, nullptr); set(solo[e], 0);
         const double d = rel(o, lay[layerOf[e]]); worst = std::max(worst, d); slow = std::max(slow, t);
         if (d > 1e-5 || t > 0.25 * tFull) bad += std::string(" ") + nm[e];
       }
-      say("solo: each alone, no render (12)", bad.empty(), str("max rel diff vs its layer %.1e  slowest %.0f ms (all twelve %.0f ms)%s", worst, slow, tFull, bad.empty() ? "" : ("  bad:" + bad).c_str()));
+      say("solo: each alone, no render (13)", bad.empty(), str("max rel diff vs its layer %.1e  slowest %.0f ms (all 13 %.0f ms)%s", worst, slow, tFull, bad.empty() ? "" : ("  bad:" + bad).c_str()));
       set(solo[0], 1); set(solo[5], 1); set(solo[8], 1); pull(o, nullptr);
       std::vector<float> three(N); for (size_t i = 0; i < N; ++i) three[i] = lay[layerOf[0]][i] + lay[layerOf[5]][i] + lay[layerOf[8]][i];
       const double d2 = rel(o, three);
@@ -593,16 +602,16 @@ extern "C" int run_test() {
         if (d > 1e-5 || lsum != 0) bad += std::string(" ") + nm[e];
         set(on[e], 1);
       }
-      say("each checkbox off: just it (12)", bad.empty(), str("max diff vs the frame less its layer %.1e of the frame%s", worst, bad.empty() ? "" : ("  bad:" + bad).c_str()));
+      say("each checkbox off: just it (13)", bad.empty(), str("max diff vs the frame less its layer %.1e of the frame%s", worst, bad.empty() ? "" : ("  bad:" + bad).c_str()));
       worst = 0; bad.clear();
       for (int e = 0; e < NE; ++e) {
         set(on[e], 0); set(solo[e], 1); pull(o, nullptr); set(solo[e], 0); set(on[e], 1);
         const double d = rel(o, lay[layerOf[e]]); worst = std::max(worst, d); if (d > 1e-3) bad += std::string(" ") + nm[e];
       }
-      say("solo shows it unchecked (12)", bad.empty(), str("max rel diff vs its layer %.1e%s", worst, bad.empty() ? "" : ("  bad:" + bad).c_str()));
+      say("solo shows it unchecked (13)", bad.empty(), str("max rel diff vs its layer %.1e%s", worst, bad.empty() ? "" : ("  bad:" + bad).c_str()));
     }
     std::string missing; for (int e = 0; e < NE; ++e) if (!shows[e]) missing += std::string(" ") + nm[e];
-    std::printf("%-34s %s  %s\n", "every element shows at one light", missing.empty() ? "ok  " : "FAIL", missing.empty() ? "all twelve" : ("none from:" + missing).c_str());
+    std::printf("%-34s %s  %s\n", "every element shows at one light", missing.empty() ? "ok  " : "FAIL", missing.empty() ? "all thirteen" : ("none from:" + missing).c_str());
     failures += missing.empty() ? 0 : 1;
   }
   std::printf("%s\n", failures ? "FAILURES" : "ALL OK");
