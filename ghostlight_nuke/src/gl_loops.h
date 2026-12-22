@@ -4,9 +4,11 @@
 // The light that misses the glass's clear aperture hits metal. Black metal met at a grazing angle still reflects, and a
 // round wall throws what it reflects into a loop with the light on its edge. This traces it from the front ring to the
 // sensor, surface by surface, through GhostLight's own tracer (the same lens, focus, iris, coatings, hood and units):
-//   * the barrel, from the lens data alone: a straight or tapered bore from each element's edge (kSeat outside its clear
-//     aperture) to the next one's, a bore around the iris, and a bezel in front of the first element (nine narrow facets,
-//     each a loop of its own). INFERRED: a lens's real metal is not in its patent. The elements' ground rims are taken as
+//   * the barrel, from the lens data alone (2026-12-21: shaped by the light of the lens's own picture, sight() below): between
+//     the elements, a straight or tapered bore from each element's edge (kSeat outside its clear aperture) to the next one's
+//     (behind a diverging front it is turned in steps), a bore around the iris, and a bezel in front of
+//     the first element (nine narrow facets, each a loop of its own), as deep as the picture leaves room for, on a wide lens
+//     a funnel. INFERRED: a lens's real metal is not in its patent. The elements' ground rims are taken as
 //     perfectly blackened (they return nothing);
 //   * each bounce: the part of the metal that is smooth at this angle and wavelength mirrors, exp(-(4 pi sigma cos i /
 //     lambda)^2) of the light: the sharp LOOPS, split into rainbows by the tool marks (a blazed saw-tooth grating around
@@ -140,6 +142,7 @@ struct Model {
   std::vector<std::vector<Cone>> gap;        // gap[k]: the metal in the air before surface k; gap[nS]: behind the last one
   std::vector<double> clear;                 // how far from the axis surface k passes light, mm
   double z0 = 0, r0 = 0;                     // the plane the rays start on, and its opening
+  double base = 0;                           // where the bezel ends, at the front glass
 };
 
 // surface k's height (z) at r mm from the axis, averaged round it (a cylinder's differs)
@@ -153,6 +156,106 @@ inline double edgeZ(glc::Tracer& T, int k, double r) {
   return n ? s / n : double(T.sZ[k]);
 }
 
+// the distance along a ray to a cone, or false
+inline bool meets(const Cone& c, const double p[3], const double d[3], double& tb) {
+  const double k = (c.r1 - c.r0) / (c.z1 - c.z0), c0 = c.r0 + (p[2] - c.z0) * k, c1 = d[2] * k;
+  const double A = d[0] * d[0] + d[1] * d[1] - c1 * c1, B = p[0] * d[0] + p[1] * d[1] - c0 * c1, C = p[0] * p[0] + p[1] * p[1] - c0 * c0;
+  double t[2]; int n = 0;
+  if (std::fabs(A) < 1e-14) { if (std::fabs(B) < 1e-14) return false; t[n++] = -C / (2 * B); }
+  else { double q = B * B - A * C; if (q < 0) return false; q = std::sqrt(q); t[0] = (-B - q) / A; t[1] = (-B + q) / A; if (t[0] > t[1]) std::swap(t[0], t[1]); n = 2; }
+  for (int i = 0; i < n; ++i) {
+    if (t[i] <= 1e-6 || t[i] >= tb) continue;
+    const double z = p[2] + t[i] * d[2];
+    if (z < c.z0 || z > c.z1 || c0 + t[i] * c1 < 0) continue;
+    tb = t[i]; return true;
+  }
+  return false;
+}
+
+// What the lens's own picture leaves room for (2026-12-21): the light that makes the outer edge of the picture, wide open, as
+// straight lines in the air before every surface. No metal can stand in much of it, or the picture's corners would be black.
+struct Sight {
+  struct Line { double p[3], d[3], len; };
+  std::vector<std::vector<Line>> gap;        // gap[k][i]: ray i on its way to surface k (the last: to the sensor)
+};
+constexpr double kFullFrame = 21.63;         // the 35 mm frame's half-diagonal, mm: a lens is built to cover it, or what it reaches
+constexpr double kEdgeBand = 0.86;           // "the edge": from here to the end of the field
+constexpr double kCut = 0.36;                // how much of the edge's light a part may cut: what the Helios's own front ring does (0.35)
+
+inline Sight sight(glc::Tracer& T) {
+  const int N = T.nS, ml = glc::ML, nm = T.nL / 2; auto index = [&](int k) { return k < 0 ? 1.0 : double(T.sN[k * ml + nm]); };
+  Sight V; V.gap.resize(N + 1); std::vector<Sight::Line> path(N + 1);
+  // one ray at the front glass's plane (x, y), direction d0: where it lands, or -1
+  auto land = [&](double x, double y, const double d0[3]) {
+    double p[3] = {x, y, double(T.sZ[0])}, d[3] = {d0[0], d0[1], d0[2]}; const double back = 4 * T.sSA[0] / d[2]; for (int i = 0; i < 3; ++i) p[i] -= back * d[i];
+    for (int k = 0; k < N; ++k) {
+      float pf[3] = {float(p[0]), float(p[1]), float(p[2])}, df[3] = {float(d[0]), float(d[1]), float(d[2])}, h[3], n[3];
+      if (T.isect(k, pf, df, h, n) == 0 || std::hypot(h[0], h[1]) > T.sSA[k]) return -1.0;
+      Sight::Line& q = path[k]; q.len = 0; for (int i = 0; i < 3; ++i) { q.p[i] = p[i]; q.d[i] = d[i]; q.len += (h[i] - p[i]) * d[i]; }
+      const double n1 = index(k - 1), n2 = index(k), ci = -(n[0] * d[0] + n[1] * d[1] + n[2] * d[2]), e = n1 / n2, kk = 1 - e * e * (1 - ci * ci); if (kk < 0) return -1.0;
+      const double f = ci >= 0 ? e * ci - std::sqrt(kk) : e * ci + std::sqrt(kk); double l = 0;
+      for (int i = 0; i < 3; ++i) { d[i] = e * d[i] + f * n[i]; l += d[i] * d[i]; p[i] = h[i]; } l = 1 / std::sqrt(l); for (double& v : d) v *= l;
+      if (d[2] < 1e-3) return -1.0;
+    }
+    const double tx = (T.sensorDzX - p[2]) / d[2], ty = (T.sensorDz - p[2]) / d[2];
+    Sight::Line& q = path[N]; for (int i = 0; i < 3; ++i) { q.p[i] = p[i]; q.d[i] = d[i]; } q.len = std::min(tx, ty);
+    return std::hypot(p[0] + tx * d[0], p[1] + ty * d[1]);
+  };
+  for (int az = 0; az < 2; ++az) {                               // across and up (a cylinder's differ)
+    // the light from deg off the axis: an n x n grid over a box of the front glass's plane (which a steep ray crosses well to
+    // one side of where it meets the glass); the box of what gets through, and how far out it lands
+    struct Box { double x0, x1, y0, y1, far; };
+    auto fan = [&](double deg, const Box& in, int n, bool keep, double lo, double hi) {
+      const double t = deg * M_PI / 180, d[3] = {az ? 0 : std::sin(t), az ? std::sin(t) : 0, std::cos(t)}; Box o{1e9, -1e9, 1e9, -1e9, -1};
+      for (int j = 0; j < n; ++j) for (int i = 0; i < n; ++i) {
+        const double u = in.x0 + (i + 0.5) / n * (in.x1 - in.x0), v = in.y0 + (j + 0.5) / n * (in.y1 - in.y0), r = land(az ? v : u, az ? u : v, d); if (r < 0) continue;
+        o.x0 = std::min(o.x0, u); o.x1 = std::max(o.x1, u); o.y0 = std::min(o.y0, v); o.y1 = std::max(o.y1, v); o.far = std::max(o.far, r);
+        if (keep && r >= lo && r <= hi) for (int k = 0; k <= N; ++k) V.gap[k].push_back(path[k]);
+      }
+      return o;
+    };
+    const double R = T.sSA[0]; double reach = 0; std::vector<Box> at;
+    for (int i = 0; i < 38; ++i) {
+      Box q = fan(2 * i, {-4 * R, 1.5 * R, -R, R, 0}, 40, false, 0, 0); if (q.far >= 0) { const double mx = 5.5 * R / 40, my = 2 * R / 40; q = {q.x0 - mx, q.x1 + mx, q.y0 - my, q.y1 + my, q.far}; reach = std::max(reach, std::min(q.far, kFullFrame)); }
+      at.push_back(q);
+    }
+    for (int i = 0; i < 38; ++i) if (at[i].far >= 0.8 * reach) for (int h = 0; h < 4; ++h) fan(2 * i - 0.75 + 0.5 * h, at[i], 32, true, kEdgeBand * reach, reach);
+  }
+  return V;
+}
+// does the glass in front of surface k spread the light (a retrofocus's front)? across and up both
+inline bool spreads(glc::Tracer& T, int k) {
+  for (int az = 0; az < 2; ++az) {
+    const double h0 = 0.02 * T.sSA[0]; double p[3] = {az ? 0 : h0, az ? h0 : 0, T.sZ[0] - 1.0}, d[3] = {0, 0, 1};
+    for (int i = 0; i < k; ++i) {
+      float pf[3] = {float(p[0]), float(p[1]), float(p[2])}, df[3] = {float(d[0]), float(d[1]), float(d[2])}, h[3], n[3]; if (T.isect(i, pf, df, h, n) == 0) return false;
+      const int nm = T.nL / 2; const double n1 = i ? T.sN[(i - 1) * glc::ML + nm] : 1.0, n2 = T.sN[i * glc::ML + nm], ci = -(n[0] * d[0] + n[1] * d[1] + n[2] * d[2]), e = n1 / n2, f = e * ci - (ci >= 0 ? 1 : -1) * std::sqrt(std::max(0.0, 1 - e * e * (1 - ci * ci)));
+      double l = 0; for (int j = 0; j < 3; ++j) { d[j] = e * d[j] + f * n[j]; l += d[j] * d[j]; p[j] = h[j]; } l = 1 / std::sqrt(l); for (double& v : d) v *= l;
+    }
+    if (!(d[az] > 1e-6)) return false;
+  }
+  return true;
+}
+// the share of the edge's light these parts of gap k cut: the metal is solid from its face outward, so whatever is further from
+// the axis than the face, anywhere along it
+inline double cuts(const Sight& V, int k, const std::vector<Cone>& parts) {
+  if (V.gap[k].empty()) return 0; long n = 0;
+  for (const Sight::Line& q : V.gap[k]) {
+    bool cut = false; const double za = q.p[2], zb = q.p[2] + q.len * q.d[2];
+    for (const Cone& c : parts) for (int e = 0; e < 2 && !cut; ++e) {   // (a straight line is furthest out at one end or the other)
+      const double z = std::min(zb, std::max(za, e ? c.z1 : c.z0)); if (z < c.z0 || z > c.z1) continue;
+      const double t = (z - za) / q.d[2]; cut = std::hypot(q.p[0] + t * q.d[0], q.p[1] + t * q.d[1]) > c.r0 + (z - c.z0) * (c.r1 - c.r0) / (c.z1 - c.z0);
+    }
+    n += cut;
+  }
+  return double(n) / double(V.gap[k].size());
+}
+// the largest x in 0 .. 1 whose parts cut no more than kCut
+template <class Make> inline double fits(const Sight& V, int k, const Make& make) {
+  if (cuts(V, k, make(1.0)) <= kCut) return 1.0;
+  double lo = 0, hi = 1; for (int i = 0; i < 12; ++i) { const double m = 0.5 * (lo + hi); (cuts(V, k, make(m)) <= kCut ? lo : hi) = m; } return lo;
+}
+
 inline Model model(const Settings& S, glc::Tracer& T) {
   const int N = T.nS, st = T.stopIdx, ml = glc::ML;
   auto glass = [&](int k) { return k >= 0 && k < N && T.sN[k * ml + T.nL / 2] > 1.01f; };     // after surface k
@@ -162,24 +265,49 @@ inline Model model(const Settings& S, glc::Tracer& T) {
   for (int k = 0; k < N; ++k) M.clear[k] = T.sSA[k] + (k == st ? 0.0 : k == 0 || (glass(k) && glass(k - 1)) ? 2 * kSeat : kSeat);
   auto add = [&](int k, double z0, double r0, double z1, double r1, double spec, int seed) { if (z1 > z0 + 0.02) M.gap[k].push_back({z0, r0, z1, r1, spec, seed, {}, 0}); };
   const double in = S.metal == kBezel ? 0.0 : 0.5, out = S.metal == kBores ? 0.0 : 1.0;      // (a part left out is black: it absorbs)
-  const double Rs = T.sSA[st] + 1.5;
+  const double Rs = T.sSA[st] + 1.5; const Sight V = sight(T);
   for (int k = 1; k < N; ++k) {
     if (glass(k - 1)) continue;                                // air before surface k
     const bool a = k - 1 == st, b = k == st;
     const double ra = a ? Rs : M.clear[k - 1], rb = b ? Rs : M.clear[k];
     const double za = a ? T.sZ[k - 1] + 0.3 : edgeZ(T, k - 1, ra) + 0.02, zb = b ? T.sZ[k] - 0.3 : edgeZ(T, k, rb) - 0.02;
-    add(k, za, a ? std::min(Rs, rb) : b ? std::min(Rs, ra) : ra, zb, a ? std::min(Rs, rb) : b ? Rs : rb, in, 10 + k);
+    const double r0 = a ? std::min(Rs, rb) : b ? std::min(Rs, ra) : ra, r1 = a ? std::min(Rs, rb) : b ? Rs : rb;
+    // behind a diverging front (a retrofocus wide's) and ahead of the iris, turned in steps as real wides' cross-sections
+    // show: straight at the smaller glass's edge, as far as the picture's light leaves room for, then the
+    // taper out to the other glass. Its lathe marks throw the light into fibres that point back at it, round a dark disc from
+    // the light to just past the lens's middle. INFERRED: the straight part's length. Every other
+    // gap keeps the taper from edge to edge (a Helios's elements nest; a step there would take light from its fan)
+    const double rs = std::min(r0, r1), w = zb - za; const bool front = r0 < r1;   // (the smaller end is the front one)
+    auto step = [&](double x) { std::vector<Cone> o; const double l = x * w; if (l > 0.02) o.push_back(front ? Cone{za, rs, za + l, rs, in, 10 + k, {}, 0} : Cone{zb - l, rs, zb, rs, in, 10 + k, {}, 0}); return o; };
+    const double x = w > 0.02 && std::fabs(r1 - r0) > 0.02 * w && k <= st && spreads(T, k) ? fits(V, k, step) : 0;
+    if (x * w > 0.02) for (Cone& c : step(x)) M.gap[k].push_back(c);
+    if (front) add(k, za + x * w, r0, zb, r1, in, 10 + k); else add(k, za, r0, zb - x * w, r1, in, 10 + k);
   }
   const double rl = M.clear[N - 1], zl = edgeZ(T, N - 1, rl) + 0.02;
   if (zl + 2.5 < -1.0) add(N, zl, rl, zl + 2.5, rl + 0.4, in, 10 + N);
   // the bezel in front of the first element: a short bore, a step, then nine facets that open toward the glass (their slope
   // -0.007 to 0.075); the research's, on a Helios (clear radius 14.6 mm), scaled to this front element
   const double q = T.sSA[0] / 14.599, zv = std::min(double(T.sZ[0]), edgeZ(T, 0, T.sSA[0]) + 0.0); const int n = 9; const double len = 8.1 * q, L = len / n;
-  double r = 15.2 * q;
-  add(0, zv - 14.6 * q, 16.4 * q, zv - 8.6 * q, 16.4 * q, 0.5 * out, 1);
-  for (int i = 0; i < n; ++i) { const double z = zv - len + i * L, r1 = r + (-0.007 + 0.082 * i / (n - 1)) * L; add(0, z, r, z + L, r1, 0.35 * out, 2 + i); r = r1; }
-  M.z0 = zv - 14.7 * q; M.r0 = 16.39 * q;
+  // (2026-12-21) shaped to the lens: the Helios's front glass sits deep in its barrel, a wide lens's almost at the mouth. Copied
+  // whole, this ring stood in all the light of a 24 mm's corners. So: as deep as the lens's own picture leaves room for; where
+  // not even a shallow one fits, a funnel from the glass's edge to just ahead of its middle, opened until it does (a real
+  // eight-element wide's is 55 degrees, its mouth a tenth of the glass's radius ahead). INFERRED
+  const double ze = edgeZ(T, 0, T.sSA[0]), shallow = 0.1;
+  auto ring = [&](double deep, double open, double base) {          // the bore, the step and the nine facets, tilted open
+    std::vector<Cone> o; double r = 15.2 * q; const double tn = std::tan(open * M_PI / 180); auto at = [&](double r0, double z) { return r0 + (base - z) * tn; };
+    const double zm = base - 14.6 * q * deep, zs = base - 8.6 * q * deep; o.push_back({zm, at(16.4 * q, zm), zs, at(16.4 * q, zs), 0.5 * out, 1, {}, 0});
+    for (int i = 0; i < n; ++i) { const double z = base - (len - i * L) * deep, z1 = z + L * deep, r1 = r + (-0.007 + 0.082 * i / (n - 1)) * L * deep; o.push_back({z, at(r, z), z1, at(r1, z1), 0.35 * out, 2 + i, {}, 0}); r = r1; }
+    return o;
+  };
+  double deep = 1, open = 0, base = zv;
+  if (cuts(V, 0, ring(1, 0, zv)) > kCut) {
+    deep = shallow + (1 - shallow) * fits(V, 0, [&](double x) { return ring(shallow + (1 - shallow) * x, 0, zv); });
+    if (cuts(V, 0, ring(deep, 0, zv)) > kCut) { base = std::max(ze, zv); deep = (base - T.sZ[0]) / (14.6 * q) + 0.1; open = 75 * (1 - fits(V, 0, [&](double x) { return ring(deep, 75 * (1 - x), base); })); }
+  }
+  const std::vector<Cone> bezel = ring(deep, open, base); for (const Cone& c : bezel) if (c.z1 > c.z0 + 0.02) M.gap[0].push_back(c);
+  M.base = base; M.z0 = bezel[0].z0 - 0.1 * q; M.r0 = bezel[0].r0 + 0.1 * q * std::tan(open * M_PI / 180) - 0.01 * q;
   if (S.streakDeg > 0) for (auto& g : M.gap) for (Cone& c : g) streaks(c, S.streakDeg, S.seed);
+  if (S.stripes > 0) for (auto& g : M.gap) for (Cone& c : g) stripes(c, S.stripes, S.seed, S.streakMinMm, S.streakMaxMm);
   return M;
 }
 
@@ -230,22 +358,6 @@ inline Settings lipFinish(Settings S) {
   S.streakDeg = 1.0f; S.streakMinMm = 0.04f; S.streakMaxMm = 0.4f; S.stripes = 0.8f; S.jitter = 0.3f; S.chatter = 0.8f; S.chatterN = 431;
   S.glints = false;                          // (the Lip Ring as released)
   return S;
-}
-
-// the distance along a ray to a cone, or false
-inline bool meets(const Cone& c, const double p[3], const double d[3], double& tb) {
-  const double k = (c.r1 - c.r0) / (c.z1 - c.z0), c0 = c.r0 + (p[2] - c.z0) * k, c1 = d[2] * k;
-  const double A = d[0] * d[0] + d[1] * d[1] - c1 * c1, B = p[0] * d[0] + p[1] * d[1] - c0 * c1, C = p[0] * p[0] + p[1] * p[1] - c0 * c0;
-  double t[2]; int n = 0;
-  if (std::fabs(A) < 1e-14) { if (std::fabs(B) < 1e-14) return false; t[n++] = -C / (2 * B); }
-  else { double q = B * B - A * C; if (q < 0) return false; q = std::sqrt(q); t[0] = (-B - q) / A; t[1] = (-B + q) / A; if (t[0] > t[1]) std::swap(t[0], t[1]); n = 2; }
-  for (int i = 0; i < n; ++i) {
-    if (t[i] <= 1e-6 || t[i] >= tb) continue;
-    const double z = p[2] + t[i] * d[2];
-    if (z < c.z0 || z > c.z1 || c0 + t[i] * c1 < 0) continue;
-    tb = t[i]; return true;
-  }
-  return false;
 }
 
 struct Ray { double p[3], d[3], w; int k; bool met, soft; int nb; int gl = 0; };   // gl: 1 a glint (tool marks), 2 its smooth twin
@@ -488,7 +600,7 @@ inline bool render(const glc::LensData& L, const Settings& S, Result& R, std::st
   // in front of it, or the cell the glass sits in (the bezel's last radius, from the vertex's plane to behind the bevel).
   // INFERRED: the metal's shape is the barrel model's (model(): a Helios's, scaled to the front glass), not the lens's own.
   std::vector<Cone> shadeBy(M.gap[0]);
-  if (!shadeBy.empty()) { double zb = zr; for (double z : zEdge) zb = std::max(zb, z + (zr - za)); shadeBy.push_back({M.z0 + 14.7 * T.sSA[0] / 14.599, std::max(rb + 1e-3, shadeBy.back().r1), zb + 0.5, std::max(rb + 1e-3, shadeBy.back().r1), 0.0, 0, {}, 0}); }
+  if (!shadeBy.empty()) { double zb = zr; for (double z : zEdge) zb = std::max(zb, z + (zr - za)); shadeBy.push_back({M.base, std::max(rb + 1e-3, shadeBy.back().r1), zb + 0.5, std::max(rb + 1e-3, shadeBy.back().r1), 0.0, 0, {}, 0}); }
   // And the retaining ring sits ON the bevel: only a hair at the bevel's inner edge is uncovered, and the ring's bore is a wall in
   // front of it. A degree off axis that wall hides the hair from the light on the light's side, so the ring is a sharp half, a C
   // facing the frame's centre whose ends sit square to the line from the light to the axis; passing near the centre, the C swings
@@ -496,7 +608,7 @@ inline bool render(const glc::LensData& L, const Settings& S, Result& R, std::st
   // the hair. INFERRED: the hair is 0.035 mm and the wall 3 mm high (at the Helios's size), so the half forms by about 1 degree.
   constexpr double kHair = 0.035, kWall = 3.0;
   const double qh = T.sSA[0] / 14.599, rl = ra + kHair * qh, tanB = (zr - za) / (rb - ra);
-  { double zEmin = 1e9, zb = zr; for (double z : zEdge) { zEmin = std::min(zEmin, z); zb = std::max(zb, z + (zr - za)); } shadeBy.push_back({std::min(M.z0 + 14.7 * qh, zEmin - kWall * qh), rl, zb + 0.5, rl, 0.0, 0, {}, 0}); }
+  { double zEmin = 1e9, zb = zr; for (double z : zEdge) { zEmin = std::min(zEmin, z); zb = std::max(zb, z + (zr - za)); } shadeBy.push_back({std::min(M.base, zEmin - kWall * qh), rl, zb + 0.5, rl, 0.0, 0, {}, 0}); }
   auto shaded = [&](const double p[3], const double d[3]) {
     double pm[3] = {p[0], p[1], p[2]};
     { const double r = std::hypot(p[0], p[1]), u = std::min(1.0, std::max(0.0, (r - ra) / (rb - ra))), rr = ra + u * (rl - ra) - 1e-6; pm[0] *= rr / r; pm[1] *= rr / r; pm[2] -= (r - rr) * tanB; }
@@ -517,16 +629,20 @@ inline bool render(const glc::LensData& L, const Settings& S, Result& R, std::st
   struct Dep { float x, y, c[3]; int soft; };
   std::vector<float> glint(S.glints ? np : 0, 0.0f), twin(S.glints ? np : 0, 0.0f);   // the glints and their smooth twins, apart
   std::mutex lock; std::atomic<bool> stop{false};
-  const long n0 = long(std::max(0.05f, std::min(200.0f, S.raysM)) * 1e6);
+  const double big = bf::pictureScale(B.W);                    // above HD: more rays and a wider smoothing, so 4K is as clean as HD
+  const long n0 = long(std::max(0.05f, std::min(200.0f, S.raysM)) * big * 1e6);
   for (int pass = 1; pass <= 4 && !stop; pass <<= 1) if (passes & pass) {
   const bool bevel = pass == 2, lip = pass == 4; const Model& m = lip ? Ml : bevel ? Mb : M; const Settings& Sw = lip ? Sl : S;
   // where a ray starts: a cell of the barrel's opening (the front glass's, for the lip), or of the bevel (round it x up its slope)
   const int NC = bevel ? 32 : 96; const double Re = m.r0, cw = 2 * Re / NC;
   auto inside = [&](int c) { return bevel || std::hypot((c % NC + 0.5) * cw - Re, (c / NC + 0.5) * cw - Re) < Re + cw; };
   std::vector<double> pdf(NC * NC, 0.0); { int n = 0; for (int c = 0; c < NC * NC; ++c) n += inside(c); for (int c = 0; c < NC * NC; ++c) pdf[c] = inside(c) ? 1.0 / n : 0; }
+  // Every cell has its own list of rays, the same every frame; pdf only says how many of them are used, the last one by a fraction.
+  // (Dealt out by the running sum of pdf, as before 2026-12-21, a hair's move of the light sent every ray to another cell: the
+  // grain was new each frame and the loops and the Lip Ring shimmered.)
   auto shoot = [&](long n, int seed, bool pilot, std::vector<double>* cells) {
-    std::vector<double> cdf(NC * NC); double a = 0; for (int c = 0; c < NC * NC; ++c) cdf[c] = a += pdf[c];
-    std::atomic<long> next{0}; const long block = 8192; std::vector<std::thread> pool;
+    double all = 0; for (double v : pdf) all += v;
+    std::atomic<int> next{0}; std::vector<std::thread> pool;
     for (int t = 0; t < threads; ++t) pool.emplace_back([&]() {
       glc::Tracer Tt = T; std::vector<Dep> dep; dep.reserve(1 << 16); std::vector<double> ce(pilot ? NC * NC : 0, 0.0); double lum[2] = {0, 0};
       auto flush = [&]() {
@@ -542,11 +658,11 @@ inline bool render(const glc::LensData& L, const Settings& S, Result& R, std::st
         }
         dep.clear();
       };
-      for (long b0; !stop && (b0 = next.fetch_add(block)) < n;) {
-        if (aborted && aborted()) { stop = true; break; }
-        for (long i = b0; i < std::min(n, b0 + block); ++i) {
-          Rng rng{uint64_t(seed) * 0x100000001B3ull + uint64_t(i) * 0xD1342543DE82EF95ull}; rng.u();
-          const double x = rng.u() * cdf.back(); const int c = std::min(NC * NC - 1, int(std::lower_bound(cdf.begin(), cdf.end(), x) - cdf.begin())); if (pdf[c] <= 0) continue;
+      for (int c; !stop && (c = next.fetch_add(1)) < NC * NC;) {
+        if (aborted && c % 16 == 0 && aborted()) { stop = true; break; }
+        const double nc = double(n) * pdf[c] / all; if (!(nc > 0)) continue;
+        for (long i = 0; double(i) < nc; ++i) {
+          Rng rng{uint64_t(seed) * 0x100000001B3ull + ((uint64_t(c) << 32) + uint64_t(i)) * 0xD1342543DE82EF95ull}; rng.u();
           Ray r; r.w = 1; r.k = 0; r.met = r.soft = false; r.nb = 0; double cell = cw * cw, n3[3], t1[3], t2[3];
           if (bevel) {
             const double ph = 2 * M_PI * (c + rng.u()) / (NC * NC), u = rng.u(), q = ra + u * (rb - ra), ex = std::cos(ph), ey = std::sin(ph);
@@ -561,7 +677,7 @@ inline bool render(const glc::LensData& L, const Settings& S, Result& R, std::st
           const double sa = sun * std::sqrt(rng.u()), sb = 2 * M_PI * rng.u(), ca = sa * std::cos(sb), cb = sa * std::sin(sb); double l = 0;
           for (int k = 0; k < 3; ++k) { r.d[k] = D[k] + ca * e1[k] + cb * e2[k]; l += r.d[k] * r.d[k]; } l = 1 / std::sqrt(l); for (double& v : r.d) v *= l;
           if (bevel) { const double ci = -(n3[0] * r.d[0] + n3[1] * r.d[1] + n3[2] * r.d[2]); if (ci < 1e-4 || shaded(r.p, r.d)) continue; cell *= ci / r.d[2]; }   // (the light's share that meets a slanted face, per area of the front's plane)
-          const double area = cell / (pdf[c] / cdf.back()) / double(n) * front * span / 3; const double l0 = rng.u(); const uint64_t keep = rng.s;
+          const double area = cell / nc * std::min(1.0, nc - double(i)) * front * span / 3; const double l0 = rng.u(); const uint64_t keep = rng.s;
           for (int k = 0; k < 3; ++k) {
             const double f = (l0 + k) / 3 * span - 0.5, fc = std::min(std::max(f, 0.0), nL - 1.0), lam = sp.lam[0] + fc * band; double o[3]; kl(f, o);
             Rng r2{keep}; Ray rk = r;
@@ -685,9 +801,10 @@ inline bool render(const glc::LensData& L, const Settings& S, Result& R, std::st
     for (auto& t : pool) t.join();
   }
   if (stop) { err = "aborted"; return false; }
-  bf::gaussBlur(R.loops, B.W, B.H, S.smoothPx, threads); bf::gaussBlur(R.glow, B.W, B.H, S.smoothPx * kGlowSmooth, threads);
+  const float sharpPx = float(S.smoothPx * std::sqrt(big)), softPx = float(S.smoothPx * kGlowSmooth * big);
+  bf::gaussBlur(R.loops, B.W, B.H, sharpPx, threads); bf::gaussBlur(R.glow, B.W, B.H, softPx, threads);
   if (S.glints) {                                               // the glints keep their own size (not smeared as the glow)
-    bf::gaussBlur(twin, B.W, B.H, S.smoothPx * kGlowSmooth, threads); bf::gaussBlur(glint, B.W, B.H, S.glintSmoothPx > 0 ? S.glintSmoothPx : S.smoothPx, threads);
+    bf::gaussBlur(twin, B.W, B.H, softPx, threads); bf::gaussBlur(glint, B.W, B.H, S.glintSmoothPx > 0 ? S.glintSmoothPx : sharpPx, threads);
     R.marks.resize(np); for (size_t i = 0; i < np; ++i) { R.glow[i] += twin[i]; R.marks[i] = glint[i] - twin[i]; }
   }
   R.seconds = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();

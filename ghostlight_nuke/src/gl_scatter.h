@@ -152,16 +152,20 @@ inline void addDots(Kernel& K, const ScatterGeom& G, const ScatterSettings& S, i
   });
 }
 
-// veiling glare: g(r) = (a^2 / (r^2 + a^2))^p, normalised over the kernel, neutral
+// veiling glare: g(r) = (a^2 / (r^2 + a^2))^p, normalised over twice the frame (the kernel of a light in it), neutral. The
+// kernel is longer for a light off the frame: summed over all of it, a wide falloff dimmed as the light crossed the edge
 inline void addVeil(Kernel& K, const ScatterGeom& G, const ScatterSettings& S, int threads = 1) {
   const double a = std::max(1e-3f, S.veilSpread) * G.halfH * G.ppmm, p = std::max(1.0f, std::min(3.0f, S.veilFalloff));
+  const double fw = 2 * std::sqrt(std::max(0.0, G.halfDiag * G.halfDiag - G.halfH * G.halfH)) * G.ppmm + 0.5, fh = 2 * G.halfH * G.ppmm + 0.5;
   std::vector<float> g(size_t(K.w) * K.h);
   std::vector<double> sums(K.h);
   parallelFor(K.h, threads, [&](int y) {
     double sum = 0;
+    const bool in = std::fabs(double(y - K.cy)) <= fh;
     for (int x = 0; x < K.w; ++x) {
       const double r2 = double(x - K.cx) * (x - K.cx) + double(y - K.cy) * (y - K.cy);
-      sum += g[size_t(y) * K.w + x] = float(std::pow(a * a / (r2 + a * a), p));
+      const float v = g[size_t(y) * K.w + x] = float(std::pow(a * a / (r2 + a * a), p));
+      if (in && std::fabs(double(x - K.cx)) <= fw) sum += v;
     }
     sums[y] = sum;
   });

@@ -312,7 +312,8 @@ inline bool render(const glc::LensData& L, const Settings& S, Result& R, std::st
   // the light: at its distance (or far), its disc
   const double tx = T.tX, ty = T.tY, tz = std::sqrt(std::max(1e-9, 1 - tx * tx - ty * ty)), dist = T.lightDist > 0 ? double(T.lightDist) : 1e7;
   const double Sx = -dist * tx, Sy = -dist * ty, Sz = Bx.zLens - dist * tz, sun = 0.5 * std::max(0.0f, B.lightSizeDeg) * M_PI / 180;
-  const long nRays = long(std::max(0.25f, std::min(256.0f, S.raysM)) * 1e6);
+  const double big = bf::pictureScale(W);                      // above HD: more rays and a wider smoothing, so 4K is as clean as HD
+  const long nRays = long(std::max(0.25f, std::min(256.0f, S.raysM)) * big * 1e6);
   std::vector<std::vector<float>> img(3, std::vector<float>(size_t(W) * H * 3, 0.0f)); std::mutex lock; std::atomic<long> next{0}; std::atomic<bool> stop{false}; double share = 0;
   std::vector<std::thread> pool;
   for (int th = 0; th < threads; ++th) pool.emplace_back([&]() {
@@ -375,7 +376,8 @@ inline bool render(const glc::LensData& L, const Settings& S, Result& R, std::st
   });
   for (auto& t : pool) t.join();
   if (stop) { err = "aborted"; return false; }
-  bf::gaussBlur(img[0], W, H, S.smoothPx, threads); bf::gaussBlur(img[1], W, H, S.smoothPx, threads); bf::gaussBlur(img[2], W, H, S.smoothPx * 3, threads);
+  const float sharpPx = float(S.smoothPx * std::sqrt(big));
+  bf::gaussBlur(img[0], W, H, sharpPx, threads); bf::gaussBlur(img[1], W, H, sharpPx, threads); bf::gaussBlur(img[2], W, H, float(S.smoothPx * 3 * big), threads);
   for (size_t j = 0; j < R.rgb.size(); ++j) R.rgb[j] = img[0][j] + img[1][j] + img[2][j];
   R.share = share;
   return true;

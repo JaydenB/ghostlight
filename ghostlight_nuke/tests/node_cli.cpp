@@ -127,6 +127,7 @@ int main(int argc, char** argv) {
       B.nL = S.nL; B.space = S.space; B.coatPreset = S.coat.preset; B.coatSeed = S.coat.seed; B.ircut = int(g("ircut", 0)); B.hood = S.hood; B.hoodDepth = S.hoodDepth; B.hoodMarginDeg = S.hoodClearDeg;
       Q.focusMm = S.focusMm; Q.bevelMarks = int(g("vmarks", 0)); Q.bevelDeg = float(g("vdeg", 44));
       Q.metal = int(g("metal", 0)); Q.satinUm = float(g("satin", 0.4)); Q.markDepthUm = float(g("lmarks", 1.8)); Q.streakDeg = float(g("lstreaks", 1.5)); Q.seed = i == 2 ? 0 : int(g("lseed", 0)); Q.glints = i == 0 ? g("vglints", 0) != 0 : i == 1 ? g("glints", 0) != 0 : false; if (a.count("vfacet")) Q.grindFacetUm = float(g("vfacet", 60));   // (the node's soft white looks: tool marks)
+      if (i == 1 && g("lathe", 0) != 0) { Q.lobeDeg = 12; Q.lobeTDeg = float(g("latheT", 0.4)); Q.stripes = float(g("latheMarks", 0.8)); Q.streakMinMm = float(g("latheMin", 0.04)); Q.streakMaxMm = float(g("latheMax", 0.4)); }   // lathe=1: the loops' soft white off fine lathe marks (fibres pointing at the light); a smoother bore: latheMarks (their contrast) down, latheT (deg, the spread across them) up
       if (a.count("lfacet")) Q.facetUm = Q.facetAcrossUm = float(g("lfacet", 200)); if (a.count("gdisp")) Q.glintDisp = float(g("gdisp", 1));
       if (a.count("gblur")) Q.glintSmoothPx = float(g("gblur", 0)); if (a.count("gband")) Q.glintBand = float(g("gband", 0.15));
       Q.raysM = float(g("lrays", 2)); Q.smoothPx = float(g("lsmooth", 1.3));

@@ -31,9 +31,9 @@ does not publish them, and each file records that in its `metadata`. Files under
 Files with `metadata.ghostlight_nuke_preset` are the lenses of the Nuke plugin's
 lens menu (`ghostlight_nuke/`), under that menu name. Their `metadata.data` says
 how far to trust them: REAL (a published table), FITTED (a patent design altered
-for its flare), or DESIGNED (an original lens: the ten
-projector anamorphics in `experiments/`, a projection anamorphoser's patent glass
-in front of a taking lens).
+for its flare), or DESIGNED (an original lens, in `experiments/`: the ten
+projector anamorphics, a projection anamorphoser's patent glass in front of a
+taking lens; and six imagined Helios lenses).
 
 This directory holds designs only. The compact specimen the format
 examples below are drawn from, `example_doublet.lens`, is not a design --

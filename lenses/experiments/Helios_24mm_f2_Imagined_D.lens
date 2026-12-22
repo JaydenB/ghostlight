@@ -1,0 +1,480 @@
+{
+  "format": "ghostlight-optical",
+  "version": {
+    "major": 1,
+    "minor": 0
+  },
+  "metadata": {
+    "name": "Helios 24mm f2 - Imagined D",
+    "description": "DESIGNED: an original lens, not a production one: an imagined Helios, grown by an optimiser from an eight-element Zeiss retrofocus patent lens (US 3,958,864 ex. 19)",
+    "focal_length_mm": 24.0,
+    "nominal_f_number": 2.0,
+    "status": "DESIGNED: an original lens, not a production one: an imagined Helios, grown by an optimiser from an eight-element Zeiss retrofocus patent lens (US 3,958,864 ex. 19)",
+    "mount": "M42",
+    "elements": 8,
+    "ghostlight_nuke_preset": "Helios 24mm f2 - Imagined D",
+    "data": "DESIGNED: an original lens, not a production one: an imagined Helios, grown by an optimiser from an eight-element Zeiss retrofocus patent lens (US 3,958,864 ex. 19)"
+  },
+  "glass_catalogue": {
+    "n1.71300_v53.85": {
+      "name": "n1.71300_v53.85",
+      "dispersion": {
+        "model": "abbe",
+        "nd": 1.713,
+        "Vd": 53.85
+      }
+    },
+    "n1.84666_v23.82": {
+      "name": "n1.84666_v23.82",
+      "dispersion": {
+        "model": "abbe",
+        "nd": 1.84666,
+        "Vd": 23.82
+      }
+    },
+    "n1.78830_v47.37": {
+      "name": "n1.78830_v47.37",
+      "dispersion": {
+        "model": "abbe",
+        "nd": 1.7883,
+        "Vd": 47.37
+      }
+    },
+    "n1.74400_v44.77": {
+      "name": "n1.74400_v44.77",
+      "dispersion": {
+        "model": "abbe",
+        "nd": 1.744,
+        "Vd": 44.77
+      }
+    },
+    "n1.54030_v47.20": {
+      "name": "n1.54030_v47.20",
+      "dispersion": {
+        "model": "abbe",
+        "nd": 1.5403,
+        "Vd": 47.2
+      }
+    },
+    "n1.90500_v25.40": {
+      "name": "n1.90500_v25.40",
+      "dispersion": {
+        "model": "abbe",
+        "nd": 1.905,
+        "Vd": 25.4
+      }
+    }
+  },
+  "optical_system": [
+    {
+      "type": "element",
+      "id": "5a1b8e64-065d-4c10-905a-d312727259cb",
+      "name": "L1",
+      "transform": {
+        "position": {
+          "mode": "absolute",
+          "x": 0.0,
+          "y": 0.0,
+          "z": -110.0304210600334
+        }
+      },
+      "surfaces": [
+        {
+          "id": "921b16e3-abe7-40c7-904c-58e070153bc0",
+          "semi_aperture": 29.837690821623262,
+          "form": {
+            "type": "sphere",
+            "radius": 47.31994398385565
+          },
+          "thickness": 1.2455773803698071,
+          "modifiers": [
+            {
+              "type": "coating",
+              "model": "simple",
+              "ar_layers": 0
+            }
+          ]
+        },
+        {
+          "id": "48b173a9-9d15-45de-bcdc-68fa447ccce1",
+          "semi_aperture": 24.599478730476527,
+          "form": {
+            "type": "sphere",
+            "radius": 26.72533375395584
+          },
+          "thickness": 11.921188321366346,
+          "modifiers": [
+            {
+              "type": "coating",
+              "model": "simple",
+              "ar_layers": 0
+            }
+          ]
+        }
+      ],
+      "materials": [
+        {
+          "glass": "n1.71300_v53.85"
+        }
+      ]
+    },
+    {
+      "type": "element",
+      "id": "6bd93a31-78cb-4769-b835-9e608077fd4d",
+      "name": "L2",
+      "transform": {
+        "position": {
+          "mode": "absolute",
+          "x": 0.0,
+          "y": 0.0,
+          "z": -96.86365535829725
+        }
+      },
+      "surfaces": [
+        {
+          "id": "2ce3b1a9-4ea8-4ff0-a49f-92db367d531f",
+          "semi_aperture": 23.89547087168246,
+          "form": {
+            "type": "sphere",
+            "radius": 62.24321430677378
+          },
+          "thickness": 5.942612087344912,
+          "modifiers": [
+            {
+              "type": "coating",
+              "model": "simple",
+              "ar_layers": 0
+            }
+          ]
+        },
+        {
+          "id": "3a7dac80-8a69-4110-9d9d-2f063f45c918",
+          "semi_aperture": 23.26298611878382,
+          "form": {
+            "type": "sphere",
+            "radius": 3281.996673252878
+          },
+          "thickness": 1.2691798618808507,
+          "modifiers": [
+            {
+              "type": "coating",
+              "model": "simple",
+              "ar_layers": 0
+            }
+          ]
+        }
+      ],
+      "materials": [
+        {
+          "glass": "n1.84666_v23.82"
+        }
+      ]
+    },
+    {
+      "type": "element",
+      "id": "72a63d64-0710-453d-bc5a-ec5f9ea60864",
+      "name": "L3",
+      "transform": {
+        "position": {
+          "mode": "absolute",
+          "x": 0.0,
+          "y": 0.0,
+          "z": -89.6518634090715
+        }
+      },
+      "surfaces": [
+        {
+          "id": "ce8342db-50f1-4b8d-9da0-17fd7ec894c9",
+          "semi_aperture": 18.181526498405695,
+          "form": {
+            "type": "sphere",
+            "radius": 38.59801367253586
+          },
+          "thickness": 5.063638232979628,
+          "modifiers": [
+            {
+              "type": "coating",
+              "model": "simple",
+              "ar_layers": 0
+            }
+          ]
+        },
+        {
+          "id": "a465f5bb-3f0b-4d5f-aed7-1c97ec1e9504",
+          "semi_aperture": 12.679713398060233,
+          "form": {
+            "type": "sphere",
+            "radius": 14.60061705309588
+          },
+          "thickness": 8.952583141798968,
+          "modifiers": [
+            {
+              "type": "coating",
+              "model": "simple",
+              "ar_layers": 0
+            }
+          ]
+        }
+      ],
+      "materials": [
+        {
+          "glass": "n1.78830_v47.37"
+        }
+      ]
+    },
+    {
+      "type": "element",
+      "id": "29e84fac-c9b4-43de-b85b-52f3f3c182b4",
+      "name": "L4",
+      "transform": {
+        "position": {
+          "mode": "absolute",
+          "x": 0.0,
+          "y": 0.0,
+          "z": -75.63564203429289
+        }
+      },
+      "surfaces": [
+        {
+          "id": "4bde5046-fdfc-41d1-9c62-5a11382c5507",
+          "semi_aperture": 11.666989904803499,
+          "form": {
+            "type": "sphere",
+            "radius": 54.69712495402719
+          },
+          "thickness": 13.623794847831027,
+          "modifiers": [
+            {
+              "type": "coating",
+              "model": "simple",
+              "ar_layers": 0
+            }
+          ]
+        },
+        {
+          "id": "247de548-ff22-40d9-8d2c-230ba53ac380",
+          "semi_aperture": 10.090430444858438,
+          "form": {
+            "type": "sphere",
+            "radius": -18.000099777589114
+          },
+          "thickness": 8.19787708184414,
+          "modifiers": [
+            {
+              "type": "coating",
+              "model": "simple",
+              "ar_layers": 0
+            }
+          ]
+        },
+        {
+          "id": "56ad40c3-c0d0-4eea-92f5-de84d14a81b2",
+          "semi_aperture": 8.898021561512357,
+          "form": {
+            "type": "sphere",
+            "radius": -23.394832787818643
+          },
+          "thickness": 0.12286727318677114,
+          "modifiers": [
+            {
+              "type": "coating",
+              "model": "simple",
+              "ar_layers": 0
+            }
+          ]
+        }
+      ],
+      "materials": [
+        {
+          "glass": "n1.74400_v44.77"
+        },
+        {
+          "glass": "n1.54030_v47.20"
+        }
+      ]
+    },
+    {
+      "type": "element",
+      "id": "4bdb61d5-745a-44c0-8c6e-b94e6c6e535e",
+      "name": "Aperture Stop",
+      "transform": {
+        "position": {
+          "mode": "absolute",
+          "x": 0.0,
+          "y": 0.0,
+          "z": -53.69110283143095
+        }
+      },
+      "surfaces": [
+        {
+          "id": "1488244d-e6a8-40f6-81e5-10e9c44b69a1",
+          "semi_aperture": 8.177706000156633,
+          "form": {
+            "type": "sphere",
+            "radius": 0.0
+          },
+          "thickness": 2.529716118550332,
+          "is_stop": true
+        }
+      ],
+      "materials": []
+    },
+    {
+      "type": "element",
+      "id": "d0972b33-e6e0-408b-807b-4b474000a57f",
+      "name": "L6",
+      "transform": {
+        "position": {
+          "mode": "absolute",
+          "x": 0.0,
+          "y": 0.0,
+          "z": -51.16138671288062
+        }
+      },
+      "surfaces": [
+        {
+          "id": "7c00216f-e8a3-42d0-8038-43144047c925",
+          "semi_aperture": 8.371132352384743,
+          "form": {
+            "type": "sphere",
+            "radius": -16.531964122363107
+          },
+          "thickness": 5.06184308145319,
+          "modifiers": [
+            {
+              "type": "coating",
+              "model": "simple",
+              "ar_layers": 0
+            }
+          ]
+        },
+        {
+          "id": "b044b325-8592-400d-9183-661895a30aa7",
+          "semi_aperture": 9.569377115495632,
+          "form": {
+            "type": "sphere",
+            "radius": 69.3721033072985
+          },
+          "thickness": 1.0298370999863375,
+          "modifiers": [
+            {
+              "type": "coating",
+              "model": "simple",
+              "ar_layers": 0
+            }
+          ]
+        }
+      ],
+      "materials": [
+        {
+          "glass": "n1.90500_v25.40"
+        }
+      ]
+    },
+    {
+      "type": "element",
+      "id": "de9dc36e-16bc-4d4d-aa33-93db0433e06c",
+      "name": "L7",
+      "transform": {
+        "position": {
+          "mode": "absolute",
+          "x": 0.0,
+          "y": 0.0,
+          "z": -45.0697065314411
+        }
+      },
+      "surfaces": [
+        {
+          "id": "bd7ac984-4ee7-4971-86f4-a2ed2767f64e",
+          "semi_aperture": 9.985177166705451,
+          "form": {
+            "type": "sphere",
+            "radius": 264.3116196915766
+          },
+          "thickness": 4.483262653853389,
+          "modifiers": [
+            {
+              "type": "coating",
+              "model": "simple",
+              "ar_layers": 0
+            }
+          ]
+        },
+        {
+          "id": "7addcd43-218c-4641-b34d-d5f220ff7f25",
+          "semi_aperture": 10.53300642473626,
+          "form": {
+            "type": "sphere",
+            "radius": -19.378670134413127
+          },
+          "thickness": 2.152624014191126,
+          "modifiers": [
+            {
+              "type": "coating",
+              "model": "simple",
+              "ar_layers": 0
+            }
+          ]
+        }
+      ],
+      "materials": [
+        {
+          "glass": "n1.78830_v47.37"
+        }
+      ]
+    },
+    {
+      "type": "element",
+      "id": "2e14b677-9a83-4d78-ab1f-2bf383e6c17c",
+      "name": "L8",
+      "transform": {
+        "position": {
+          "mode": "absolute",
+          "x": 0.0,
+          "y": 0.0,
+          "z": -38.43381986339659
+        }
+      },
+      "surfaces": [
+        {
+          "id": "c51bf250-bd29-4ed5-83d1-3ff8c9d6630e",
+          "semi_aperture": 12.743281538030171,
+          "form": {
+            "type": "sphere",
+            "radius": -138.9510277248149
+          },
+          "thickness": 3.19864446993968,
+          "modifiers": [
+            {
+              "type": "coating",
+              "model": "simple",
+              "ar_layers": 0
+            }
+          ]
+        },
+        {
+          "id": "efb54344-5099-450b-80ad-759da4bfd8bb",
+          "semi_aperture": 13.126959838351295,
+          "form": {
+            "type": "sphere",
+            "radius": -33.22742956345909
+          },
+          "thickness": 35.23517539345692,
+          "modifiers": [
+            {
+              "type": "coating",
+              "model": "simple",
+              "ar_layers": 0
+            }
+          ]
+        }
+      ],
+      "materials": [
+        {
+          "glass": "n1.78830_v47.37"
+        }
+      ]
+    }
+  ],
+  "pivots": []
+}

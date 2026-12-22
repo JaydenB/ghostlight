@@ -900,7 +900,7 @@ class GhostLight : public Iop {
     SetRange(f, 128, 4096);
     Tooltip(f, "Rays across the lens's pupil (each at every wavelength), only where they reach a wall. More = less sampling noise "
                "(grain that crawls as the light moves); time grows with the square. 1536: about half a second an HD frame on an M1 Pro; "
-               "2048 halves the grain; 1024 for a quick look. Quality > preview lowers it while you work.");
+               "2048 halves the grain; 1024 for a quick look. Frames wider than 1920 get more by themselves. Quality > preview lowers it while you work.");
     Float_knob(f, &_bodySmooth, "body_denoise", "denoise");
     SetFlags(f, Knob::STARTLINE);
     SetRange(f, 0, 16);
@@ -911,6 +911,7 @@ class GhostLight : public Iop {
     SetFlags(f, Knob::STARTLINE);
     SetRange(f, 0.5, 16);
     Tooltip(f, "For the Soviet ring, the barrel loops and the Lip Ring. More = less grain, most of all in the soft whites; time grows with it. "
+               "Frames wider than 1920 get more by themselves (4K: twice as many). "
                "Quality > preview lowers it while you work.");
     Float_knob(f, &_barrelSmooth, "barrel_denoise", "denoise");
     SetFlags(f, Knob::STARTLINE);
@@ -924,7 +925,8 @@ class GhostLight : public Iop {
     SetRange(f, 0.5, 64);
     Tooltip(f, "Rays on the walls (each at three wavelengths). More = less grain; time grows with it (16: about four seconds an HD "
                "frame on an M1 Pro; 32 halves the grain's spread for a final render). They are the same rays every "
-               "frame, so the grain stays on the walls instead of crawling as the light moves. Quality > preview lowers it while you work.");
+               "frame, so the grain stays on the walls instead of crawling as the light moves. Frames wider than 1920 get more by themselves. "
+               "Quality > preview lowers it while you work.");
     Float_knob(f, &_boxSmooth, "box_denoise", "denoise");
     SetRange(f, 0, 6);
     Tooltip(f, "A Gaussian (sigma, pixels) that takes the sampling noise out: this much on the walls' sharp reflections, three times as "

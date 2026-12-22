@@ -22,6 +22,7 @@
 #include <cstdlib>
 #include <cstring>
 #include <functional>
+#include <memory>
 #include <mutex>
 #include <sstream>
 #include <string>
@@ -228,113 +229,269 @@ struct Tracer {
 #include "gen/gl_trace.inc"
   // the Blink kernels' init(): iris for the f-number, light direction, direct pupil box
   void init() {
-    R0 = sSA[0]; aimArea0 = 0.0f; chiefMag0 = 0.0; chiefGuess[0] = chiefGuess[1] = 0.0f;
+    R0 = sSA[0];
     float ir[2]; solveIris(ir); irisSemi = irisSemiSolved > 0.0f ? irisSemiSolved : ir[0]; irisClear = ir[1];
-    float am[6]; solveAim(am); tX = am[0]; tY = am[1];
+    float am[6], t[2]; const int m0 = aimMode; const float a0 = aimTX, b0 = aimTY;
+    if (aimMode != 1 && robustAimOn() && aimSmooth(t)) { aimMode = 1; aimTX = t[0]; aimTY = t[1]; }
+    solveAim(am); aimMode = m0; aimTX = a0; aimTY = b0; tX = am[0]; tY = am[1];
     for (int i = 0; i < 4; ++i) pbox[i] = am[2 + i];
-    if (aimMode != 1 && robustAimOn()) {
-      float X, Y; aimTarget(X, Y); float t[2];
-      const bool inFrame = std::fabs(X) <= halfX && std::fabs(Y) <= halfY;
-      if (!(inFrame && aimGood(tX, tY)) && aimContinued(t)) {
-        const int m0 = aimMode; const float a0 = aimTX, b0 = aimTY;
-        aimMode = 1; aimTX = t[0]; aimTY = t[1]; solveAim(am); aimMode = m0; aimTX = a0; aimTY = b0;
-        tX = am[0]; tY = am[1]; for (int i = 0; i < 4; ++i) pbox[i] = am[2 + i];
-      }
-    }
   }
 
-  // ---- the light's direction for a light far outside the frame (2026-12-17; off unless GL_ROBUST_AIM=1, the user's call)
-  // solveAim's Newton starts from a pinhole guess with one pupil box and steers by the centre of the direct beam, which it
-  // samples 24 x 24. Past the lens's field no direct light gets through (it keeps the guess); near the field's edge only a
-  // sliver does, its centre is noisy and the step overshoots to the 0.99 clamp. On a wide lens's pan the direction went
-  // 38 -> 80 -> 38 deg while the light moved smoothly, and the flare shook. Here, for a light outside the frame (or wherever
-  // today's answer fails its check): the direction from the lens's chief ray, which has no sampling noise, walked out from
-  // the frame's centre to the pixel in small steps. Where the lens stops spreading the field out (outside the frame, its
-  // stretch under half the axis's) or the chief ray is lost, the direction carries on in a straight line in tangent terms
-  // (a pinhole's law) with the lens's own slope there: continuous, smooth, never backwards, and towards 90 deg far out.
-  // Inside the frame today's answer stays wherever it checks out (the ghosts line up with the light you can see).
+  // ---- the light's direction, from one smooth map per lens (2026-12-21; GL_ROBUST_AIM=0: solveAim's own answer, for tests)
+  // solveAim finds the direction from the light's pixel afresh every frame, steering by the centre of the direct beam, which
+  // it samples 24 x 24. Inside the frame that wobbles by up to a pixel at 4K near the corners; past the lens's field no
+  // direct light gets through and it jumps. Any rule that is applied frame by frame (where to stop, which way to carry on)
+  // changes its mind between frames and the flare shakes. So the lens is measured once: from the frame's centre outwards,
+  // the direction whose beam lands at each distance (one line for a lens that is round, 48 round the clock for an
+  // anamorphic), the lines smoothed into one surface with continuous slope and curvature. A frame only looks its light up
+  // there, so a smooth move of the light is a smooth move of the direction, wherever it is.
+  //   Inside the frame: the direction whose beam's centre lands on the pixel (as solveAim, less its sampling noise).
+  //   Outside: the lens's chief ray for as long as it is real and the lens still spreads the field out (its stretch at
+  // least half what it is on the axis). From there on a straight line in tangent terms (a pinhole's law), eased into.
   static bool robustAimOn() {
-    static const bool on = [] { const char* e = std::getenv("GL_ROBUST_AIM"); return !(e && e[0] == '0'); }();   // on (the user, 2026-12-17); GL_ROBUST_AIM=0: as before, for tests
+    static const bool on = [] { const char* e = std::getenv("GL_ROBUST_AIM"); return !(e && e[0] == '0'); }();
     return on;
   }
   void aimTarget(float& X, float& Y) const { X = (lightX / fmtW - 0.5f) * 2.0f * halfX; Y = (0.5f - lightY / fmtH) * 2.0f * halfY; }
-  // where the direct beam of direction (tx, ty) lands, with its own pupil box; how much of it gets through (mm^2 of the front)
-  bool aimLand(float tx, float ty, float c[2], float& area) {
-    float ch[2] = {0.0f, 0.0f}, box[4], rel[4];
-    if (chiefRay(tx, ty, ch) == 0) { ch[0] = ch[1] = 0.0f; }
-    if (pupilBox(tx, ty, ch[0], ch[1], box) == 0) return false;
-    rel[0] = box[0] - ch[0]; rel[1] = box[1] - ch[1]; rel[2] = box[2] - ch[0]; rel[3] = box[3] - ch[1];
-    const float n = centroid(tx, ty, rel, ch, c); if (n <= 0.0f) return false;
-    area = (box[2] - box[0]) * (box[3] - box[1]) * n / 576.0f; return true;
-  }
-  float aimAxisArea() { if (aimArea0 <= 0.0f) { float c[2], a = 0.0f; aimArea0 = aimLand(0.0f, 0.0f, c, a) ? a : 1e-6f; } return aimArea0; }
-  // today's answer checks out: enough of the beam gets through and it lands on the pixel
-  bool aimGood(float tx, float ty) {
-    float X, Y, c[2], a; aimTarget(X, Y);
-    if (!aimLand(tx, ty, c, a) || a < 0.03f * aimAxisArea()) return false;
-    const float tol = 0.004f * halfX; return (c[0] - X) * (c[0] - X) + (c[1] - Y) * (c[1] - Y) < tol * tol;
-  }
-  // the chief ray's landing for direction (tx, ty), its launch point warm-started from g (and left there); chiefGuess is the
-  // launch point of the last direction a solve settled on (only those: a failed step must not leave it somewhere odd)
-  float chiefGuess[2] = {0.0f, 0.0f};
-  double chiefMag0 = 0.0;
-  bool chiefLand(float tx, float ty, float c[2], float g[2]) {
+  // the chief ray's landing for direction (tx, ty), its launch point warm-started from g (and left there)
+  bool chiefLand(double tx, double ty, double c[2], float g[2]) {
     float ch[2] = {g[0], g[1]}, o[8];
-    if (chiefRay(tx, ty, ch) == 0) { ch[0] = ch[1] = 0.0f; if (chiefRay(tx, ty, ch) == 0) return false; }
-    if (traceRay(-1, -1, nL / 2, ch[0], ch[1], tx, ty, 2, o) != 1) return false;
+    if (chiefRay(float(tx), float(ty), ch) == 0) { ch[0] = ch[1] = 0.0f; if (chiefRay(float(tx), float(ty), ch) == 0) return false; }
+    if (traceRay(-1, -1, nL / 2, ch[0], ch[1], float(tx), float(ty), 2, o) != 1) {
+      // surfaces that touch at their centres (no gap): a ray through the very point is lost to rounding, those beside it aren't.
+      // So the middle of two either side of it; at the edge of the field one of the two is lost as well
+      float o2[8]; const float e = std::max(0.1f, 0.004f * R0); bool ok = false;
+      for (int k = 0; k < 2 && !ok; ++k) { const float ex = k ? 0.0f : e, ey = k ? e : 0.0f;
+        ok = traceRay(-1, -1, nL / 2, ch[0] + ex, ch[1] + ey, float(tx), float(ty), 2, o) == 1 && traceRay(-1, -1, nL / 2, ch[0] - ex, ch[1] - ey, float(tx), float(ty), 2, o2) == 1; }
+      if (!ok) return false;
+      o[0] = 0.5f * (o[0] + o2[0]); o[1] = 0.5f * (o[1] + o2[1]);
+    }
     g[0] = ch[0]; g[1] = ch[1]; c[0] = o[0]; c[1] = o[1]; return true;
   }
-  // Newton on the chief ray to the point a fraction s of the way from the frame's centre to the pixel; false where the chief
-  // ray is lost, or the lens's stretch along the way (landing per unit of tangent) is under minMag of the axis's
-  bool chiefSolveAt(double s, double& tx, double& ty, double minMag) {
-    float X, Y; aimTarget(X, Y); const double x = s * X, y = s * Y, L = std::max(1e-9, std::hypot(double(X), double(Y))), ex0 = X / L, ey0 = Y / L;
-    if (chiefMag0 <= 0.0) { float c0[2], c1[2], g0[2] = {0, 0}; const float h = 1e-3f;
-      chiefMag0 = chiefLand(0, 0, c0, g0) && chiefLand(h, 0, c1, g0) ? std::fabs(c1[0] - c0[0]) / h : 1.0; }
-    const double tol = 2e-4 * halfX; double ttx = tx, tty = ty; float g[2] = {chiefGuess[0], chiefGuess[1]};
-    for (int it = 0; it < 20; ++it) {
-      float c0[2], c1[2], c2[2];                              // (the probes step towards the axis: the safe side of a lost edge)
-      const float hx = ttx > 0 ? -2e-4f : 2e-4f, hy = tty > 0 ? -2e-4f : 2e-4f;
-      if (!chiefLand(float(ttx), float(tty), c0, g)) return false;
-      float g1[2] = {g[0], g[1]}, g2[2] = {g[0], g[1]};
-      if (!chiefLand(float(ttx) + hx, float(tty), c1, g1) || !chiefLand(float(ttx), float(tty) + hy, c2, g2)) return false;
-      const double A = (c1[0] - c0[0]) / hx, B = (c2[0] - c0[0]) / hy, C = (c1[1] - c0[1]) / hx, D = (c2[1] - c0[1]) / hy, det = A * D - B * C;
-      const double tz = std::sqrt(std::max(1e-9, 1 - ttx * ttx - tty * tty)), mag = std::hypot(A * ex0 + B * ey0, C * ex0 + D * ey0) * tz * tz * tz;
-      if (mag < minMag * chiefMag0 || std::fabs(det) < 1e-12) return false;
-      const double ex = x - c0[0], ey = y - c0[1], e = std::hypot(ex, ey);
-      if (e < tol) { tx = ttx; ty = tty; chiefGuess[0] = g[0]; chiefGuess[1] = g[1]; return true; }
-      double sx = (D * ex - B * ey) / det, sy = (-C * ex + A * ey) / det; const double sl = std::hypot(sx, sy);
+  // the chief ray's landing c and its slopes J (d landing / d direction: xx xy yx yy)
+  bool chiefSlope(double tx, double ty, double c[2], double J[4], float g[2]) {
+    if (!chiefLand(tx, ty, c, g)) return false;
+    const double hx = tx > 0 ? -2e-3 : 2e-3, hy = ty > 0 ? -2e-3 : 2e-3; double a[2], b[2];       // (towards the axis: the safe side)
+    float g1[2] = {g[0], g[1]}, g2[2] = {g[0], g[1]};
+    if (!chiefLand(tx + hx, ty, a, g1) || !chiefLand(tx, ty + hy, b, g2)) return false;
+    J[0] = (a[0] - c[0]) / hx; J[1] = (b[0] - c[0]) / hy; J[2] = (a[1] - c[1]) / hx; J[3] = (b[1] - c[1]) / hy;
+    return std::fabs(J[0] * J[3] - J[1] * J[2]) > 1e-12;
+  }
+  // Newton on the chief ray to the sensor point (x, y), from (tx, ty) with launch point g; false where it can't get there
+  bool chiefTo(double x, double y, double& tx, double& ty, float g[2]) {
+    double t[2] = {tx, ty}, c[2], J[4]; float gg[2] = {g[0], g[1]}; const double tol = 2e-4 * halfX;
+    if (!chiefLand(t[0], t[1], c, gg)) return false;
+    double e = std::hypot(x - c[0], y - c[1]); int extra = 2;                // (two more steps once it is there)
+    for (int it = 0; it < 24; ++it) {
+      if (e < tol && extra-- <= 0) break;
+      if (!chiefSlope(t[0], t[1], c, J, gg)) return false;
+      const double ex = x - c[0], ey = y - c[1], det = J[0] * J[3] - J[1] * J[2];
+      double sx = (J[3] * ex - J[1] * ey) / det, sy = (-J[2] * ex + J[0] * ey) / det; const double sl = std::hypot(sx, sy);
       if (sl > 0.05) { sx *= 0.05 / sl; sy *= 0.05 / sl; }
-      bool moved = false;                                                  // damped: only a step that lands closer
+      bool moved = false;                                                    // damped: only a step that lands closer
       for (int bt = 0; bt < 8 && !moved; ++bt, sx *= 0.5, sy *= 0.5) {
-        float cn[2], gn[2] = {g[0], g[1]}; const double nx = ttx + sx, ny = tty + sy;
-        if (nx * nx + ny * ny > 0.995 || !chiefLand(float(nx), float(ny), cn, gn)) continue;
-        if (std::hypot(x - cn[0], y - cn[1]) < e) { ttx = nx; tty = ny; g[0] = gn[0]; g[1] = gn[1]; moved = true; }
+        const double nx = t[0] + sx, ny = t[1] + sy; double cn[2]; float gn[2] = {gg[0], gg[1]};
+        if (nx * nx + ny * ny > 0.9975 || !chiefLand(nx, ny, cn, gn)) continue;
+        const double en = std::hypot(x - cn[0], y - cn[1]);
+        if (en < e) { t[0] = nx; t[1] = ny; e = en; gg[0] = gn[0]; gg[1] = gn[1]; moved = true; }
       }
-      if (!moved) return false;
+      if (!moved) { if (e < tol) break; return false; }
+    }
+    if (!(e < tol)) return false;
+    tx = t[0]; ty = t[1]; g[0] = gg[0]; g[1] = gg[1]; return true;
+  }
+  // the centre of the direct beam of direction (tx, ty): where it lands (c) and its size (area, mm^2 of the front). As
+  // centroid(), but rays at the iris's edge count by how much of their cell is inside, so it doesn't step
+  bool beamCentre(double tx, double ty, const float g[2], double c[2], double& area) {
+    const int li = nL / 2; constexpr int n = 32; float o[8], a[8], b[8]; const float h = 1e-3f * R0, X = float(tx), Y = float(ty);
+    if (traceRay(-1, -1, li, g[0], g[1], X, Y, 3, o) != 1) return false;
+    if (traceRay(-1, -1, li, g[0] + h, g[1], X, Y, 3, a) != 1 || traceRay(-1, -1, li, g[0], g[1] + h, X, Y, 3, b) != 1) return false;
+    const double m0 = (a[0] - o[0]) / h, m1 = (b[0] - o[0]) / h, m2 = (a[1] - o[1]) / h, m3 = (b[1] - o[1]) / h, det = std::fabs(m0 * m3 - m1 * m2);
+    if (!(det > 1e-9)) return false;
+    const double hu = irisSemi * std::hypot(m3, m1) / det, hv = irisSemi * std::hypot(m2, m0) / det;   // the iris, carried to the front
+    double u0 = g[0] - 1.3 * hu, u1 = g[0] + 1.3 * hu, v0 = g[1] - 1.3 * hv, v1 = g[1] + 1.3 * hv; std::vector<float> mg(size_t(n) * n); const float none = -1e30f;
+    for (int pass = 0; pass < 8; ++pass) {
+      const double cu = (u1 - u0) / n, cv = (v1 - v0) / n; int i0 = n, i1 = -1, j0 = n, j1 = -1;
+      for (int i = 0; i < n; ++i) for (int j = 0; j < n; ++j) {
+        float& q = mg[size_t(i) * n + j]; q = traceRay(-1, -1, li, float(u0 + cu * (i + 0.5)), float(v0 + cv * (j + 0.5)), X, Y, 3, a) == 1 ? irisMargin(a[0], a[1]) : none;
+        if (q > 0) { i0 = std::min(i0, i); i1 = std::max(i1, i); j0 = std::min(j0, j); j1 = std::max(j1, j); }
+      }
+      if (i1 < 0) return false;
+      if (pass < 7 && std::max(u1 - u0, v1 - v0) < 6 * R0 && (i0 == 0 || i1 == n - 1 || j0 == 0 || j1 == n - 1)) {   // it reaches the box's edge: wider there
+        const double du = 0.3 * (u1 - u0), dv = 0.3 * (v1 - v0); if (i0 == 0) u0 -= du; if (i1 == n - 1) u1 += du; if (j0 == 0) v0 -= dv; if (j1 == n - 1) v1 += dv; continue;
+      }
+      if (pass < 7 && (i1 - i0 < n / 2 || j1 - j0 < n / 2)) {                  // it fills little of the box: closer
+        const double a0 = u0 + cu * (i0 - 2), a1 = u0 + cu * (i1 + 3), b0 = v0 + cv * (j0 - 2), b1 = v0 + cv * (j1 + 3);
+        if (a1 - a0 < 0.9 * (u1 - u0) || b1 - b0 < 0.9 * (v1 - v0)) { u0 = a0; u1 = a1; v0 = b0; v1 = b1; continue; }
+      }
+      double sw = 0, sx = 0, sy = 0; auto at = [&](int i, int j) { return i < 0 || j < 0 || i >= n || j >= n ? none : mg[size_t(i) * n + j]; };
+      for (int i = 0; i < n; ++i) for (int j = 0; j < n; ++j) {
+        const float q = at(i, j); if (q == none) continue;
+        // how fast the edge's distance changes over the cell, each way: how much of the cell is inside
+        auto sl = [&](float lo, float hi) { return lo != none && hi != none ? 0.5 * std::fabs(hi - lo) : lo != none ? double(std::fabs(q - lo)) : hi != none ? double(std::fabs(hi - q)) : 0.0; };
+        const double w = std::min(1.0, 0.5 + q / std::max(1e-9, sl(at(i - 1, j), at(i + 1, j)) + sl(at(i, j - 1), at(i, j + 1)))); if (!(w > 0)) continue;
+        if (traceRay(-1, -1, li, float(u0 + cu * (i + 0.5)), float(v0 + cv * (j + 0.5)), X, Y, 0, b) != 1) continue;
+        sw += w; sx += w * b[0]; sy += w * b[1];
+      }
+      if (sw <= 0) return false;
+      c[0] = sx / sw; c[1] = sy / sw; area = sw * cu * cv; return true;
     }
     return false;
   }
-  bool aimContinued(float out[2]) {
-    float X, Y; aimTarget(X, Y); const double L = std::hypot(double(X), double(Y)); if (L < 1e-6) return false;
-    // where the way out leaves the frame: the stretch rule applies only past it (inside, today's answers stay as they are)
-    const double se = std::min(std::fabs(X) > 1e-9f ? halfX / std::fabs(X) : 1e9, std::fabs(Y) > 1e-9f ? halfY / std::fabs(Y) : 1e9);
-    const double kMag = 0.5; auto mm = [&](double s) { return s > se ? kMag : 0.0; };
-    const int K = 64; double tx = 0, ty = 0, sg = 0; int k = 1; chiefGuess[0] = chiefGuess[1] = 0.0f;
-    for (; k <= K; ++k) { const double s = double(k) / K; double a = tx, b = ty; if (!chiefSolveAt(s, a, b, mm(s))) break; tx = a; ty = b; sg = s; }
-    if (k > K) { out[0] = float(tx); out[1] = float(ty); return true; }   // the lens reaches the pixel: its own direction
-    if (sg <= 0) return false;                                             // (never got going: keep today's answer)
-    double sf = double(k) / K;                                             // where it stops, found closely
-    for (int b = 0; b < 12; ++b) { const double sm = 0.5 * (sg + sf); double a = tx, c = ty; if (chiefSolveAt(sm, a, c, mm(sm))) { sg = sm; tx = a; ty = c; } else sf = sm; }
-    // the slope there (3 points, 0.05 of the half-width apart), continued in tangent terms to the pixel
-    const double d = std::min(0.05 * halfX / L, 0.25 * sg); double p1[2] = {tx, ty}, p2[2];
-    if (!chiefSolveAt(sg - d, p1[0], p1[1], 0.0) || (p2[0] = p1[0], p2[1] = p1[1], !chiefSolveAt(sg - 2 * d, p2[0], p2[1], 0.0))) return false;
-    auto u = [](double a, double b, double o[2]) { const double z = std::sqrt(std::max(1e-9, 1 - a * a - b * b)); o[0] = a / z; o[1] = b / z; };
-    double u0[2], u1[2], u2[2]; u(tx, ty, u0); u(p1[0], p1[1], u1); u(p2[0], p2[1], u2);
-    double ux = u0[0], uy = u0[1];
-    for (int c = 0; c < 2; ++c) { const double g = (3 * u0[c] - 4 * u1[c] + u2[c]) / (2 * d); (c ? uy : ux) += (1.0 - sg) * g; }
-    const double n = std::sqrt(1 + ux * ux + uy * uy); out[0] = float(ux / n); out[1] = float(uy / n); return true;
+
+  // a cubic spline through (x, y), straight at both ends: its second derivatives; its value (and slope, curvature) at q
+  static std::vector<double> splineOf(const std::vector<double>& x, const std::vector<double>& y) {
+    const size_t n = x.size(); std::vector<double> m(n, 0.0), w(n, 0.0);
+    for (size_t i = 1; i + 1 < n; ++i) {
+      const double s = (x[i] - x[i - 1]) / (x[i + 1] - x[i - 1]), p = s * m[i - 1] + 2; m[i] = (s - 1) / p;
+      w[i] = (6 * ((y[i + 1] - y[i]) / (x[i + 1] - x[i]) - (y[i] - y[i - 1]) / (x[i] - x[i - 1])) / (x[i + 1] - x[i - 1]) - s * w[i - 1]) / p;
+    }
+    if (n) m[n - 1] = 0;
+    for (size_t i = n > 1 ? n - 1 : 0; i-- > 0;) m[i] = i ? m[i] * m[i + 1] + w[i] : 0.0;
+    return m;
   }
-  float aimArea0 = 0.0f;
+  static double splineAt(const std::vector<double>& x, const double* y, const double* m, double q, double* d1 = nullptr, double* d2 = nullptr) {
+    const size_t n = x.size();
+    if (q >= x[n - 1]) { const double h = x[n - 1] - x[n - 2], s = (y[n - 1] - y[n - 2]) / h + h * m[n - 2] / 6 + h * m[n - 1] / 3; if (d1) *d1 = s; if (d2) *d2 = 0; return y[n - 1] + s * (q - x[n - 1]); }
+    const size_t i = size_t(std::max<std::ptrdiff_t>(1, std::upper_bound(x.begin(), x.end(), q) - x.begin()));
+    const double h = x[i] - x[i - 1], a = (x[i] - q) / h, b = 1 - a;
+    if (d1) *d1 = (y[i] - y[i - 1]) / h + ((3 * b * b - 1) * m[i] - (3 * a * a - 1) * m[i - 1]) * h / 6;
+    if (d2) *d2 = a * m[i - 1] + b * m[i];
+    return a * y[i - 1] + b * y[i] + ((a * a * a - a) * m[i - 1] + (b * b * b - b) * m[i]) * h * h / 6;
+  }
+
+  struct AimMap {
+    std::vector<float> key; bool ok = false; int na = 0;                    // na lines round the clock (1: a round lens, the line along x)
+    std::vector<double> r; std::vector<std::vector<double>> u, m;           // distance from the centre, mm; per line and axis: tangents, spline
+    void at(double X, double Y, double o[2]) const {
+      const double R = std::hypot(X, Y); if (R < 1e-9) { o[0] = o[1] = 0; return; }
+      if (na == 1) { const double v = splineAt(r, u[0].data(), m[0].data(), R); o[0] = v * X / R; o[1] = v * Y / R; return; }
+      const double h = 2 * M_PI / na; double f = std::atan2(Y, X) / h; if (f < 0) f += na; const int j0 = std::min(na - 1, int(f)); f -= j0;
+      static thread_local std::vector<double> v; v.resize(size_t(na));
+      for (int c = 0; c < 2; ++c) {
+        for (int j = 0; j < na; ++j) v[size_t(j)] = splineAt(r, u[size_t(2 * j + c)].data(), m[size_t(2 * j + c)].data(), R);
+        auto V = [&](int j) { return v[size_t(((j % na) + na) % na)]; };
+        const double z = std::sqrt(3.0) - 2;                                // the closed cubic spline through the lines, at the two either side
+        double M[2] = {0, 0}; for (int e = 0; e < 2; ++e) for (int k = -na / 2; k < na / 2; ++k) { const int j = j0 + e + k; M[e] += std::pow(z, std::abs(k)) * (V(j + 1) - 2 * V(j) + V(j - 1)); }
+        const double g = 6 / (2 * std::sqrt(3.0)), a = 1 - f;
+        o[c] = a * V(j0) + f * V(j0 + 1) + ((a * a * a - a) * M[0] + (f * f * f - f) * M[1]) * g / 6;
+      }
+    }
+  };
+  // everything the map depends on
+  std::vector<float> aimKey() const {
+    std::vector<float> k{float(nS), float(stopIdx), lam[nL / 2], irisSemi, irisClear, float(blades), irisRot, bladeCurve, float(bladeWear), halfX, halfY, sensorDz, sensorDzX, lightDist, efl, mEP};
+    k.reserve(k.size() + size_t(nS) * (6 + NT) + 32);
+    if (bladeWear) for (int i = 0; i < 16; ++i) { k.push_back(bladeDA[i]); k.push_back(bladeDR[i]); }
+    for (int i = 0; i < nS; ++i) { for (float v : {sZ[i], sR[i], sK[i], float(sForm[i]), sRoll[i], sSA[i], sN[i * ML + nL / 2]}) k.push_back(v); for (int t = 0; t < NT; ++t) k.push_back(sT[i * NT + t]); }
+    return k;
+  }
+  // one line of the map: the lens along azimuth phi, at the distances r, as far as it goes
+  struct AimLine { std::vector<double> u[2]; int n = 0; double lost = 1e30, thin = 1e30; };
+  AimLine aimLine(double phi, const std::vector<double>& r, double inside) {
+    AimLine L; const double cp = std::cos(phi), sp = std::sin(phi); double t[2] = {0, 0}, m0 = 0, pm = 0, pc = 0, area0 = 0; float g[2] = {0, 0};
+    auto tang = [](const double t[2], double o[2]) { const double z = std::sqrt(std::max(1e-9, 1 - t[0] * t[0] - t[1] * t[1])); o[0] = t[0] / z; o[1] = t[1] / z; };
+    std::vector<double> dr, d[2]; bool beam = true; double p[2] = {0, 0};    // d: the beam centre's direction less the chief ray's, at dr
+    for (int c = 0; c < 2; ++c) L.u[c].push_back(0);
+    { double c[2]; if (!chiefLand(0, 0, c, g)) return L; if (!beamCentre(0, 0, g, c, area0)) beam = false; }
+    L.n = 1;
+    for (size_t i = 1; i < r.size(); ++i) {
+      double at = r[i - 1], to = r[i]; int cuts = 0;                         // a step it can't make: halves of it, to where the ray is lost
+      while (at < r[i] && cuts < 14) {
+        double q[2] = {t[0], t[1]}; float gq[2] = {g[0], g[1]};
+        if (chiefTo(to * cp, to * sp, q[0], q[1], gq)) { t[0] = q[0]; t[1] = q[1]; g[0] = gq[0]; g[1] = gq[1]; at = to; to = r[i]; } else { to = 0.5 * (at + to); ++cuts; }
+      }
+      if (at < r[i]) { L.lost = at; break; }
+      double u[2]; tang(t, u); const double st = (r[i] - r[i - 1]) / std::max(1e-12, std::hypot(u[0] - p[0], u[1] - p[1])), mid = 0.5 * (r[i] + r[i - 1]);
+      if (i == 1) m0 = st;
+      if (L.thin > 1e29 && st < 0.5 * m0) L.thin = i > 1 && pm > st ? pc + (mid - pc) * (pm - 0.5 * m0) / (pm - st) : mid;   // where the stretch is half
+      pm = st; pc = mid; p[0] = u[0]; p[1] = u[1];
+      if (beam && r[i] <= inside && i % 3 == 0) {                            // the direction whose beam's centre lands there
+        double b[2] = {t[0], t[1]}, c[2], cc[2], J[4], a = 0; float gb[2] = {g[0], g[1]};
+        for (int it = 0; it < 4 && beam; ++it) {
+          if (!chiefSlope(b[0], b[1], cc, J, gb) || !beamCentre(b[0], b[1], gb, c, a) || a < 0.03 * area0) { beam = false; break; }
+          const double ex = r[i] * cp - c[0], ey = r[i] * sp - c[1], det = J[0] * J[3] - J[1] * J[2]; if (std::hypot(ex, ey) < 2e-5) break;
+          b[0] += (J[3] * ex - J[1] * ey) / det; b[1] += (-J[2] * ex + J[0] * ey) / det;
+          if (b[0] * b[0] + b[1] * b[1] > 0.99) beam = false;
+        }
+        if (beam) { double ub[2]; tang(b, ub); dr.push_back(r[i]); d[0].push_back(ub[0] - u[0]); d[1].push_back(ub[1] - u[1]); }
+      }
+      for (int c = 0; c < 2; ++c) L.u[c].push_back(u[c]);
+      L.n = int(i) + 1; if (L.thin < 1e29 && r[i] > std::max(L.thin, inside) + 0.3 * inside) break;                          // far enough
+    }
+    // the beam centre's offset: a smooth odd curve through it (its sampling noise stays out), from dr's end eased to a constant
+    const int nt = std::min(4, int(dr.size()) / 2);
+    if (nt > 0) {
+      const double R = dr.back(), w = 0.25 * R; double A[4][6] = {};
+      for (size_t i = 0; i < dr.size(); ++i) { const double q = dr[i] / R; double b[4]; b[0] = q; for (int k = 1; k < nt; ++k) b[k] = b[k - 1] * q * q;
+        for (int j = 0; j < nt; ++j) { for (int k = 0; k < nt; ++k) A[j][k] += b[j] * b[k]; A[j][4] += b[j] * d[0][i]; A[j][5] += b[j] * d[1][i]; } }
+      for (int j = 0; j < nt; ++j) {                                         // (least squares; positive definite, so no pivoting)
+        const double v = A[j][j]; for (int k = 0; k < 6; ++k) A[j][k] /= v;
+        for (int i = 0; i < nt; ++i) if (i != j) { const double f = A[i][j]; for (int k = 0; k < 6; ++k) A[i][k] -= f * A[j][k]; }
+      }
+      for (int c = 0; c < 2; ++c) for (int i = 0; i < L.n; ++i) {
+        const double q = std::min(1.0, r[size_t(i)] / R); double v = 0, s = 0, b = q; for (int k = 0; k < nt; ++k, b *= q * q) { v += A[k][4 + c] * b; s += (2 * k + 1) * A[k][4 + c]; }
+        if (r[size_t(i)] > R) { const double e = std::min(1.0, (r[size_t(i)] - R) / w); v += s / R * w * (e - e * e * e + 0.5 * e * e * e * e); }
+        L.u[c][size_t(i)] += v;
+      }
+    }
+    return L;
+  }
+  std::shared_ptr<const AimMap> buildAim(std::vector<float> key) const {
+    auto M = std::make_shared<AimMap>(); M->key = std::move(key); const double hd = std::hypot(double(halfX), double(halfY)), Rmax = 8 * hd;
+    bool round = true, square = true;
+    for (int i = 0; i < nS; ++i) if (sForm[i] == 2 || sForm[i] == 3) { round = false; const double q = std::fabs(sRoll[i]) / 90; if (std::fabs(q - std::round(q)) > 1e-6) square = false; }
+    M->r.push_back(0); for (double q = hd / 40, s = hd / 40; q < Rmax; q += s) { M->r.push_back(q); if (q > 1.5 * hd) s *= 1.06; } M->r.push_back(M->r.back() * 1.06);
+    const std::vector<double>& r = M->r; const int na = round ? 1 : 48, nl = round ? 1 : square ? na / 4 + 1 : na / 2;     // (the rest by symmetry)
+    // where the frame ends along each line: a round lens, its corners; else a rounded rectangle through them
+    std::vector<double> in(static_cast<size_t>(na));
+    for (int j = 0; j < na; ++j) in[size_t(j)] = round ? hd : std::pow(0.5 * (std::pow(std::fabs(std::cos(2 * M_PI * j / na)) / halfX, 16.0) + std::pow(std::fabs(std::sin(2 * M_PI * j / na)) / halfY, 16.0)), -1.0 / 16);
+    auto near = [&](const std::vector<double>& v, bool most) { std::vector<double> o(v); if (na > 1) for (int j = 0; j < na; ++j) for (int k = -2; k <= 2; ++k) { const double q = v[size_t((j + k + na) % na)]; double& a = o[size_t(j)]; a = most ? std::max(a, q) : std::min(a, q); } return o; };
+    in = near(in, true);
+    std::vector<AimLine> L(static_cast<size_t>(nl)); std::atomic<int> next{0};
+    auto work = [&] { auto T = std::make_unique<Tracer>(*this); for (int j; (j = next++) < nl;) L[size_t(j)] = T->aimLine(2 * M_PI * j / na, r, in[size_t(j)]); };
+    if (nl == 1) work(); else { std::vector<std::thread> th; const int nt = std::min(nl, std::max(1, int(std::thread::hardware_concurrency()))); for (int i = 0; i < nt; ++i) th.emplace_back(work); for (auto& t : th) t.join(); }
+    for (const AimLine& l : L) if (l.n < 8) return M;                        // (it never got going: solveAim's answer)
+    // line j's mirror: which one was measured, and the signs of its x and y
+    auto from = [&](int j, double s[2]) { s[0] = s[1] = 1; if (round) return 0; if (!square) { if (j >= na / 2) { s[0] = s[1] = -1; j -= na / 2; } return j; }
+      if (j > na / 2) { s[1] = -1; j = na - j; } if (j > na / 4) { s[0] = -1; j = na / 2 - j; } return j; };
+    // how far each line is the lens's own (kept inside what is real, and smooth from line to line)
+    std::vector<double> own(static_cast<size_t>(na)); const double w = 0.15 * hd; double s[2];
+    for (int j = 0; j < na; ++j) { const AimLine& l = L[size_t(from(j, s))]; const double real = std::min({0.985 * l.lost, r[size_t(l.n - 1)], 0.75 * Rmax}); own[size_t(j)] = std::max(std::min(in[size_t(j)], real), std::min(l.thin, real) - w); }
+    own = near(own, false);
+    if (na > 1) { std::vector<double> o(own); const double b[5] = {1, 4, 6, 4, 1}; for (int j = 0; j < na; ++j) { double a = 0; for (int k = -2; k <= 2; ++k) a += b[k + 2] / 16 * own[size_t((j + k + na) % na)]; o[size_t(j)] = a; } own = o; }
+    M->u.resize(size_t(2 * na)); M->m.resize(size_t(2 * na));
+    for (int j = 0; j < na; ++j) {
+      const AimLine& l = L[size_t(from(j, s))]; const std::vector<double> x(r.begin(), r.begin() + l.n); const double a = own[size_t(j)]; double v[2], d1[2], d2[2]; std::vector<double> m[2];
+      for (int c = 0; c < 2; ++c) { m[c] = splineOf(x, l.u[c]); v[c] = splineAt(x, l.u[c].data(), m[c].data(), a, &d1[c], &d2[c]); }
+      const double D1 = std::hypot(d1[0], d1[1]), D2 = std::hypot(d2[0], d2[1]), e = 1 / (1 / (0.4 * hd) + 2 * D2 / std::max(1e-12, D1));   // the curvature fades out over e
+      for (int c = 0; c < 2; ++c) {
+        std::vector<double>& o = M->u[size_t(2 * j + c)]; o.resize(r.size());
+        for (size_t i = 0; i < r.size(); ++i) {
+          if (r[i] <= a) { o[i] = s[c] * l.u[c][i]; continue; }
+          const double q = (r[i] - a) / e, k = q < 1 ? q * q / 2 - q * q * q * q / 4 + q * q * q * q * q / 10 : 0.35 + (q - 1) * 0.5;       // curvature 1 - 3 q^2 + 2 q^3
+          o[i] = s[c] * (v[c] + d1[c] * (r[i] - a) + d2[c] * e * e * k);
+        }
+        M->m[size_t(2 * j + c)] = splineOf(r, o);
+      }
+    }
+    M->na = na; M->ok = true; return M;
+  }
+  std::shared_ptr<const AimMap> aimMap() const {
+    static std::mutex lock; static std::vector<std::shared_ptr<const AimMap>> kept;
+    std::vector<float> k = aimKey(); std::lock_guard<std::mutex> lk(lock);
+    for (size_t i = 0; i < kept.size(); ++i) if (kept[i]->key == k) { auto m = kept[i]; if (i) { kept.erase(kept.begin() + std::ptrdiff_t(i)); kept.insert(kept.begin(), m); } return m; }
+    auto m = buildAim(std::move(k)); kept.insert(kept.begin(), m); if (kept.size() > 16) kept.pop_back();
+    return m;
+  }
+  // the light's direction for its pixel; false: the lens has no map
+  bool aimSmooth(float out[2]) const {
+    float X, Y; aimTarget(X, Y); if (!std::isfinite(X) || !std::isfinite(Y)) return false;
+    const auto m = aimMap(); if (!m->ok) return false;
+    double u[2]; m->at(X, Y, u); const double n = std::sqrt(1 + u[0] * u[0] + u[1] * u[1]);
+    if (!std::isfinite(n)) return false;
+    out[0] = float(u[0] / n); out[1] = float(u[1] / n); return true;
+  }
 };
 
 // The opening's radius along direction a (curved / worn blades), and its area.

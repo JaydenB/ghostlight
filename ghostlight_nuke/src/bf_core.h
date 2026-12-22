@@ -572,6 +572,10 @@ inline void discBlur(std::vector<float>& a, int W, int H, double r, int threads)
   a.swap(o);
 }
 
+// A picture wider than HD: how many times. The smoothing that takes the sampling noise out is set in pixels at HD; without this
+// a 4K frame had the same rays for four times the pixels and twice the grain, new at every move of the light (2026-12-21).
+inline double pictureScale(int W) { return std::max(1.0, W / 1920.0); }
+
 inline void gaussBlur(std::vector<float>& a, int W, int H, double sigma, int threads) {
   if (sigma < 0.3) return;
   const int k = int(std::ceil(3 * sigma));
@@ -692,7 +696,8 @@ inline bool render(const glc::LensData& L, const Settings& S, Result& R, std::st
   // the canvas: the frame plus room for the light's disc and the smoothing to pull light in from outside it
   const double efl = std::fabs(double(L.efl));
   const double rDisc = S.lightSizeDeg > 0 ? efl * std::tan(0.5 * S.lightSizeDeg * M_PI / 180) / (2.0 * S.halfX) * S.W : 0.0;
-  const int pad = int(std::ceil(rDisc + 3.0 * std::max(0.0f, S.smoothPx))) + 2;
+  const double big = pictureScale(S.W), smooth = std::max(0.0f, S.smoothPx) * big;
+  const int pad = int(std::ceil(rDisc + 3.0 * smooth)) + 2;
   const int CW = S.W + 2 * pad, CH = S.H + 2 * pad;
   std::vector<float> canvas(size_t(CW) * CH * 3, 0.0f);
   // the pupil: the direct bundle's box at this light (GhostLight's), a little wider
@@ -725,7 +730,7 @@ inline bool render(const glc::LensData& L, const Settings& S, Result& R, std::st
   std::vector<int> cells;
   for (int c = 0; c < NC * NC; ++c) if (mark[c]) cells.push_back(c);
   // fine pass: sub x sub jittered samples a marked cell, every wavelength through the same sample
-  const int sub = std::max(1, (std::max(16, S.rays) + NC / 2) / NC), n = NC * sub;
+  const int sub = std::max(1, (int(std::max(16, S.rays) * std::sqrt(big)) + NC / 2) / NC), n = NC * sub;
   const double du = double(uw) / n, dv = double(vh) / n;
   const double norm = du * dv / (M_PI * double(T.R0) * T.R0) / eAxis;
   double kc[glc::ML][3];
@@ -831,13 +836,13 @@ inline bool render(const glc::LensData& L, const Settings& S, Result& R, std::st
     if (q[0] != 0 || q[1] != 0 || q[2] != 0) { bx0 = std::min(bx0, x); bx1 = std::max(bx1, x); by0 = std::min(by0, y); by1 = std::max(by1, y); }
   }
   if (bx1 >= bx0) {
-    const int m = int(std::ceil(rDisc)) + 2 + int(std::ceil(3.0 * std::max(0.0f, S.smoothPx)));
+    const int m = int(std::ceil(rDisc)) + 2 + int(std::ceil(3.0 * smooth));
     bx0 = std::max(0, bx0 - m); by0 = std::max(0, by0 - m); bx1 = std::min(CW - 1, bx1 + m); by1 = std::min(CH - 1, by1 + m);
     const int sw = bx1 - bx0 + 1, sh = by1 - by0 + 1;
     std::vector<float> part(size_t(sw) * sh * 3);
     for (int y = 0; y < sh; ++y) std::copy(&canvas[(size_t(y + by0) * CW + bx0) * 3], &canvas[(size_t(y + by0) * CW + bx0 + sw) * 3], &part[size_t(y) * sw * 3]);
     discBlur(part, sw, sh, rDisc, threads);
-    gaussBlur(part, sw, sh, S.smoothPx, threads);
+    gaussBlur(part, sw, sh, smooth, threads);
     for (int y = 0; y < sh; ++y) std::copy(&part[size_t(y) * sw * 3], &part[size_t(y + 1) * sw * 3], &canvas[(size_t(y + by0) * CW + bx0) * 3]);
   }
   for (int y = 0; y < S.H; ++y)

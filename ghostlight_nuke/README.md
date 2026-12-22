@@ -47,8 +47,8 @@ entry in `~/.nuke`. `./install.sh --uninstall` removes them. Restart Nuke.
 Inputs: **plate** (optional) and **source** (optional, for per-pixel mode: what flares; the plate if nothing is connected).
 
 **GhostLight tab**
-- **lens**: 26 built-in lenses -- the Helios 44-2, the Mir-1B 37 and the Super-Takumar 50 (fitted versions of their
-  patents), the Canon 50 f/0.95 Dream, GhostLight's own, and ten projector anamorphics (below) -- or your own `.lens` file.
+- **lens**: 32 built-in lenses -- the Helios 44-2, the Mir-1B 37 and the Super-Takumar 50 (fitted versions of their
+  patents), the Canon 50 f/0.95 Dream, GhostLight's own, six imagined Helios lenses and ten projector anamorphics (below) -- or your own `.lens` file.
 - **coatings, seed**: the coatings on the lens's air-glass surfaces (below).
 - **source**: **xy position** (one light, at light position, with light size), or per pixel. Per pixel uses mask channel and threshold, then:
   - **ghosts by anchor grid** (the default): each ghost is rendered exactly at a grid of anchors and spread over the image with
@@ -462,6 +462,12 @@ What is measured and what isn't: the finishes and the presets' sizes are ASSUMED
 
 ![Matte box flare: alone, and with veil](ref/gif_matte_box.gif)
 
+## Six imagined Helios lenses
+
+Original designs, not production lenses: two 50s from the Helios 44's layout, four 24s from a Zeiss retrofocus patent (US 3,958,864).
+
+![The six imagined Helios lenses, wide open](ref/imagined_helios.png)
+
 ## The projector anamorphics
 
 Ten original anamorphic lenses, 25-150 mm, one per focal length: in each, the glass of a projection anamorphoser from a
@@ -622,6 +628,7 @@ python3 dev/overnight.py --render build-linux/ghostlight_render --plate shot.exr
 | Aperture rings off vs the source before them: ghosts, starburst, body flare, 3 cases | identical within re-render noise (2e-6 of the peak) |
 | Aperture rings inside `libDDImage`: on = the node without + the metal's light x gain; gain renders nothing; motion blur | 1.1e-6; 1 ms; the metal's light kept to 0.1% |
 | Soviet ring, the barrel's shade (`tests/bevel_shade_test.cpp`), Helios f/2 seen whole | on axis whole and centred (0.3% of its radius); 3 degrees off axis a sharp half: 55% of the light left, its centre 0.58 of the radius toward the axis (a half ring's: 0.64) |
+| Steadiness (`tests/aim_test.cpp`), every built-in lens, a slow pan at 4K out to 3 frame widths | the light's direction wobbles at most 0.002 px in the frame, 0.07 px outside it |
 | Soviet ring (then the front bevel ring; before the barrel's shade) vs a separate tracer (any surface may follow any other), Helios, both finishes x 2 lights | the ring's and the soft white's light within 9%, all of it two definitions of the direct beam (coatings 4%, where its edge is clipped 4%); 0.6% left |
 | Barrel loops vs that tracer, satin 0.25 and 0.6 um | loops and glow within 5% |
 | Soviet ring, barrel loops and their two soft whites inside `libDDImage`: on = the node without + each x its gain; soft white switches and gains; all on with gains 0, and all off; per pixel; hood + focus; motion blur | 5.7e-8; switching a soft white and the gains 1 ms (first frame 1.4 s); off = to the bit; energy 0.997 |
