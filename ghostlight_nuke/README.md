@@ -15,6 +15,8 @@ details on its own tab.
 
 The picture is drawn from the node's knob definitions (`dev/panel_sheet.py`), not a screenshot.
 
+**[Every knob as a GIF](knobs/README.md)**, tab by tab.
+
 In the GhostLight repository this folder is `ghostlight_nuke/`. It builds on its own and does not use the engine in
 `ghostlight/` yet; moving its features into the engine and the Designer is planned in [PORT.md](PORT.md).
 
@@ -84,9 +86,8 @@ Inputs: **plate** (optional) and **source** (optional, for per-pixel mode: what 
 - **output** (plate + flare, flare only, sources) and separate layers.
 
 **Every element: on / off and solo.** Thirteen elements, listed together on the GhostLight tab (**Flare types**), each with
-its own checkbox, a **solo** and a **gain** beside it, in the order of the tabs that hold their details (so the list gives
-no type more weight than its tab does): ghosts; aperture rings (Aperture tab); veil, starburst, glass marks and pixel diffraction (Source
-scatter); edge flare (Edge flare); the barrel loops and their soft white, the Lip Ring, the Soviet ring and its soft white
+its own checkbox, a **solo** and a **gain** beside it: ghosts; veil, starburst and glass marks (details: Source scatter
+tab); aperture reflection (Aperture); pixel diffraction (Source scatter); edge flare (Edge flare); the barrel loops and their soft white, the Lip Ring, the Soviet ring and its soft white
 (Barrel); and the matte box / barn door flare (Matte box). How many rays each traces is on the Quality tab. (Until 2026-12-17 each checkbox sat in its type's own section; the knob names are unchanged, so
 older scripts keep their settings.)
 - **Solo** shows only that element, and any other soloed one: while any solo is on, the rest are hidden, checked or not. A
@@ -201,12 +202,6 @@ rotation, curvature, wear) but has its own marks (Source scatter tab).
 
 ![The starburst's obstacles at size 1, 5 and 20, wide open and f/8](ref/starburst_obstacles.png)
 
-![Wide open to f/16, the Helios and the Sirui anamorphic: the same starburst](ref/starburst_fstops.png)
-
-![The obstacles' streaks fade at their tips: without the fade (left), now (middle), a 4x larger FFT (right); a bright light, 40x overexposed 20 px out](ref/starburst_tail_fade.png)
-
-![Scratches and hairs at size 1, f/8: each streak runs from its rainbow part into its tail without a seam; the fans of a bent scratch or curved hair stay fans](ref/starburst_fans.png)
-
 - **Glass marks** (off by default): a burst of short rainbow streaks off hairline marks on the front glass; they slide through the light as it moves.
 
 ![Glass marks](ref/gif_glass_marks.gif)
@@ -229,7 +224,7 @@ rotation, curvature, wear) but has its own marks (Source scatter tab).
 **Pairs tab**: every ghost on its own switch. **Quality tab**: preview, GPU / CPU, wavelengths, colour space; the ghosts'
 paths and rays; the rays and denoise of the edge flare, the barrel's flares and the matte box flare.
 
-**Aperture rings** (off by default; the metal on the Aperture tab): the iris's own metal, reflecting back into the ghosts ("narcissism"). See
+**Aperture Reflection** (off by default; the metal on the Aperture tab): the iris's own metal, reflecting back into the ghosts ("narcissism"). See
 below.
 
 **Barrel loops, Lip Ring, Soviet ring** (Barrel tab, in that order; all off by default): light off the lens's own barrel. See below.
@@ -312,13 +307,9 @@ What is measured and what isn't: a patent gives a lens's glass, not its barrel. 
 Helios 44-2; other lenses get the same bevel on their own front glass. The
 metal's facets, its roughness, its marks and the bevel's two finishes are estimates.
 
-![Soviet ring and barrel loops](ref/bevel_and_loops.png)
-
 ![Soviet ring](ref/card_soviet_ring.png)
 
 ![Soviet ring: alone, and with soft white and veil](ref/gif_soviet_ring.gif)
-
-![The Soviet ring as the light crosses just above the centre](ref/soviet_ring_shade.png)
 
 ![Barrel loops](ref/card_barrel_loops.png)
 
@@ -351,7 +342,7 @@ ASSUMED** (25 um marks 0.9 um deep, chatter, satin paint streaked along the axis
 
 ![Lip Ring: alone, and with ghosts and veil](ref/gif_lip_ring.gif)
 
-## Aperture rings: the iris's metal in the flare
+## Aperture Reflection
 
 Stopped down, most of the light that enters a lens hits the iris. On many vintage lenses the blades are bare or worn metal, so
 some of it comes back off them, off a glass surface, and through the opening to the film. Every such path is traced like a
@@ -379,11 +370,11 @@ What is measured and what isn't: the paths, the glass and the blades' reflectanc
 rounded tabulated constants) are physics. The blades' thickness, the plate's distance, how satin each finish is, the share
 worn to steel and the scratch pattern are estimates.
 
-![Aperture rings](ref/card_aperture_rings.png)
+![Aperture Reflection](ref/card_aperture_rings.png)
 
-![aperture rings](ref/aperture_rings.png)
+![Aperture Reflection](ref/aperture_rings.png)
 
-The Helios 44-2 with its rings on, at six f-stops and one exposure: a light in the frame (upper row of each pair), and above
+The Helios 44-2 with aperture reflection on, at six f-stops and one exposure: a light in the frame (upper row of each pair), and above
 it with the edge flare at 1/50 (lower).
 
 ## Hood and matte box
@@ -555,7 +546,7 @@ python3 dev/overnight.py --render build-linux/ghostlight_render --plate shot.exr
 | `src/gl_aperture.h` | The aperture and the near field. |
 | `src/gl_starburst.h` | The starburst: the on-axis pupil's FFT, its tails, the lens's own blur, the drawn obstacles. |
 | `src/gl_scatter.h` | Grid flare and veil. |
-| `src/gl_rings.h` | The metal aperture rings: the finishes, their scatter, the ring paths. The blades and their surface are in the generated trace (`dev/gen.py`). |
+| `src/gl_rings.h` | Aperture Reflection: the metal's finishes, their scatter, the ring paths. The blades and their surface are in the generated trace (`dev/gen.py`). |
 | `src/gl_hood.h` | The hood / matte box: its opening, the frame-edge fit, and the pass test CPU code shares with the trace. |
 | `src/gl_loops.h` | The Soviet ring and the barrel loops, each with its soft white, and the Lip Ring (CPU) |
 | `src/gl_walls.h` | The matte box / barn door flare: walls in front of the lens, placed from the lens's beams; presets (CPU) |
@@ -621,12 +612,12 @@ python3 dev/overnight.py --render build-linux/ghostlight_render --plate shot.exr
 | Hood openings, GhostLight vs BodyFlare | the same fit (`gl_hood.h`), so the same opening; BodyFlare's own (6 a side) was 0.02-0.43 mm narrower |
 | hood none vs the release before it: 8 frames x 3 layers on the CPU backend run single-threaded | byte-identical; on Metal, within re-render noise (its float adds land in a different order each run) |
 | The plugin inside Nuke's own `libDDImage`: 12 renders (incl. a matte box 60 mm, 6 deg right), gains, motion blur | matches the renderer to 2e-6 |
-| Aperture rings, Helios f/8, metal a perfect mirror, glass uncoated (`tests/rings_test.cpp`): all the light the metal returns to the frame, vs a separate numpy tracer with no GhostLight code | 0.2218 of the direct beam there; 0.2225 a ray at a time, 0.2223 GPU, 0.2223 CPU |
+| Aperture Reflection, Helios f/8, metal a perfect mirror, glass uncoated (`tests/rings_test.cpp`): all the light the metal returns to the frame, vs a separate numpy tracer with no GhostLight code | 0.2218 of the direct beam there; 0.2225 a ray at a time, 0.2223 GPU, 0.2223 CPU |
 | The bump-mapped metal, GPU vs CPU backend, f/2.8 and f/8 | correlation 1.00000, energy within 0.02% |
-| Aperture rings over 66 renders (f/2 to f/22, 0 to 15 blades, every third lens, all five metals, previews) | every pixel sound; no light below zero (checked in XYZ: saturated slivers are out of Rec.709's gamut, so one channel there can be negative) |
+| Aperture Reflection over 66 renders (f/2 to f/22, 0 to 15 blades, every third lens, all five metals, previews) | every pixel sound; no light below zero (checked in XYZ: saturated slivers are out of Rec.709's gamut, so one channel there can be negative) |
 | Metal light / ghost light, Helios, a light in the frame | f/2 0.0002, f/2.8 0.18, f/5.6 2.3, f/8 5.8 |
-| Aperture rings off vs the source before them: ghosts, starburst, body flare, 3 cases | identical within re-render noise (2e-6 of the peak) |
-| Aperture rings inside `libDDImage`: on = the node without + the metal's light x gain; gain renders nothing; motion blur | 1.1e-6; 1 ms; the metal's light kept to 0.1% |
+| Aperture Reflection off vs the source before them: ghosts, starburst, body flare, 3 cases | identical within re-render noise (2e-6 of the peak) |
+| Aperture Reflection inside `libDDImage`: on = the node without + the metal's light x gain; gain renders nothing; motion blur | 1.1e-6; 1 ms; the metal's light kept to 0.1% |
 | Soviet ring, the barrel's shade (`tests/bevel_shade_test.cpp`), Helios f/2 seen whole | on axis whole and centred (0.3% of its radius); 3 degrees off axis a sharp half: 55% of the light left, its centre 0.58 of the radius toward the axis (a half ring's: 0.64) |
 | Steadiness (`tests/aim_test.cpp`), every built-in lens, a slow pan at 4K out to 3 frame widths | the light's direction wobbles at most 0.002 px in the frame, 0.07 px outside it |
 | Soviet ring (then the front bevel ring; before the barrel's shade) vs a separate tracer (any surface may follow any other), Helios, both finishes x 2 lights | the ring's and the soft white's light within 9%, all of it two definitions of the direct beam (coatings 4%, where its edge is clipped 4%); 0.6% left |
@@ -662,7 +653,7 @@ python3 dev/overnight.py --render build-linux/ghostlight_render --plate shot.exr
 - The matte box / barn door flare is one tracked light's (off per pixel) and renders on the CPU only. Its walls are flat and their
   finishes typical, not measured; it doesn't cut the ghosts or darken the plate where its walls cut in (the hood does the
   cut); a light seen mirrored in a wall doesn't bring its own ghosts or starburst with it.
-- The metal aperture rings reflect once off the iris and once off the glass. Light that goes round again (two more bounces off
+- Aperture Reflection's light reflects once off the iris and once off the glass. Light that goes round again (two more bounces off
   glass, or off the metal twice) is left out: each extra glass bounce keeps a few percent at most. Marks on the glass (dust,
   smears) and the ringing don't show in the metal's light, and the older CPU reference renderer doesn't draw it.
 - A hood or matte box doesn't clip the starburst: it has its own ideal lens. A light the hood half shadows keeps its full
