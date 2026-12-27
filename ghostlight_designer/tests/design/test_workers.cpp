@@ -60,6 +60,40 @@ TEST_CASE("LatestWorker drops waiting work when newer work arrives") {
     CHECK(count == 2);  // the blocked task plus only the newest waiting one
 }
 
+TEST_CASE("A running task can see newer work waiting and stop early") {
+    gl::design::LatestWorker worker("test");
+    Gate started, gate;
+    std::atomic<bool> sawPending{false};
+    worker.submit([&] {
+        started.release();
+        gate.wait();
+        sawPending = worker.cancelled();
+    });
+    started.wait();
+    CHECK_FALSE(worker.cancelled());
+    worker.submit([] {});
+    CHECK(worker.cancelled());
+    gate.release();
+    worker.waitIdle();
+    CHECK(sawPending);
+    CHECK_FALSE(worker.cancelled());
+}
+
+TEST_CASE("A running task sees the worker shutting down and can stop early") {
+    std::atomic<bool> sawStop{false};
+    Gate started;
+    {
+        gl::design::LatestWorker worker("test");
+        worker.submit([&] {
+            started.release();
+            while (!worker.cancelled()) std::this_thread::yield();
+            sawStop = true;
+        });
+        started.wait();
+    }  // the destructor asks the running task to stop, then joins it
+    CHECK(sawStop);
+}
+
 TEST_CASE("LatestWorker calls notify after each task") {
     std::atomic<int> notified{0};
     gl::design::LatestWorker worker("test", [&] { ++notified; });

@@ -76,7 +76,7 @@ double sag(const Surface& s, double h) {
 
 }  // namespace
 
-FocalLengths paraxialFocalLength(const OpticalSystem& lens) {
+FocalLengths paraxialFocalLength(const OpticalSystem& lens, float lambdaNm) {
     FocalLengths f;
     if (lens.surfaces.empty()) return f;
     // A ray parallel to the axis at a small height; its exit slope gives f.
@@ -86,6 +86,7 @@ FocalLengths paraxialFocalLength(const OpticalSystem& lens) {
         Ray r;
         r.origin = Vec3f(static_cast<float>(hx), static_cast<float>(hy), front.z - 20.0f);
         r.dir = Vec3f(0.0f, 0.0f, 1.0f);
+        r.lambda = lambdaNm;
         Landing l;
         if (!land(lens, r, l)) return false;
         const double slope = hx != 0.0 ? l.sx : l.sy;
@@ -118,11 +119,12 @@ double probeBlur(const OpticalSystem& lens, const GhostProbe& probe, bool refocu
     return rms(pts, refocus);
 }
 
-Blur denseBlur(const OpticalSystem& lens, float angleX, float angleY, bool refocus) {
+Blur denseBlur(const OpticalSystem& lens, float angleX, float angleY, bool refocus,
+               const std::vector<float>& wavelengthsNm) {
     constexpr int kGrid = 16;
     Blur b;
     std::vector<Landing> pts;
-    for (const float lambda : {486.13f, 587.56f, 656.27f}) {
+    for (const float lambda : wavelengthsNm) {
         for (int j = 0; j < kGrid; ++j) {
             const float v = -1.0f + (j + 0.5f) * 2.0f / kGrid;
             for (int i = 0; i < kGrid; ++i) {
@@ -166,6 +168,38 @@ double minClearance(const OpticalSystem& lens) {
 
 double lensLength(const OpticalSystem& lens) {
     return lens.surfaces.empty() ? 0.0 : -static_cast<double>(lens.surfaces.front().z);
+}
+
+double backFocus(const OpticalSystem& lens) {
+    return lens.surfaces.empty() ? 0.0 : -static_cast<double>(lens.surfaces.back().z);
+}
+
+double entrancePupilRadius(const OpticalSystem& lens) {
+    const auto stop = std::find_if(lens.surfaces.begin(), lens.surfaces.end(),
+                                   [](const Surface& s) { return s.is_stop; });
+    if (stop == lens.surfaces.end() || !(stop->semi_aperture > 0.0f)) return 0.0;
+    const int stopIndex = static_cast<int>(stop - lens.surfaces.begin());
+    const Surface& front = lens.surfaces.front();
+    const double h = std::max(0.01 * front.semi_aperture, 1e-3);
+    Ray r;
+    r.origin = Vec3f(0.0f, static_cast<float>(h), front.z - 20.0f);
+    r.dir = Vec3f(0.0f, 0.0f, 1.0f);
+    RayPath path;
+    trace_primary_ray(r, lens, path);
+    for (const auto& e : path.events) {
+        if (e.surface_index != stopIndex) continue;
+        const double atStop = e.hit_point.y - stop->decenter_y;
+        if (!(std::abs(atStop) > 1e-12)) return 0.0;
+        return h * stop->semi_aperture / std::abs(atStop);
+    }
+    return 0.0;
+}
+
+double fNumber(const OpticalSystem& lens) {
+    const FocalLengths f = paraxialFocalLength(lens);
+    const double epr = entrancePupilRadius(lens);
+    if (!f.ok || !(epr > 0.0)) return 0.0;
+    return std::abs(f.y) / (2.0 * epr);
 }
 
 }  // namespace gl::design

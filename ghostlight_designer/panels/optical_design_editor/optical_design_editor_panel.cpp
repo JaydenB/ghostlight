@@ -59,7 +59,7 @@ bool isIris(const design::ElementInfo& el) {
 }  // namespace
 
 Job OpticalDesignEditorPanel::job(const JobInputs& in) const {
-    if (!in.lens) return {};
+    if (!in.lens || !jobGate_.changed({in.lens->revision, in.flare})) return {};
     return [lens = in.lens, flare = in.flare]() -> std::any {
         DesignEditorData d;
         const auto& ids = lens->system->surface_ids;
@@ -150,7 +150,7 @@ void OpticalDesignEditorPanel::elementMenu(PanelContext& cx, int e) {
 void OpticalDesignEditorPanel::surfaceMenu(PanelContext& cx, int i) {
     const auto lens = cx.lens();
     const std::string& id = lens->system->surface_ids[i];
-    const Surface& s = lens->system->surfaces[i];
+    const Surface& s = lens->authoredSystem().surfaces[i];
     const int e = lens->elementOfSurface(i);
     if (e < 0) return;
     const auto& el = (*lens->elements)[e];
@@ -182,7 +182,7 @@ void OpticalDesignEditorPanel::surfaceMenu(PanelContext& cx, int i) {
 
 void OpticalDesignEditorPanel::drawSurface(PanelContext& cx, int i, bool asIris) {
     const auto lens = cx.lens();
-    const Surface& s = lens->system->surfaces[i];
+    const Surface& s = lens->authoredSystem().surfaces[i];
     const std::string& id = lens->system->surface_ids[i];
     const int e = lens->elementOfSurface(i);
     const auto& el = (*lens->elements)[e];
@@ -233,6 +233,22 @@ void OpticalDesignEditorPanel::drawSurface(PanelContext& cx, int i, bool asIris)
     numberCell(cx, "##clear", static_cast<int>(LensEdit::Kind::ClearRadius), id, s.semi_aperture,
                0.01f, 0.01, "%.2f", what + " clear radius");
     markCell(cx, "clear", i + 1);
+    // System Properties' lens overrides change this surface for every panel;
+    // the cell keeps the lens file's own value.
+    if (lens->authored) {
+        const Surface& used = lens->system->surfaces[i];
+        if (used.semi_aperture != s.semi_aperture || used.aperture_shape != s.aperture_shape ||
+            used.aperture_blades != s.aperture_blades ||
+            used.aperture_rotation_rad != s.aperture_rotation_rad ||
+            used.aperture_curvature != s.aperture_curvature) {
+            ImGui::SameLine();
+            ImGui::TextColored(ImVec4(1.0f, 0.67f, 0.24f, 1.0f), "override");
+            ImGui::SetItemTooltip(
+                "System Properties overrides this surface (clear radius %.2f mm in use). The "
+                "lens file keeps the value shown.",
+                used.semi_aperture);
+        }
+    }
 
     // The glass after this surface.
     ImGui::TableNextColumn();
@@ -529,7 +545,7 @@ void OpticalDesignEditorPanel::draw(PanelContext& cx) {
         ImGui::TableNextColumn();
         ImGui::TableNextColumn();
         ImGui::TableNextColumn();
-        ImGui::Text("%.1f x %.2f", cx.session().formatWidthMm, cx.session().formatHeightMm);
+        ImGui::Text("%.1f x %.2f", cx.session().formatWidthMm(), cx.session().formatHeightMm());
         ImGui::SetItemTooltip("Picture size on the sensor, mm");
         ImGui::EndTable();
     }

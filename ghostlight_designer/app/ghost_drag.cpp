@@ -53,13 +53,14 @@ void GhostDragService::begin(const LensPtr& lens, std::shared_ptr<const design::
     sh->dragId = ++dragId_;
     sh->inputs.lens = lens;
     sh->inputs.calibration = flare->calibration;
-    sh->inputs.light = {session.lightX, session.lightY, session.formatWidthMm * 0.5f,
-                        session.formatHeightMm * 0.5f};
+    sh->inputs.light = {session.lightX, session.lightY, session.formatWidthMm() * 0.5f,
+                        session.formatHeightMm() * 0.5f};
     sh->inputs.dragged = ghost;
     sh->inputs.pins = session.pins;
     sh->inputs.lockedElements = session.lockedElements;
     sh->inputs.keepFocalLength = session.keepFocalLength;
     sh->inputs.keepSharp = session.keepSharp;
+    sh->inputs.primaryNm = session.system.analysis.primaryNm();
     sh->mode = mode;
     sh->pointerStartX = pointerX;
     sh->pointerStartY = pointerY;
@@ -147,6 +148,7 @@ std::optional<design::LensDelta> GhostDragService::poll() {
     state_.logSize = u.result.logSize;
     state_.targetFraction = u.result.targetFraction;
     state_.targetLogSize = u.result.targetLogSize;
+    state_.footprint = u.result.footprint;
     ++state_.updates;
     return u.result.delta;
 }

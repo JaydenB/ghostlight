@@ -142,6 +142,8 @@ void AppWindow::showLens(design::LensDocument doc) {
     session_.pins.clear();
     session_.lockedElements.clear();
     session_.selection = {};
+    session_.soloGhosts.clear();
+    session_.offGhosts.clear();
     statusMessage_.clear();
 }
 

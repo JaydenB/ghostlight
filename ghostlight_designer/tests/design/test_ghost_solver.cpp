@@ -112,6 +112,43 @@ TEST_CASE("Dragging a ghost a little reaches the target, and the render agrees")
     MESSAGE("solve step " << r.ms << " ms, " << solver->variableCount() << " unknowns");
 }
 
+// The size handle sits where the viewer measures the ghost's edge, and a
+// drag draws the ghost from the solver's result. So what each result reports
+// must be the viewer's measure of the lens it hands back, all through a drag.
+TEST_CASE("Growing a ghost: each result reports the ghost the viewer will measure") {
+    auto f = open(gl::test::helios());
+    const LightPlacement light{0.75f, 0.3f, kHalfW, kHalfH};
+    const auto ghosts = visibleGhosts(*f.doc.snapshot(), f.cal, light);
+    REQUIRE_FALSE(ghosts.empty());
+    auto solver = GhostSolver::start(inputs(f, light, ghosts[0]));
+    REQUIRE(solver.has_value());
+    const auto start = solver->startMeasure();
+    REQUIRE(start.ok);
+
+    // About 20% bigger, in small steps like a drag.
+    GhostSolver::Result r;
+    for (int i = 1; i <= 20; ++i) r = solver->step(start.fraction, start.logSize + 0.01 * i);
+    REQUIRE(r.footprint.valid);
+    CHECK(r.logSize - start.logSize > 0.1);  // it did grow
+
+    f.doc.beginGesture("Size ghost");
+    REQUIRE(f.doc.updateGesture(r.delta));
+    f.doc.endGesture(true);
+    const auto& edited = *f.doc.snapshot()->system;
+    const auto probe = aimProbe(edited, f.cal, light);
+    REQUIRE(probe.has_value());
+    const int a = f.doc.snapshot()->surfaceIndex(ghosts[0].surfA);
+    const int b = f.doc.snapshot()->surfaceIndex(ghosts[0].surfB);
+    const auto g = measureGhostBundle(edited, probe->angleX, probe->angleY, a, b);
+    REQUIRE(g.valid);
+    CAPTURE(start.logSize);
+    CAPTURE(r.logSize);
+    CHECK(std::log(std::sqrt(double(g.halfX) * g.halfY)) ==
+          doctest::Approx(r.logSize).epsilon(0.01));
+    CHECK(g.halfX == doctest::Approx(r.footprint.halfX).epsilon(0.005));
+    CHECK(g.cx == doctest::Approx(r.footprint.cx).epsilon(0.005));
+}
+
 TEST_CASE("An unreachable target is reported, not faked") {
     auto f = open(gl::test::helios());
     const LightPlacement light{0.75f, 0.3f, kHalfW, kHalfH};

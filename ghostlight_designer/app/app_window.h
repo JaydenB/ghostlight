@@ -7,6 +7,7 @@
 #include "gl/design/job_pool.h"
 #include "gl/design/latest_worker.h"
 #include "gl/design/lens_document.h"
+#include "gl/design/lens_overrides.h"
 #include "gl/design/session.h"
 #include "gl/ui/app_settings.h"
 #include "gl/ui/commands.h"
@@ -36,7 +37,12 @@ struct AppOptions {
     std::optional<std::filesystem::path> script;
     // Run the benchmark, write JSON here, then quit.
     std::optional<std::filesystem::path> bench;
+    // Print how long each step of closing takes (stderr).
+    bool traceShutdown = false;
 };
+
+// --trace-shutdown: "shutdown <step> <ms since closing began> (epoch <ms>)".
+void traceShutdownStep(const char* step);
 
 class AppWindow;
 
@@ -115,8 +121,9 @@ public:
     // Returns the process exit code.
     int run();
 
-    // Used by PanelSlotContext.
-    LensPtr lens() const { return doc_ ? doc_->snapshot() : nullptr; }
+    // Used by PanelSlotContext. The lens as every panel sees it: the
+    // document's snapshot with System Properties' lens overrides applied.
+    LensPtr lens() const;
     design::Session& session() { return session_; }
     CommandRegistry& commands() { return commands_; }
     AppServices& services() { return services_; }
@@ -152,13 +159,20 @@ private:
     void drawFrame(const ScriptRunner::Hooks* scriptHooks = nullptr);
     void drawMenuBar();
     void applyDefaultLayout(unsigned dockspace);
+    void dockNewPanels();
     bool readyForScreenshot() const;
     void updateJobs();
     void waitForWork();
+    void hideForClose();
     bool saveScreenshot(const std::filesystem::path& file) const;
     ScriptRunner::Hooks scriptHooks();
     std::optional<double> query(const std::string& name) const;
     bool pickGhost(const nlohmann::json& args);
+    // {"label": "3-8"}, {"rank": 0} (brightest first) or {"a": uuid, "b": uuid}.
+    std::optional<design::GhostId> ghostFromArgs(const nlohmann::json& args) const;
+
+    // Viewer commands: layers, passes, exposure, Solo / Off, the source, frame.dump.
+    void registerViewerCommands();
 
     // Files. Each action that would drop unsaved changes asks first, unless
     // the args say {"discard": true} (scripts).
@@ -184,14 +198,31 @@ private:
     bool showImGuiDemo_ = false;
     bool showImPlotDemo_ = false;
     bool layoutDone_ = false;
+    // Panels the saved layout doesn't know yet (added since it was saved):
+    // docked beside a panel of the same area once their windows exist.
+    std::vector<std::string> newPanels_;
+    std::vector<std::string> focusPanels_;  // brought to the front on the next frame (panel.show)
+    int focusWaitFrames_ = 0;               // frames to hold focusPanels_ back
+    int newPanelsFrame_ = 0;
 
     std::optional<design::LensDocument> doc_;
     design::Session session_;
+    // The overridden snapshot lens() hands out, rebuilt when the document,
+    // the overrides or the texture change.
+    mutable LensPtr effective_;
+    mutable LensPtr effectiveFrom_;
+    mutable design::LensOverrides effectiveOverrides_;
+    mutable std::shared_ptr<const ApertureImage> effectiveTexture_;
+    // The front-glass texture override's image, loaded once per path.
+    mutable std::string texturePath_;
+    mutable std::shared_ptr<const ApertureImage> texture_;
+    std::shared_ptr<const ApertureImage> frontTexture() const;
     CommandRegistry commands_;
     AppServicesImpl services_;
     std::unique_ptr<FlareRenderer> flare_;
     std::unique_ptr<GhostDragService> ghostDrag_;
     std::vector<std::filesystem::path> library_;
+    int framesDumped_ = 0;  // frame.dump successes, for scripts
     std::string statusMessage_;
     double statusUntil_ = 0.0;  // the message clears after this time (glfw seconds)
 

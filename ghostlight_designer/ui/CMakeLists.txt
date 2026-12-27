@@ -5,6 +5,7 @@ add_library(gl_ui STATIC
     src/drag_number.cpp
     src/file_dialog.cpp
     src/gl_loader.cpp
+    src/layer_mix.cpp
     src/ocio_display.cpp
     src/pickers.cpp
     src/ui.cpp

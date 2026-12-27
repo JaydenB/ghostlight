@@ -56,6 +56,13 @@ private:
 
     // Ghost light per surface, from the job.
     std::vector<float> ghostLight_;
+    // What the job reads: the lens revision and the ghost ranking.
+    struct JobKey {
+        std::uint64_t revision = 0;
+        std::shared_ptr<const design::FlareContext> flare;
+        bool operator==(const JobKey&) const = default;
+    };
+    JobGate<JobKey> jobGate_;
 };
 
 // The job's result: how much ghost light each surface makes, 0..1 (sqrt of

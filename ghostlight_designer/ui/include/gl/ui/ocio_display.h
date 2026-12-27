@@ -17,6 +17,10 @@ public:
     PlaneTextures& operator=(const PlaneTextures&) = delete;
 
     void upload(int width, int height, const float* r, const float* g, const float* b);
+    // Sizes the textures with no data, e.g. to render into.
+    void allocate(int width, int height) { upload(width, height, nullptr, nullptr, nullptr); }
+    // Drops the image; empty() is true again.
+    void clear();
     unsigned texture(int channel) const { return tex_[channel]; }
     int width() const { return width_; }
     int height() const { return height_; }

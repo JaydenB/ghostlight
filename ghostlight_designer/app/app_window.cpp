@@ -1,8 +1,14 @@
 #include "app_window.h"
 
 #include "register.h"
+#include "spot_diagram/spot_diagram_panel.h"
+#include "viewport/viewport_panel.h"
 
 #include "gl/ui/gl.h"
+
+#include "gl/design/lens_metrics.h"
+
+#include "optical_system.h"
 
 #include <GLFW/glfw3.h>
 #include <imgui.h>
@@ -10,10 +16,13 @@
 #include <imgui_impl_opengl3.h>
 #include <imgui_internal.h>
 #include <implot.h>
+#include <stb_image.h>
 #include <stb_image_write.h>
 
 #include <algorithm>
+#include <chrono>
 #include <cstdio>
+#include <string_view>
 #include <thread>
 #include <vector>
 
@@ -102,12 +111,70 @@ AppWindow::AppWindow(AppOptions options) : options_(std::move(options)) {
     services_.app = this;
 }
 
+namespace {
+bool gTraceShutdown = false;
+std::chrono::steady_clock::time_point gShutdownStart;
+}  // namespace
+
+void traceShutdownStep(const char* step) {
+    if (!gTraceShutdown) return;
+    const auto now = std::chrono::steady_clock::now();
+    if (std::string_view(step) == "begin") gShutdownStart = now;
+    const double ms = std::chrono::duration<double, std::milli>(now - gShutdownStart).count();
+    const long long epoch = std::chrono::duration_cast<std::chrono::milliseconds>(
+                                std::chrono::system_clock::now().time_since_epoch())
+                                .count();
+    std::fprintf(stderr, "shutdown %-14s %8.1f ms (epoch %lld)\n", step, ms, epoch);
+    std::fflush(stderr);
+}
+
+LensPtr AppWindow::lens() const {
+    if (!doc_) return nullptr;
+    const LensPtr doc = doc_->snapshot();
+    const auto& o = session_.system.lens;
+    const auto tex = o.texture ? frontTexture() : nullptr;
+    if (doc != effectiveFrom_ || !(o == effectiveOverrides_) || tex != effectiveTexture_) {
+        effective_ = design::withOverrides(doc, o, tex);
+        effectiveFrom_ = doc;
+        effectiveOverrides_ = o;
+        effectiveTexture_ = tex;
+    }
+    return effective_;
+}
+
+// Loads the texture override's image as luminance 0..1. Null when there is
+// no file or it can't be read (the status line says so).
+std::shared_ptr<const ApertureImage> AppWindow::frontTexture() const {
+    const std::string& path = session_.system.lens.texturePath;
+    if (path == texturePath_) return texture_;
+    texturePath_ = path;
+    texture_.reset();
+    if (path.empty()) return nullptr;
+    int w = 0, h = 0, n = 0;
+    unsigned char* data = stbi_load(path.c_str(), &w, &h, &n, 1);
+    if (!data) return nullptr;
+    auto img = std::make_shared<ApertureImage>();
+    img->width = w;
+    img->height = h;
+    img->source_path = path;
+    img->pixels.resize(static_cast<std::size_t>(w) * h);
+    for (std::size_t i = 0; i < img->pixels.size(); ++i) img->pixels[i] = data[i] / 255.0f;
+    stbi_image_free(data);
+    texture_ = std::move(img);
+    return texture_;
+}
+
 AppWindow::~AppWindow() {
+    traceShutdownStep("destructor");
     pool_.reset();  // stop workers before panels and the window go
+    traceShutdownStep("job pool");
     ghostDrag_.reset();
+    traceShutdownStep("solver");
     services_.renderer = nullptr;
     flare_.reset();  // its GL objects need the context, so before shutdown()
+    traceShutdownStep("renderer");
     shutdown();
+    traceShutdownStep("window");
 }
 
 void AppServicesImpl::beginGhostDrag(const design::GhostId& ghost, GhostDragMode mode,
@@ -191,6 +258,7 @@ void AppWindow::registerCommands() {
                    },
                    {}});
     registerLensCommands();
+    registerViewerCommands();
     commands_.add({"edit.undo", "Undo", "Ctrl+Z",
                    [this](const nlohmann::json&) {
                        if (doc_) doc_->undo();
@@ -208,6 +276,17 @@ void AppWindow::registerCommands() {
                    "Clear ghost pick",
                    "",
                    [this](const nlohmann::json&) { session_.picked = {}; },
+                   {}});
+    // Brings a panel's tab to the front (and opens it if closed): {"title": "Section"}.
+    commands_.add({"panel.show",
+                   "Show panel",
+                   "",
+                   [this](const nlohmann::json& a) {
+                       const std::string title = a.value("title", std::string());
+                       focusPanels_.push_back(title);
+                       for (auto& slot : panels_)
+                           if (title == slot.panel->title()) slot.open = true;
+                   },
                    {}});
     commands_.add({"light.set",
                    "Move light",
@@ -286,13 +365,15 @@ void AppWindow::shutdown() {
         settings_.gainStops = session_.gainStops;
         settings_.save(settingsFile_);
     }
+    traceShutdownStep("settings");
     if (imguiReady_) {
         ImGui_ImplOpenGL3_Shutdown();
         ImGui_ImplGlfw_Shutdown();
         ImPlot::DestroyContext();
-        ImGui::DestroyContext();
+        ImGui::DestroyContext();  // writes imgui.ini
         imguiReady_ = false;
     }
+    traceShutdownStep("imgui");
     if (window_) {
         glfwDestroyWindow(window_);
         window_ = nullptr;
@@ -313,6 +394,7 @@ int AppWindow::run() {
         std::fprintf(stderr, "Could not open a window with OpenGL 4.1.\n");
         return 1;
     }
+    gTraceShutdown = options_.traceShutdown;
     const auto hooks = scriptHooks();
     if (options_.bench) {
         std::vector<std::filesystem::path> lenses;
@@ -358,7 +440,11 @@ int AppWindow::run() {
                 std::fprintf(stderr, "Script timed out.\n");
                 return 1;
             }
-            if (script_->finished()) return script_->failed() ? 1 : 0;
+            if (script_->finished()) {
+                traceShutdownStep("begin");
+                hideForClose();
+                return script_->failed() ? 1 : 0;
+            }
         }
 
         const bool timedOut = glfwGetTime() - start > kScreenshotTimeoutS;
@@ -372,7 +458,19 @@ int AppWindow::run() {
         }
         glfwSwapBuffers(window_);
     }
+    traceShutdownStep("begin");
+    hideForClose();
     return 0;
+}
+
+// Closing: the window goes at once. A render already inside the core can't
+// be stopped and takes up to a few seconds at large sizes, so the workers
+// finish and the GPU is released after the window has gone.
+void AppWindow::hideForClose() {
+    if (!window_) return;
+    glfwHideWindow(window_);
+    glfwPollEvents();
+    traceShutdownStep("window hidden");
 }
 
 // Sleep when nothing is happening, so the GPU stays free for rendering.
@@ -435,11 +533,23 @@ void AppWindow::drawFrame(const ScriptRunner::Hooks* scriptHooks) {
     drawMenuBar();
     const ImGuiID dockspace = ImGui::DockSpaceOverViewport(0, ImGui::GetMainViewport());
     if (!layoutDone_) {
+        const char* ini = ImGui::GetIO().IniFilename;
+        const bool saved = ini && std::filesystem::exists(ini);
         applyDefaultLayout(dockspace);
         layoutDone_ = true;
+        for (const auto& slot : panels_)
+            if (saved && !ImGui::FindWindowSettingsByID(ImHashStr(slot.panel->title())))
+                newPanels_.push_back(slot.panel->title());
     }
 
     panelRects_.clear();
+    if (focusWaitFrames_ > 0) {
+        --focusWaitFrames_;
+    } else if (!focusPanels_.empty()) {
+        // One a frame: a second focus in the same frame undoes the first's tab.
+        ImGui::SetWindowFocus(focusPanels_.front().c_str());
+        focusPanels_.erase(focusPanels_.begin());
+    }
     for (auto& slot : panels_) {
         if (!slot.open) continue;
         if (ImGui::Begin(slot.panel->title(), &slot.open)) {
@@ -450,6 +560,7 @@ void AppWindow::drawFrame(const ScriptRunner::Hooks* scriptHooks) {
         }
         ImGui::End();
     }
+    dockNewPanels();
     drawSavePrompt();
     updateWindowTitle();
     if (showImGuiDemo_) ImGui::ShowDemoWindow(&showImGuiDemo_);
@@ -465,7 +576,9 @@ void AppWindow::drawFrame(const ScriptRunner::Hooks* scriptHooks) {
     ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
 }
 
-// The Flare workspace from the mockup, used when there is no saved layout.
+// The Flare workspace, used when there is no saved layout: Source Flare and
+// Section on top with the Optical Design Editor under both; a right column
+// with Properties / System Properties over Ghosts.
 void AppWindow::applyDefaultLayout(unsigned dockspace) {
     const ImGuiIO& io = ImGui::GetIO();
     if (io.IniFilename && std::filesystem::exists(io.IniFilename)) return;
@@ -473,9 +586,11 @@ void AppWindow::applyDefaultLayout(unsigned dockspace) {
     ImGui::DockBuilderAddNode(dockspace, ImGuiDockNodeFlags_DockSpace);
     ImGui::DockBuilderSetNodeSize(dockspace, ImGui::GetMainViewport()->WorkSize);
     ImGuiID main = dockspace;
-    const ImGuiID right = ImGui::DockBuilderSplitNode(main, ImGuiDir_Right, 0.22f, nullptr, &main);
+    ImGuiID right = ImGui::DockBuilderSplitNode(main, ImGuiDir_Right, 0.255f, nullptr, &main);
+    const ImGuiID rightLower =
+        ImGui::DockBuilderSplitNode(right, ImGuiDir_Down, 0.40f, nullptr, &right);
+    const ImGuiID bottom = ImGui::DockBuilderSplitNode(main, ImGuiDir_Down, 0.48f, nullptr, &main);
     const ImGuiID middle = ImGui::DockBuilderSplitNode(main, ImGuiDir_Right, 0.36f, nullptr, &main);
-    const ImGuiID bottom = ImGui::DockBuilderSplitNode(main, ImGuiDir_Down, 0.38f, nullptr, &main);
     for (const auto& slot : panels_) {
         ImGuiID target = main;
         switch (slot.area) {
@@ -491,16 +606,49 @@ void AppWindow::applyDefaultLayout(unsigned dockspace) {
             case PanelRegistry::Area::Right:
                 target = right;
                 break;
+            case PanelRegistry::Area::RightLower:
+                target = rightLower;
+                break;
         }
         ImGui::DockBuilderDockWindow(slot.panel->title(), target);
     }
     ImGui::DockBuilderFinish(dockspace);
+    // In front of their tab neighbours (System Properties, Spot Diagram).
+    focusPanels_ = {"Section", "Properties"};
+    focusWaitFrames_ = 2;  // the docked windows and their tab bars exist by then
+}
+
+// A panel added since the layout was saved opens as a tab beside another
+// panel of its area, not as a floating window.
+void AppWindow::dockNewPanels() {
+    if (newPanels_.empty() || ++newPanelsFrame_ < 2) return;  // wait for the windows to exist
+    for (const auto& title : newPanels_) {
+        PanelRegistry::Area area = PanelRegistry::Area::Main;
+        for (const auto& slot : panels_)
+            if (title == slot.panel->title()) area = slot.area;
+        for (const auto& slot : panels_) {
+            if (slot.area != area || title == slot.panel->title()) continue;
+            if (std::find(newPanels_.begin(), newPanels_.end(), slot.panel->title()) !=
+                newPanels_.end())
+                continue;
+            const ImGuiWindow* w = ImGui::FindWindowByName(slot.panel->title());
+            if (w && w->DockId) {
+                ImGui::DockBuilderDockWindow(title.c_str(), w->DockId);
+                break;
+            }
+        }
+    }
+    newPanels_.clear();
 }
 
 // For --screenshot: the flare has settled (or can't render) and no panel job
 // is still running.
 bool AppWindow::readyForScreenshot() const {
-    const bool flareDone = flare_->settled() || !flare_->image().message.empty();
+    const bool flareDone = flare_->settled(lens(), session_) || !flare_->image().message.empty();
+    // Every panel job has seen this session (a click while panels drew
+    // changes it after the jobs were sent) and finished.
+    for (const auto& slot : panels_)
+        if (!slot.context->lastSession || !(*slot.context->lastSession == session_)) return false;
     return flareDone && pool_->idle();
 }
 
@@ -590,6 +738,47 @@ ScriptRunner::Hooks AppWindow::scriptHooks() {
 
 // Values a script's "expect" step can check.
 std::optional<double> AppWindow::query(const std::string& name) const {
+    // "system:render.matte_box.depth_mm": a System Properties number or flag.
+    if (name.rfind("system:", 0) == 0) {
+        const auto v = design::getSetting(session_.system, name.substr(7));
+        if (!v) return std::nullopt;
+        if (v->is_boolean()) return v->get<bool>() ? 1.0 : 0.0;
+        if (v->is_number()) return v->get<double>();
+        if (v->is_array()) return static_cast<double>(v->size());
+        return std::nullopt;
+    }
+    // What panels show, from their latest results, so scripts can check that
+    // System Properties reaches them.
+    const auto result = [&](const char* title) -> const std::any* {
+        for (const auto& slot : panels_)
+            if (std::string(slot.panel->title()) == title) return &slot.context->latest;
+        return nullptr;
+    };
+    if (name == "spot_fields" || name == "spot_wavelengths") {
+        const auto* r = result("Spot Diagram");
+        const auto* d = r ? std::any_cast<panels::SpotPlotData>(r) : nullptr;
+        if (!d) return std::nullopt;
+        return static_cast<double>(name == "spot_fields" ? d->fields.size()
+                                                         : d->wavelengthsNm.size());
+    }
+    if (name == "section_rays" || name == "section_fields") {
+        const auto* r = result("Section");
+        const auto* d = r ? std::any_cast<panels::ViewportData>(r) : nullptr;
+        if (!d) return std::nullopt;
+        return static_cast<double>(name == "section_rays" ? d->rays.rays.size()
+                                                          : d->fieldsDeg.size());
+    }
+    if (name == "frame_width") return flare_->image().width;
+    if (name == "frame_height") return flare_->image().height;
+    if (name == "frame_aspect")
+        return flare_->image().height > 0
+                   ? static_cast<double>(flare_->image().width) / flare_->image().height
+                   : 0.0;
+    // The f-number every panel sees (with any f-stop override).
+    if (name == "f_number") {
+        const LensPtr l = lens();
+        return l ? design::fNumber(*l->system) : 0.0;
+    }
     if (name == "undo_steps") return doc_ ? static_cast<double>(doc_->undoCount()) : 0.0;
     if (name == "revision") return doc_ ? static_cast<double>(doc_->snapshot()->revision) : 0.0;
     if (name == "picked") return session_.picked.empty() ? 0.0 : 1.0;
@@ -599,6 +788,10 @@ std::optional<double> AppWindow::query(const std::string& name) const {
     if (name == "selected_surface")
         return doc_ ? static_cast<double>(
                           doc_->snapshot()->surfaceIndex(session_.selection.surface) + 1)
+                    : 0.0;
+    if (name == "selected_element")
+        return doc_ ? static_cast<double>(
+                          doc_->snapshot()->elementIndex(session_.selection.element) + 1)
                     : 0.0;
     if (name == "element_count")
         return doc_ ? static_cast<double>(doc_->snapshot()->elements->size()) : 0.0;
@@ -620,30 +813,30 @@ std::optional<double> AppWindow::query(const std::string& name) const {
             return prefix == "radius_" ? surfaces[i].radius : surfaces[i].thickness;
         }
     }
+    if (name == "frames_dumped") return framesDumped_;
+    if (name == "solo_count") return static_cast<double>(session_.soloGhosts.size());
+    if (name == "off_count") return static_cast<double>(session_.offGhosts.size());
+    if (name == "layer") return static_cast<double>(session_.view.layer);
+    if (name == "exposure") return flare_->image().exposureStops;
+    if (name == "auto_stops") return flare_->image().autoStops;
+    if (name == "gain") return session_.gainStops;
+    if (name == "chunk") return flare_->image().chunk;
+    if (name == "chunks") return flare_->image().chunks;
+    if (name == "settled") return flare_->settled(lens(), session_) ? 1.0 : 0.0;
+    if (name == "has_starburst") return flare_->image().passes.starburst ? 1.0 : 0.0;
+    if (name == "has_veil") return flare_->image().passes.veil ? 1.0 : 0.0;
+    if (name == "has_gate") return flare_->image().passes.gate ? 1.0 : 0.0;
+    if (name == "ghost_count")
+        return flare_->context() ? static_cast<double>(flare_->context()->ghosts.size()) : 0.0;
     if (name == "drag_updates") return ghostDrag_->state().updates;
     if (name == "drag_out_of_reach") return ghostDrag_->state().outOfReach ? 1.0 : 0.0;
     return std::nullopt;
 }
 
-// {"label": "3-8"} or {"rank": 0} (0 = brightest by the last survey).
 bool AppWindow::pickGhost(const nlohmann::json& args) {
-    const LensPtr lens = this->lens();
-    const auto ctx = flare_->context();
-    if (!lens || !ctx) return false;
-    if (args.contains("rank")) {
-        const size_t k = args["rank"].get<size_t>();
-        if (k >= ctx->ghosts.size()) return false;
-        session_.picked = {ctx->ghosts[k].idA, ctx->ghosts[k].idB};
-        return true;
-    }
-    const std::string label = args.value("label", std::string());
-    const auto dash = label.find('-');
-    if (dash == std::string::npos) return false;
-    const int a = std::stoi(label.substr(0, dash)) - 1;
-    const int b = std::stoi(label.substr(dash + 1)) - 1;
-    const auto& ids = lens->system->surface_ids;
-    if (a < 0 || b <= a || b >= static_cast<int>(ids.size())) return false;
-    session_.picked = {ids[a], ids[b]};
+    const auto g = ghostFromArgs(args);
+    if (!g) return false;
+    session_.picked = *g;
     return true;
 }
 

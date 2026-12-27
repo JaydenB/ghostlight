@@ -78,7 +78,7 @@ bool LensDocument::save(const std::filesystem::path& path, std::string* error) {
 
 void LensDocument::publish(const State& state, bool jsonCurrent) {
     auto snap = std::make_shared<LensSnapshot>(*snapshot_);
-    snap->revision = snapshot_->revision + 1;
+    snap->revision = nextRevision();  // never shared with another document's
     snap->system = state.system;
     snap->layout = state.layout;
     snap->elements =

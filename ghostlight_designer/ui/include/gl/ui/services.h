@@ -2,6 +2,8 @@
 
 #include "gl/design/catalogues.h"
 #include "gl/design/flare_context.h"
+#include "gl/design/ghost_geometry.h"
+#include "gl/design/session.h"
 
 #include <memory>
 #include <string>
@@ -20,6 +22,10 @@ struct FlareImage {
     bool preview = false;  // a quick frame while dragging
     double renderMs = 0.0;
     float exposureStops = 0.0f;  // auto exposure plus the user's gain
+    float autoStops = 0.0f;      // the automatic part
+    int chunk = 1;               // source samples rendered so far, in chunks of `chunks`
+    int chunks = 1;
+    design::FlarePasses passes;  // passes that have a layer to show
     std::string message;         // why the picture is empty, or a render error
     std::string viewName;        // OCIO config / display / view
 };
@@ -37,6 +43,9 @@ struct GhostDragState {
     double logSize = 0.0;
     double targetFraction = 0.0;
     double targetLogSize = 0.0;
+    // The dragged ghost as of the last update, measured as the overlay
+    // measures it. Newer than the overlay, which trails by a few frames.
+    design::GhostFootprint footprint;
 };
 
 // Long-running app services panels can reach (render thread, solver thread).

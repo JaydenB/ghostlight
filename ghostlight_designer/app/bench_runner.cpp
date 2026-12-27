@@ -129,6 +129,9 @@ void BenchRunner::startLens(AppWindow& app) {
     app.session_.lightX = 0.75f;
     app.session_.lightY = 0.25f;
     app.session_.dragging = false;
+    // The Section viewport in front, so its drawing is timed too.
+    app.commands_.run("panel.show", {{"title", "Section"}});
+    current_["viewport_in_front"] = "Section";
     current_["name"] = app.lens()->name;
     current_["surfaces"] = app.lens()->system->surfaces.size();
     phase_ = Phase::WaitFirst;
@@ -222,8 +225,8 @@ void BenchRunner::beforeFrame(AppWindow& app, double uiMs) {
                     return fail("no draggable ghost found");
                 const auto lens = app.lens();
                 const auto rank = ctx->ghosts[ghostRank_];
-                const design::LightPlacement light{s.lightX, s.lightY, s.formatWidthMm * 0.5f,
-                                                   s.formatHeightMm * 0.5f};
+                const design::LightPlacement light{s.lightX, s.lightY, s.formatWidthMm() * 0.5f,
+                                                   s.formatHeightMm() * 0.5f};
                 // Measuring traces rays, so it runs off the UI thread.
                 ghostSetup_ = std::async(std::launch::async, [lens, ctx, rank, light] {
                     GhostStart g;

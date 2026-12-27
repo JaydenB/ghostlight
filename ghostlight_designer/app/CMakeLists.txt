@@ -5,6 +5,7 @@ add_executable(ghostlight_designer
     flare_renderer.cpp
     ghost_drag.cpp
     lens_commands.cpp
+    viewer_commands.cpp
     script_runner.cpp
     stb_impl.cpp
 )

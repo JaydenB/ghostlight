@@ -18,11 +18,11 @@ char g_text[96] = {};
 }  // namespace
 
 DragNumberEvent dragNumber(const char* id, double value, float speed, double min, double max,
-                           const char* format) {
+                           const char* format, float width) {
     DragNumberEvent ev;
     ev.value = value;
     const ImGuiID gid = ImGui::GetID(id);
-    ImGui::SetNextItemWidth(-FLT_MIN);
+    ImGui::SetNextItemWidth(width);
 
     if (g_typing == gid) {
         if (g_focusPending) {

@@ -14,8 +14,10 @@ class PanelRegistry {
 public:
     using Factory = std::function<std::unique_ptr<Panel>()>;
 
-    // Where a panel docks in the default layout (the mockup's Flare workspace).
-    enum class Area { Main, Bottom, Middle, Right };
+    // Where a panel docks in the default layout: Main (top left), Middle (top,
+    // beside Main), Bottom (under both), Right (right column, top) and
+    // RightLower (right column, bottom).
+    enum class Area { Main, Bottom, Middle, Right, RightLower };
 
     struct Entry {
         std::string id;

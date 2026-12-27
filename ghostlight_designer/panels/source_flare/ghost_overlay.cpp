@@ -1,5 +1,6 @@
 #include "ghost_overlay.h"
 
+#include "gl/design/flare_settings.h"
 #include "optical_system.h"
 
 namespace gl::panels {
@@ -44,6 +45,10 @@ GhostOverlay computeGhostOverlay(const JobInputs& in) {
         add(in.lens->surfaceIndex(s.picked.surfA), in.lens->surfaceIndex(s.picked.surfB),
             brightness);
     }
+
+    // The light's shape, placed as the renderer places its samples.
+    out.outline = design::sourceOutlineOnScreen(sys, in.flare->calibration, s.system.render.source,
+                                                s.lightX, s.lightY, out.halfW, out.halfH);
     out.ok = true;
     return out;
 }

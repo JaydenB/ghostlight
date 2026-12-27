@@ -14,6 +14,7 @@ void printUsage() {
         "  --script <file.json>     Run commands and fake input, then quit\n"
         "  --bench [file.json]      Time drags on Helios 44 and Venus 50 mm (or --lens), then "
         "quit\n"
+        "  --trace-shutdown         Print how long each step of closing takes\n"
         "  --help                   Show this message\n");
 }
 
@@ -43,6 +44,10 @@ int main(int argc, char** argv) {
             }
             continue;
         }
+        if (arg == "--trace-shutdown") {
+            options.traceShutdown = true;
+            continue;
+        }
         if (arg == "--script" && i + 1 < argc) {
             options.script = argv[++i];
             continue;
@@ -55,6 +60,12 @@ int main(int argc, char** argv) {
         printUsage();
         return 2;
     }
-    gl::AppWindow app(std::move(options));
-    return app.run();
+    int code = 0;
+    {
+        gl::AppWindow app(std::move(options));
+        code = app.run();
+    }
+    // What follows is the C++ runtime and the CUDA driver tearing down.
+    gl::traceShutdownStep("main returns");
+    return code;
 }

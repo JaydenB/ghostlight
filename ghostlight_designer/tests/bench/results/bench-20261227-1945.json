@@ -1,0 +1,389 @@
+{
+  "lenses": [
+    {
+      "ghost_drag": {
+        "fraction_target_and_reached": [
+          -0.5461759860598376,
+          -0.5515267252922058
+        ],
+        "frames_shown": 60,
+        "ghost": "3-9",
+        "ghost_rank": 0,
+        "latency_ms": {
+          "max": 13.683100001799176,
+          "mean": 11.66118833340685,
+          "n": 60,
+          "p50": 11.619500000961125,
+          "p95": 12.543900000309804
+        },
+        "out_of_reach_at_end": false,
+        "preview_qualities_used": [
+          "384x216 grid 160 spectral 4"
+        ],
+        "render_ms": {
+          "max": 12.3805,
+          "mean": 10.738085000000007,
+          "n": 60,
+          "p50": 10.722,
+          "p95": 11.4437
+        },
+        "seconds": 1.0007282999977178,
+        "solver_ms": {
+          "max": 4.2103,
+          "mean": 3.8739400000000006,
+          "n": 60,
+          "p50": 3.8643,
+          "p95": 4.085
+        },
+        "solver_updates": 60,
+        "ui_frame_ms": {
+          "max": 3.196600000000327,
+          "mean": 0.5836001845018403,
+          "n": 1626,
+          "p50": 0.4039000000002346,
+          "p95": 1.4716999999997427
+        },
+        "updates_per_s": 59.95633380222867,
+        "upload_ms": {
+          "max": 1.3237,
+          "mean": 0.5018600000000001,
+          "n": 60,
+          "p50": 0.4553,
+          "p95": 0.7971
+        },
+        "view_ms": {
+          "max": 1.447,
+          "mean": 0.21072166666666667,
+          "n": 60,
+          "p50": 0.1846,
+          "p95": 0.2559
+        }
+      },
+      "ghosts_ranked": 9,
+      "kernel_copy_split": {
+        "preview": {
+          "calibrate_ms": 0.0,
+          "core_upload_ms": 1.0671000480651855,
+          "download_ms": 0.5020999908447266,
+          "ghost_launch_total_ms": 11.593500137329102,
+          "grid_build_ms": 0.7685999870300293,
+          "height": 216,
+          "kernel_ms": 5.827300071716309,
+          "latency_ms": 17.481899998529116,
+          "outside_ghost_launch_ms": 4.542099862670899,
+          "ray_grid": 160,
+          "render_ms": 16.1356,
+          "spectral_samples": 4,
+          "texture_upload_ms": 0.6275,
+          "view_ms": 1.1937,
+          "width": 384
+        },
+        "settled": {
+          "calibrate_ms": 0.0,
+          "core_upload_ms": 1.301900029182434,
+          "download_ms": 0.9175999760627747,
+          "ghost_launch_total_ms": 170.74461364746094,
+          "grid_build_ms": 7.3282999992370605,
+          "height": 363,
+          "kernel_ms": 88.95489501953125,
+          "latency_ms": 175.94589999862364,
+          "outside_ghost_launch_ms": 3.2677863525390762,
+          "ray_grid": 484,
+          "render_ms": 174.0124,
+          "spectral_samples": 10,
+          "texture_upload_ms": 1.1079,
+          "view_ms": 1.1308,
+          "width": 645
+        }
+      },
+      "lens": "Helios44.lens",
+      "light_drag": {
+        "frames_shown": 120,
+        "latency_ms": {
+          "max": 14.281700001447462,
+          "mean": 11.931503333289584,
+          "n": 120,
+          "p50": 11.817200000223238,
+          "p95": 13.282100000651553
+        },
+        "preview_level_at_end": 2,
+        "preview_qualities_used": [
+          "384x216 grid 160 spectral 4"
+        ],
+        "render_ms": {
+          "max": 13.3719,
+          "mean": 11.000214166666666,
+          "n": 120,
+          "p50": 10.9078,
+          "p95": 12.3393
+        },
+        "seconds": 2.000224100000196,
+        "ui_frame_ms": {
+          "max": 3.1680000000000597,
+          "mean": 0.6040800634920681,
+          "n": 3150,
+          "p50": 0.43130000000002333,
+          "p95": 1.5230000000001631
+        },
+        "updates_per_s": 59.993277753221875,
+        "upload_ms": {
+          "max": 0.9461,
+          "mean": 0.5047941666666667,
+          "n": 120,
+          "p50": 0.4702,
+          "p95": 0.8034
+        },
+        "view_ms": {
+          "max": 1.223,
+          "mean": 0.20855083333333332,
+          "n": 120,
+          "p50": 0.1892,
+          "p95": 0.2789
+        }
+      },
+      "name": "Helios 44 58mm f/2",
+      "open": {
+        "first_frame": {
+          "calibrate_ms": 3.2273,
+          "core_upload_ms": -1.0,
+          "download_ms": -1.0,
+          "ghost_launch_total_ms": -1.0,
+          "grid_build_ms": -1.0,
+          "height": 270,
+          "kernel_ms": -1.0,
+          "latency_ms": 165.7243000008748,
+          "outside_ghost_launch_ms": -1.0,
+          "ray_grid": 192,
+          "render_ms": 156.4579,
+          "spectral_samples": 4,
+          "texture_upload_ms": 2.0238,
+          "view_ms": 1.7146,
+          "width": 480
+        },
+        "first_picture_ms": 168.07450000123936,
+        "settled_ms": 356.9747000001371
+      },
+      "settled_after_ghost_drag_ms": 181.37990000104764,
+      "settled_after_release_ms": 181.9300999995903,
+      "settled_frame": {
+        "calibrate_ms": 0.0,
+        "core_upload_ms": -1.0,
+        "download_ms": -1.0,
+        "ghost_launch_total_ms": -1.0,
+        "grid_build_ms": -1.0,
+        "height": 363,
+        "kernel_ms": -1.0,
+        "latency_ms": 111.56880000271485,
+        "outside_ghost_launch_ms": -1.0,
+        "ray_grid": 484,
+        "render_ms": 108.7338,
+        "spectral_samples": 10,
+        "texture_upload_ms": 1.1976,
+        "view_ms": 1.2952,
+        "width": 645
+      },
+      "surfaces": 11,
+      "viewport_in_front": "Section"
+    },
+    {
+      "ghost_drag": {
+        "fraction_target_and_reached": [
+          0.8917728153186846,
+          0.6564628481864929
+        ],
+        "frames_shown": 31,
+        "ghost": "3-5",
+        "ghost_rank": 0,
+        "latency_ms": {
+          "max": 49.68460000236519,
+          "mean": 40.978280644917355,
+          "n": 31,
+          "p50": 41.55900000114343,
+          "p95": 48.78400000234251
+        },
+        "out_of_reach_at_end": true,
+        "preview_qualities_used": [
+          "256x144 grid 96 spectral 3"
+        ],
+        "render_ms": {
+          "max": 34.7609,
+          "mean": 30.68804516129033,
+          "n": 31,
+          "p50": 30.3321,
+          "p95": 34.4644
+        },
+        "seconds": 1.0002649999987625,
+        "solver_ms": {
+          "max": 15.5184,
+          "mean": 9.0193,
+          "n": 60,
+          "p50": 8.3341,
+          "p95": 12.3936
+        },
+        "solver_updates": 60,
+        "ui_frame_ms": {
+          "max": 7.194199999998929,
+          "mean": 1.3040423230974212,
+          "n": 749,
+          "p50": 0.9268999999996197,
+          "p95": 2.617900000000617
+        },
+        "updates_per_s": 30.991787176436596,
+        "upload_ms": {
+          "max": 1.4469,
+          "mean": 0.4308290322580644,
+          "n": 31,
+          "p50": 0.3898,
+          "p95": 0.6954
+        },
+        "view_ms": {
+          "max": 1.9423,
+          "mean": 0.25355483870967743,
+          "n": 31,
+          "p50": 0.1822,
+          "p95": 0.6096
+        }
+      },
+      "ghosts_ranked": 21,
+      "kernel_copy_split": {
+        "preview": {
+          "calibrate_ms": 0.0,
+          "core_upload_ms": 1.1629999876022339,
+          "download_ms": 0.1607999950647354,
+          "ghost_launch_total_ms": 30.555200576782227,
+          "grid_build_ms": 0.4147000014781952,
+          "height": 144,
+          "kernel_ms": 17.049400329589844,
+          "latency_ms": 46.837699999741744,
+          "outside_ghost_launch_ms": 15.302099423217776,
+          "ray_grid": 96,
+          "render_ms": 45.8573,
+          "spectral_samples": 3,
+          "texture_upload_ms": 0.4391,
+          "view_ms": 1.3971,
+          "width": 256
+        },
+        "settled": {
+          "calibrate_ms": 0.0,
+          "core_upload_ms": 0.8468999862670898,
+          "download_ms": 0.29190000891685486,
+          "ghost_launch_total_ms": 919.8028564453125,
+          "grid_build_ms": 6.729899883270264,
+          "height": 226,
+          "kernel_ms": 292.7930908203125,
+          "latency_ms": 933.6904999981925,
+          "outside_ghost_launch_ms": 12.282043554687448,
+          "ray_grid": 384,
+          "render_ms": 932.0849,
+          "spectral_samples": 10,
+          "texture_upload_ms": 0.4879,
+          "view_ms": 1.1592,
+          "width": 402
+        }
+      },
+      "lens": "Sirui_Venus_50mm_T2.9_1.6X_US20220196995A1.lens",
+      "light_drag": {
+        "frames_shown": 54,
+        "latency_ms": {
+          "max": 65.6782000005478,
+          "mean": 47.008405555566746,
+          "n": 54,
+          "p50": 45.79849999936414,
+          "p95": 59.04969999755849
+        },
+        "preview_level_at_end": 3,
+        "preview_qualities_used": [
+          "256x144 grid 96 spectral 3"
+        ],
+        "render_ms": {
+          "max": 44.3193,
+          "mean": 36.788383333333336,
+          "n": 54,
+          "p50": 36.4714,
+          "p95": 43.6452
+        },
+        "seconds": 2.000496900000144,
+        "ui_frame_ms": {
+          "max": 7.051199999999369,
+          "mean": 1.2095735275883563,
+          "n": 1613,
+          "p50": 0.88430000000006,
+          "p95": 2.3527999999997107
+        },
+        "updates_per_s": 26.993293516223954,
+        "upload_ms": {
+          "max": 1.3322,
+          "mean": 0.37852037037037034,
+          "n": 54,
+          "p50": 0.3364,
+          "p95": 0.4726
+        },
+        "view_ms": {
+          "max": 1.1874,
+          "mean": 0.211862962962963,
+          "n": 54,
+          "p50": 0.1864,
+          "p95": 0.2335
+        }
+      },
+      "name": "Sirui Venus 50mm T2.9 1.6x full-frame anamorphic — Venus blue-flare coating interpretation",
+      "open": {
+        "first_frame": {
+          "calibrate_ms": 15.038,
+          "core_upload_ms": -1.0,
+          "download_ms": -1.0,
+          "ghost_launch_total_ms": -1.0,
+          "grid_build_ms": -1.0,
+          "height": 216,
+          "kernel_ms": -1.0,
+          "latency_ms": 80.9759000003396,
+          "outside_ghost_launch_ms": -1.0,
+          "ray_grid": 160,
+          "render_ms": 53.7315,
+          "spectral_samples": 4,
+          "texture_upload_ms": 0.4615,
+          "view_ms": 0.2627,
+          "width": 384
+        },
+        "first_picture_ms": 83.04530000168597,
+        "settled_ms": 1337.4132999997528
+      },
+      "settled_after_ghost_drag_ms": 765.5778000007558,
+      "settled_after_release_ms": 847.7762000002258,
+      "settled_frame": {
+        "calibrate_ms": 0.0,
+        "core_upload_ms": -1.0,
+        "download_ms": -1.0,
+        "ghost_launch_total_ms": -1.0,
+        "grid_build_ms": -1.0,
+        "height": 226,
+        "kernel_ms": -1.0,
+        "latency_ms": 322.66340000205673,
+        "outside_ghost_launch_ms": -1.0,
+        "ray_grid": 384,
+        "render_ms": 321.075,
+        "spectral_samples": 10,
+        "texture_upload_ms": 0.5335,
+        "view_ms": 1.1272,
+        "width": 402
+      },
+      "surfaces": 28,
+      "viewport_in_front": "Section"
+    }
+  ],
+  "ok": true,
+  "targets": {
+    "light_drag_updates_per_s": {
+      "anamorphic": 30,
+      "spherical": 60
+    },
+    "open_to_first_picture_ms": 500,
+    "settled_after_release_ms": 250,
+    "solver_step_ms": {
+      "anamorphic": 12,
+      "spherical": 5
+    },
+    "ui_stall_ms": 8
+  },
+  "when": "2026-12-27 19:45"
+}

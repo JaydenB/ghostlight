@@ -8,12 +8,10 @@
 namespace gl::panels {
 
 // Properties: what is selected in the Optical Design Editor (a surface, a
-// lens, its glass or the iris), then the "What it cost" card and the solver's
-// keep switches.
+// lens, its glass or the iris) and the ghost solver's keep switches.
 class PropertiesPanel final : public Panel {
 public:
     const char* title() const override { return "Properties"; }
-    Job job(const JobInputs& in) const override;
     void draw(PanelContext& cx) override;
 
 private:

@@ -2,10 +2,12 @@
 
 #include "gl/design/catalogues.h"
 #include "gl/design/coating_model.h"
-#include "gl/design/lens_cost.h"
+#include "gl/design/flare_context.h"
 #include "gl/design/lens_edit.h"
 #include "gl/design/lens_structure.h"
+#include "gl/design/source_sampling.h"
 #include "gl/ui/colors.h"
+#include "gl/ui/commands.h"
 #include "gl/ui/drag_number.h"
 #include "gl/ui/pickers.h"
 #include "gl/ui/services.h"
@@ -29,29 +31,6 @@ using design::LensEdit;
 
 constexpr const char* kGlassPopup = "Choose glass##props";
 constexpr const char* kCoatingPopup = "Coating##props";
-
-void blurText(char* buf, size_t n, double um) {
-    if (um > design::kBlurBlockedUm) {
-        std::snprintf(buf, n, "blocked");
-    } else {
-        std::snprintf(buf, n, "%.0f um", um);
-    }
-}
-
-void row(const char* label, const char* was, const char* now, bool warn, const char* tip) {
-    ImGui::TableNextRow();
-    ImGui::TableNextColumn();
-    ImGui::TextUnformatted(label);
-    if (tip) ImGui::SetItemTooltip("%s", tip);
-    ImGui::TableNextColumn();
-    ImGui::TextDisabled("%s", was);
-    ImGui::TableNextColumn();
-    if (warn) {
-        ImGui::TextColored(ImGui::ColorConvertU32ToFloat4(colors::kWarning), "%s", now);
-    } else {
-        ImGui::TextUnformatted(now);
-    }
-}
 
 // A two-column form: label on the left, control on the right.
 bool beginForm(const char* id) {
@@ -117,7 +96,7 @@ const Json* surfaceJson(const LensPtr& lens, const std::string& id) {
 
 void PropertiesPanel::surfaceCard(PanelContext& cx, int i) {
     const auto lens = cx.lens();
-    const Surface& s = lens->system->surfaces[i];
+    const Surface& s = lens->authoredSystem().surfaces[i];
     const std::string& id = lens->system->surface_ids[i];
     const Json* sj = surfaceJson(lens, id);
     if (!sj) return;
@@ -450,57 +429,11 @@ void PropertiesPanel::popups(PanelContext& cx) {
     }
 }
 
-Job PropertiesPanel::job(const JobInputs& in) const {
-    if (!in.lens) return {};
-    // Only the lens matters here; the light and the rest of the session don't.
-    return [lens = in.lens]() -> std::any { return design::costCard(*lens); };
-}
-
 void PropertiesPanel::draw(PanelContext& cx) {
     auto& s = cx.session();
     if (cx.lens() && cx.lens()->json) {
         selectionCard(cx);
         popups(cx);
-    }
-
-    ImGui::SeparatorText("What it cost");
-    const auto* c = cx.resultAs<design::CostCard>();
-    if (!c || !c->now.ok) {
-        ImGui::TextDisabled(cx.lens() ? "Measuring..." : "No lens open");
-    } else {
-        if (c->touching) {
-            ImGui::TextColored(ImGui::ColorConvertU32ToFloat4(colors::kWarning),
-                               "two lenses touch");
-        } else {
-            ImGui::TextDisabled(c->changed ? "before, now" : "nothing changed yet");
-        }
-        if (ImGui::BeginTable("cost", 3, ImGuiTableFlags_SizingStretchProp)) {
-            char was[32];
-            char now[32];
-            const bool anamorphic = std::abs(c->now.focalX / c->now.focalY - 1.0) > 0.01;
-            if (anamorphic) {
-                std::snprintf(was, sizeof(was), "%.1f / %.1f mm", c->was.focalX, c->was.focalY);
-                std::snprintf(now, sizeof(now), "%.1f / %.1f mm", c->now.focalX, c->now.focalY);
-            } else {
-                std::snprintf(was, sizeof(was), "%.1f mm", c->was.focalY);
-                std::snprintf(now, sizeof(now), "%.1f mm", c->now.focalY);
-            }
-            row("Focal length", was, now, c->focalWarning,
-                anamorphic ? "Horizontal / vertical effective focal length"
-                           : "Effective focal length");
-            blurText(was, sizeof(was), c->was.blurCentreUm);
-            blurText(now, sizeof(now), c->now.blurCentreUm);
-            row("Blur, centre", was, now, c->blurCentreWarning,
-                "RMS spot size in the middle of the picture, at best focus");
-            blurText(was, sizeof(was), c->was.blurSideUm);
-            blurText(now, sizeof(now), c->now.blurSideUm);
-            row("Blur, off to the side", was, now, c->blurSideWarning,
-                "RMS spot size 10 degrees to the side, on the sensor");
-            std::snprintf(was, sizeof(was), "%.1f mm", c->was.lengthMm);
-            std::snprintf(now, sizeof(now), "%.1f mm", c->now.lengthMm);
-            row("Lens length", was, now, false, "Front glass to the sensor");
-            ImGui::EndTable();
-        }
     }
 
     ImGui::SeparatorText("When dragging a ghost");

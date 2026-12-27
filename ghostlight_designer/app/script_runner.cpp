@@ -70,6 +70,13 @@ void ScriptRunner::beforeFrame(const Hooks& hooks) {
             std::filesystem::path p = args["path"].get<std::string>();
             if (p.is_relative()) args["path"] = (baseDir_ / p).string();
         }
+        // So is a system setting that names a file ("lens.texture_path").
+        const std::string setting = args.value("setting", std::string());
+        if (setting.size() > 5 && setting.ends_with("_path") && args.contains("value") &&
+            args["value"].is_string() && !args["value"].get<std::string>().empty()) {
+            std::filesystem::path p = args["value"].get<std::string>();
+            if (p.is_relative()) args["value"] = (baseDir_ / p).string();
+        }
         if (!hooks.runCommand(step["cmd"].get<std::string>(), args))
             return fail("command failed or unknown: " + step["cmd"].get<std::string>());
         ++next_;
@@ -87,6 +94,7 @@ void ScriptRunner::beforeFrame(const Hooks& hooks) {
     } else if (step.contains("mouse")) {
         const auto& m = step["mouse"];
         const std::string action = m.value("action", std::string("move"));
+        const float wasX = mouseX_, wasY = mouseY_;
         if (m.contains("pos")) {
             float rect[4];
             std::string panel = m.value("panel", std::string());
@@ -101,6 +109,16 @@ void ScriptRunner::beforeFrame(const Hooks& hooks) {
         }
         io.AddMousePosEvent(mouseX_, mouseY_);
         mouseOwned_ = true;
+        // A press somewhere new waits a frame for the mouse to arrive, as a
+        // hand would; pressing on the jump makes widgets that track the
+        // mouse (ImPlot's pan) read the jump as a drag.
+        const bool press = action == "down" || action == "click" || action == "doubleclick";
+        if (press && !pressPending_ && (mouseX_ != wasX || mouseY_ != wasY)) {
+            pressPending_ = true;
+            waitFrames_ = 1;
+            return;
+        }
+        pressPending_ = false;
         if (action == "down") io.AddMouseButtonEvent(0, true);
         if (action == "up") io.AddMouseButtonEvent(0, false);
         if (action == "click" || action == "doubleclick") {
@@ -160,9 +178,15 @@ void ScriptRunner::afterFrame(const Hooks& hooks) {
         for (const auto& [name, want] : step["expect"].items()) {
             const auto got = hooks.query(name);
             if (!got) return fail("unknown expect value " + name);
-            if (std::abs(*got - want.get<double>()) > 1e-9) {
+            // A number, or {"near": x, "within": tolerance} for a measured one.
+            const bool near = want.is_object();
+            const double target = near ? want.value("near", 0.0) : want.get<double>();
+            const double tol = near ? want.value("within", 1e-9) : 1e-9;
+            if (std::abs(*got - target) > tol) {
                 std::ostringstream m;
-                m << "expected " << name << " = " << want.get<double>() << ", got " << *got;
+                m << "expected " << name << " = " << target;
+                if (near) m << " within " << tol;
+                m << ", got " << *got;
                 return fail(m.str());
             }
         }

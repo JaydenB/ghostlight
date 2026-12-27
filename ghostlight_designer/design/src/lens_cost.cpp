@@ -9,16 +9,19 @@
 namespace gl::design {
 
 namespace {
-constexpr float kSideAngle = 10.0f * 3.14159265f / 180.0f;  // "off to the side"
-constexpr double kFocalWarn = 0.03;                         // mockup: 3%
+constexpr float kDegToRad = 3.14159265f / 180.0f;
+constexpr float kSideAngleDeg = 10.0f;  // "off to the side" when every field is on the axis
+constexpr double kFocalWarn = 0.03;     // mockup: 3%
 constexpr double kTouchMm = 0.01;
 }  // namespace
 
-LensNumbers lensNumbers(const OpticalSystem& lens) {
+LensNumbers lensNumbers(const OpticalSystem& lens, const AnalysisSettings& analysis) {
     LensNumbers n;
-    const FocalLengths f = paraxialFocalLength(lens);
-    const Blur centre = denseBlur(lens, 0.0f, 0.0f, true);
-    const Blur side = denseBlur(lens, kSideAngle, 0.0f, false);
+    const float sideDeg = analysis.maxFieldDeg() > 0.0f ? analysis.maxFieldDeg() : kSideAngleDeg;
+    const auto& waves = analysis.wavelengthsNm;
+    const FocalLengths f = paraxialFocalLength(lens, analysis.primaryNm());
+    const Blur centre = denseBlur(lens, 0.0f, 0.0f, true, waves);
+    const Blur side = denseBlur(lens, sideDeg * kDegToRad, 0.0f, false, waves);
     n.focalX = f.x;
     n.focalY = f.y;
     n.blurCentreUm = centre.rmsMm * 1000.0;
@@ -28,12 +31,12 @@ LensNumbers lensNumbers(const OpticalSystem& lens) {
     return n;
 }
 
-CostCard costCard(const LensSnapshot& lens) {
+CostCard costCard(const LensSnapshot& lens, const AnalysisSettings& analysis) {
     CostCard c;
     if (!lens.system) return c;
-    c.now = lensNumbers(*lens.system);
+    c.now = lensNumbers(*lens.system, analysis);
     const bool same = !lens.original || lens.original == lens.system;
-    c.was = same ? c.now : lensNumbers(*lens.original);
+    c.was = same ? c.now : lensNumbers(*lens.original, analysis);
     c.changed = !same;
     c.touching = minClearance(*lens.system) < kTouchMm;
     if (c.now.ok && c.was.ok) {

@@ -55,16 +55,22 @@ std::optional<LensLayout> readLayout(const Json& doc, const OpticalSystem& syste
 
 // Immutable view of the lens at one revision, read by worker threads.
 struct LensSnapshot {
-    std::uint64_t revision = 0;
+    std::uint64_t revision = 0;  // unique across documents: a new lens is a new revision
     std::filesystem::path path;  // empty for a lens never saved
     std::string name;
     std::shared_ptr<const OpticalSystem> system;
     std::shared_ptr<const OpticalSystem> original;  // as opened, for "before" numbers
+    // The lens's own system when System Properties' lens overrides are on
+    // (then `system` is the overridden copy every panel analyses); null when
+    // they're off. Editors show these numbers: they are what gets saved.
+    std::shared_ptr<const OpticalSystem> authored;
     std::shared_ptr<const LensLayout> layout;
     std::shared_ptr<const std::vector<ElementInfo>> elements;  // points into layout
     // The .lens JSON as last committed. During a drag the system and layout
     // move ahead of it; numbers that can be dragged are read from those.
     std::shared_ptr<const Json> json;
+
+    const OpticalSystem& authoredSystem() const { return authored ? *authored : *system; }
 
     // Index of the surface with this UUID, or -1.
     int surfaceIndex(std::string_view id) const;
@@ -73,6 +79,11 @@ struct LensSnapshot {
     // Index of the element holding surface `surface`, or -1.
     int elementOfSurface(int surface) const;
 };
+
+// A revision no snapshot has had yet, counted across every document in the
+// process, so anything keyed on revision (renders, panel jobs) sees a change
+// even when a new lens is opened.
+std::uint64_t nextRevision();
 
 }  // namespace gl::design
 

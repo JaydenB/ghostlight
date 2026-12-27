@@ -48,6 +48,14 @@ public:
         return running_ || pending_.has_value();
     }
 
+    // True when newer work is waiting or the worker is shutting down. A long
+    // task checks this between steps and stops early, since its result would
+    // be replaced or thrown away anyway.
+    bool cancelled() const {
+        std::lock_guard lock(m_);
+        return stop_ || pending_.has_value();
+    }
+
     void waitIdle() {
         std::unique_lock lock(m_);
         idle_.wait(lock, [&] { return !running_ && !pending_; });

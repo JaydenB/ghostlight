@@ -2,9 +2,15 @@
 
 #include "optical_system.h"
 
+#include <atomic>
 #include <map>
 
 namespace gl::design {
+
+std::uint64_t nextRevision() {
+    static std::atomic<std::uint64_t> last{0};
+    return ++last;
+}
 
 namespace {
 

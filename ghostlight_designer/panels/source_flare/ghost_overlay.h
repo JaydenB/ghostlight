@@ -5,6 +5,7 @@
 #include "gl/design/session.h"
 #include "gl/ui/panel.h"
 
+#include <array>
 #include <string>
 #include <vector>
 
@@ -29,6 +30,10 @@ struct GhostOverlay {
     float lightX = 0.0f;  // where the light lands, mm
     float lightY = 0.0f;
     std::vector<OverlayGhost> ghosts;  // brightest first; the picked one always included
+    // An extended light's outline, as fractions of the frame (0..1, +y down),
+    // placed through the same angle-to-screen map the renderer uses. Empty
+    // for a point light.
+    std::vector<std::array<float, 2>> outline;
 };
 
 inline constexpr int kOverlayGhosts = 12;

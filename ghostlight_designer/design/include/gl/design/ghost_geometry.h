@@ -71,11 +71,16 @@ GhostFootprint measureGhost(const OpticalSystem& lens, const GhostProbe& probe, 
 ::Ray launchRay(const OpticalSystem& lens, float angleX, float angleY, float u, float v,
                 float lambdaNm = 587.56f);
 
+// The bundle grid the viewer measures ghosts with. The solver measures the
+// dragged ghost on the same grid, so the size and place it reaches are the
+// ones the viewer draws.
+inline constexpr int kGhostBundleGrid = 24;
+
 // Where the ghost really lands: a grid of rays over the core's spawn disc,
 // traced as the ghost; centre = weighted centroid of the survivors, half-size
 // = 2 sigma per axis (the radius of a flat disc). Matches the renderer.
 GhostFootprint measureGhostBundle(const OpticalSystem& lens, float angleX, float angleY, int surfA,
-                                  int surfB, int grid = 24);
+                                  int surfB, int grid = kGhostBundleGrid);
 
 // The ghost's position along the line from the centre to the light: 1 = at
 // the light, 0 = centre, -1 = opposite side. 0 when the light is on axis.

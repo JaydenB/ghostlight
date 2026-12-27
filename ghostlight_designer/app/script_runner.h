@@ -62,6 +62,7 @@ private:
     std::filesystem::path baseDir_;  // relative screenshot paths resolve here
     std::size_t next_ = 0;
     int waitFrames_ = 0;
+    bool pressPending_ = false;  // the mouse moved this frame; press on the next
     bool failed_ = false;
     float mouseX_ = 0.0f;
     float mouseY_ = 0.0f;

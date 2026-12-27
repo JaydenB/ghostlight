@@ -27,6 +27,26 @@ struct JobInputs {
 // reads: never `this`, a pointer or a reference to panel state.
 using Job = std::function<std::any()>;
 
+// What a panel's last job was sent for. The app asks for a job on any session
+// change (the light, the gain, the selection), and most panels read only part
+// of it: job() returns an empty Job when `changed` says nothing it reads did,
+// and the panel keeps its last result. UI thread only, like job() itself.
+template <class Key>
+class JobGate {
+public:
+    bool changed(const Key& key) const {
+        if (have_ && key == last_) return false;
+        last_ = key;
+        have_ = true;
+        return true;
+    }
+    void reset() { have_ = false; }
+
+private:
+    mutable Key last_{};
+    mutable bool have_ = false;
+};
+
 // What the app gives a panel while it draws. UI thread only.
 class PanelContext {
 public:

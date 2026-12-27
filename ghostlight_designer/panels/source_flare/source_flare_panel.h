@@ -19,6 +19,20 @@ public:
 private:
     enum class Drag { None, Light, Ghost, Size };
 
+    // The picked ghost as drawn while it is dragged (see picked()).
+    mutable OverlayGhost dragged_;
+
+    // What the overlay job reads.
+    struct OverlayKey {
+        std::uint64_t revision = 0;
+        float lightX = 0.0f, lightY = 0.0f;
+        design::GhostId picked;
+        design::SourceSpec source;
+        std::shared_ptr<const design::FlareContext> flare;
+        bool operator==(const OverlayKey&) const = default;
+    };
+    JobGate<OverlayKey> jobGate_;
+
     // Screen mapping for the picture rectangle.
     struct View {
         ImVec2 origin;

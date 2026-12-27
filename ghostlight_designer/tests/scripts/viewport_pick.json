@@ -1,0 +1,40 @@
+{
+  "steps": [
+    {"comment": "The Section view: picking follows into the selection (and so the Optical Design Editor and Properties)."},
+    {"cmd": "file.open", "args": {"path": "../../../lenses/Helios44.lens", "discard": true}},
+    {"cmd": "panel.show", "args": {"title": "Section"}},
+    {"wait": "settled"},
+    {"wait": 3},
+    {"screenshot": "out/viewport_section.png"},
+
+    {"comment": "Click face 3 in the section: surface 3 of lens 2 is selected."},
+    {"mouse": {"action": "click", "panel": "Section", "region": "surface_3", "pos": [0.5, 0.5]}},
+    {"wait": 3},
+    {"expect": {"selected_surface": 3, "selected_element": 2}},
+    {"screenshot": "out/viewport_section_picked.png"},
+
+    {"comment": "Lens mode: a click inside the glass picks the whole lens."},
+    {"mouse": {"action": "click", "panel": "Section", "region": "pick_lens", "pos": [0.5, 0.5]}},
+    {"mouse": {"action": "click", "panel": "Section", "region": "element_4", "pos": [0.5, 0.5]}},
+    {"wait": 3},
+    {"expect": {"selected_element": 4, "selected_surface": 0}},
+
+    {"comment": "The picked ghost's bounce in the section."},
+    {"cmd": "ghost.pick", "args": {"rank": 0}},
+    {"mouse": {"action": "click", "panel": "Section", "region": "ghost", "pos": [0.5, 0.5]}},
+    {"wait": "settled"},
+    {"wait": 3},
+    {"screenshot": "out/viewport_section_ghost.png"},
+
+    {"comment": "Venus: the anamorphic's cylinders curve in the x-z section."},
+    {"cmd": "file.open", "args": {"path": "../../../lenses/anamorphic/Sirui_Venus_50mm_T2.9_1.6X_US20220196995A1.lens", "discard": true}},
+    {"cmd": "panel.show", "args": {"title": "Section"}},
+    {"wait": "settled"},
+    {"wait": 3},
+    {"screenshot": "out/viewport_venus_yz.png"},
+    {"mouse": {"action": "click", "panel": "Section", "region": "xz", "pos": [0.5, 0.5]}},
+    {"wait": "settled"},
+    {"wait": 3},
+    {"screenshot": "out/viewport_venus_xz.png"}
+  ]
+}

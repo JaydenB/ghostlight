@@ -1,5 +1,7 @@
 #pragma once
 
+#include <cfloat>
+
 namespace gl::ui {
 
 // What happened to a number field this frame.
@@ -13,8 +15,8 @@ struct DragNumberEvent {
 
 // A number you drag to change. Ctrl-click or double-click to type it,
 // including a calculation such as 25/2; bad input puts the old value back.
-// Fills the cell's width.
+// Fills the cell's width unless given a width in pixels.
 DragNumberEvent dragNumber(const char* id, double value, float speed, double min, double max,
-                           const char* format);
+                           const char* format, float width = -FLT_MIN);
 
 }  // namespace gl::ui

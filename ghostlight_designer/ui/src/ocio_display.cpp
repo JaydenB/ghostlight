@@ -18,6 +18,12 @@ PlaneTextures::~PlaneTextures() {
     if (tex_[0]) glDeleteTextures(3, tex_.data());
 }
 
+void PlaneTextures::clear() {
+    if (tex_[0]) glDeleteTextures(3, tex_.data());
+    tex_ = {0, 0, 0};
+    width_ = height_ = 0;
+}
+
 void PlaneTextures::upload(int width, int height, const float* r, const float* g, const float* b) {
     if (!tex_[0]) {
         glGenTextures(3, tex_.data());
@@ -35,7 +41,7 @@ void PlaneTextures::upload(int width, int height, const float* r, const float* g
         glBindTexture(GL_TEXTURE_2D, tex_[c]);
         if (width != width_ || height != height_) {
             glTexImage2D(GL_TEXTURE_2D, 0, GL_R32F, width, height, 0, GL_RED, GL_FLOAT, planes[c]);
-        } else {
+        } else if (planes[c]) {
             glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, width, height, GL_RED, GL_FLOAT, planes[c]);
         }
     }

@@ -3,7 +3,9 @@ add_executable(design_tests
     design/test_catalogues.cpp
     design/test_coating_model.cpp
     design/test_core_link.cpp
+    design/test_flare_dump.cpp
     design/test_flare_quality.cpp
+    design/test_flare_settings.cpp
     design/test_ghost_geometry.cpp
     design/test_ghost_solver.cpp
     design/test_lens_cost.cpp
@@ -11,8 +13,12 @@ add_executable(design_tests
     design/test_lens_json.cpp
     design/test_lens_structure.cpp
     design/test_lens_metrics.cpp
+    design/test_lens_overrides.cpp
+    design/test_lens_shape.cpp
     design/test_math_expr.cpp
+    design/test_source_sampling.cpp
     design/test_spot.cpp
+    design/test_system_settings.cpp
     design/test_workers.cpp
 )
 target_link_libraries(design_tests PRIVATE gl::design doctest::doctest)
@@ -48,6 +54,7 @@ if(GL_BUILD_APP)
     add_executable(ui_tests
         test_main.cpp
         ui/test_app_settings.cpp
+        ui/test_job_gate.cpp
         ui/test_ocio_display.cpp
     )
     target_link_libraries(ui_tests PRIVATE gl::ui doctest::doctest)
@@ -71,4 +78,21 @@ if(GL_WITH_CUDA)
             COMMAND ${CMAKE_COMMAND} -E copy_if_different ${_gl_cuda_dlls_t} $<TARGET_FILE_DIR:gpu_tests>)
     endif()
     add_test(NAME gpu_tests COMMAND gpu_tests)
+endif()
+
+# M3's done-when check: the app's settled frames (tests/scripts/frame_parity.json
+# dumps them) must equal the Python binding's render for the same settings.
+# Needs the GPU, the app and the ghostlight Python binding; reports SKIPPED
+# (77), never passed, when the binding or numpy can't be imported.
+if(GL_WITH_CUDA AND GL_BUILD_APP AND Python3_Interpreter_FOUND)
+    add_test(NAME frame_parity
+        COMMAND ${Python3_EXECUTABLE} ${PROJECT_SOURCE_DIR}/tools/compare_frame.py
+                --run $<TARGET_FILE:ghostlight_designer>
+                ${CMAKE_CURRENT_SOURCE_DIR}/scripts/frame_parity.json
+                ${CMAKE_CURRENT_SOURCE_DIR}/scripts/out/parity
+        WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR})
+    set_tests_properties(frame_parity PROPERTIES
+        SKIP_RETURN_CODE 77
+        TIMEOUT 1800
+        ENVIRONMENT "PYTHONPATH=${GL_REPO_ROOT}/ghostlight/bindings/python")
 endif()

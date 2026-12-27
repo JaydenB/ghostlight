@@ -27,6 +27,7 @@ struct SolverInputs {
     std::set<std::string> lockedElements;
     bool keepFocalLength = true;
     bool keepSharp = true;
+    float primaryNm = 587.56f;  // System Properties' primary: the focal length kept
 };
 
 // Where a ghost is, in the solver's terms: position as a fraction of the
@@ -46,6 +47,10 @@ public:
         LensDelta delta;        // from the lens at drag start
         double fraction = 0.0;  // where the ghost now is
         double logSize = 0.0;
+        // The ghost with `delta` applied, measured as the viewer measures it
+        // (bundle grid kGhostBundleGrid), so a drag can draw it without
+        // waiting for the overlay. Invalid if it couldn't be measured.
+        GhostFootprint footprint;
         double targetFraction = 0.0;
         double targetLogSize = 0.0;
         bool outOfReach = false;  // stopped at the closest point it could reach

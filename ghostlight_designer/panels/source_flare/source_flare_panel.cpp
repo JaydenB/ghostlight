@@ -2,6 +2,7 @@
 
 #include "gl/ui/colors.h"
 #include "gl/ui/commands.h"
+#include "gl/ui/drag_number.h"
 #include "gl/ui/services.h"
 
 #include <algorithm>
@@ -39,6 +40,34 @@ ImVec2 lightOnScreen(const design::Session& s, ImVec2 origin, ImVec2 size) {
     return ImVec2(origin.x + s.lightX * size.x, origin.y + s.lightY * size.y);
 }
 
+bool commandEnabled(PanelContext& cx, const char* id) {
+    const Command* c = cx.commands().find(id);
+    return c && (!c->enabled || c->enabled());
+}
+
+// A toolbar button that stays lit while `on`.
+bool toggleButton(const char* label, bool on) {
+    if (on) ImGui::PushStyleColor(ImGuiCol_Button, ImGui::GetStyleColorVec4(ImGuiCol_ButtonActive));
+    const bool clicked = ImGui::Button(label);
+    if (on) ImGui::PopStyleColor();
+    return clicked;
+}
+
+// A dashed closed polygon.
+void dashedLoop(ImDrawList* dl, const std::vector<ImVec2>& pts, ImU32 col, float thickness,
+                float dash) {
+    for (size_t i = 0; i < pts.size(); ++i) {
+        const ImVec2 a = pts[i], b = pts[(i + 1) % pts.size()];
+        const float len = std::hypot(b.x - a.x, b.y - a.y);
+        for (float t = 0.0f; t < len; t += 2.0f * dash) {
+            const float t1 = std::min(t + dash, len);
+            dl->AddLine(ImVec2(a.x + (b.x - a.x) * t / len, a.y + (b.y - a.y) * t / len),
+                        ImVec2(a.x + (b.x - a.x) * t1 / len, a.y + (b.y - a.y) * t1 / len), col,
+                        thickness);
+        }
+    }
+}
+
 bool near(ImVec2 a, ImVec2 b, float r) {
     const float dx = a.x - b.x;
     const float dy = a.y - b.y;
@@ -62,6 +91,10 @@ ImVec2 SourceFlarePanel::View::mmPerPixel() const {
 }
 
 Job SourceFlarePanel::job(const JobInputs& in) const {
+    const auto& s = in.session;
+    const OverlayKey key{in.lens ? in.lens->revision : 0, s.lightX, s.lightY, s.picked,
+                         s.system.render.source,          in.flare};
+    if (!jobGate_.changed(key)) return {};
     return [in]() -> std::any { return computeGhostOverlay(in); };
 }
 
@@ -69,8 +102,18 @@ const OverlayGhost* SourceFlarePanel::picked(PanelContext& cx) const {
     const auto* ov = cx.resultAs<GhostOverlay>();
     const auto& id = cx.session().picked;
     if (!ov || id.empty()) return nullptr;
-    for (const auto& g : ov->ghosts)
-        if (g.id == id && g.footprint.valid) return &g;
+    for (const auto& g : ov->ghosts) {
+        if (!(g.id == id) || !g.footprint.valid) continue;
+        // While it is dragged, the solver's measure of each update is newer
+        // than the overlay job's, so the ring and handle keep up with it.
+        const GhostDragState& drag = cx.services().ghostDrag();
+        if (solving_ && drag.active && drag.footprint.valid) {
+            dragged_ = g;
+            dragged_.footprint = drag.footprint;
+            return &dragged_;
+        }
+        return &g;
+    }
     return nullptr;
 }
 
@@ -111,8 +154,8 @@ void SourceFlarePanel::draw(PanelContext& cx) {
     // the settled size follows this rect, so a rounded aspect would chase itself.
     ImVec2 offset;
     View v;
-    v.halfW = cx.session().formatWidthMm * 0.5f;
-    v.halfH = cx.session().formatHeightMm * 0.5f;
+    v.halfW = cx.session().formatWidthMm() * 0.5f;
+    v.halfH = cx.session().formatHeightMm() * 0.5f;
     fit(avail, v.halfW / v.halfH * std::max(img.squeeze, 0.01f), offset, v.size);
     const ImVec2 area = ImGui::GetCursorScreenPos();
     v.origin = ImVec2(area.x + offset.x, area.y + offset.y);
@@ -140,16 +183,87 @@ void SourceFlarePanel::draw(PanelContext& cx) {
 }
 
 void SourceFlarePanel::drawToolbar(PanelContext& cx) {
+    using design::FlareLayer;
     auto& s = cx.session();
-    ImGui::SetNextItemWidth(180.0f * scale());
-    ImGui::SliderFloat("Gain", &s.gainStops, -6.0f, 6.0f, "%+.1f stops");
-    ImGui::SetItemTooltip("Brightness on top of auto exposure");
+    const FlareImage& img = cx.services().flare();
+
+    // Layers: what the picture shows. Switching never re-renders. A pass
+    // that is off has no layer, so no button.
+    struct LayerButton {
+        const char* label;
+        const char* name;
+        FlareLayer layer;
+        bool shown;
+    };
+    const LayerButton layers[] = {
+        {"rgba", "all", FlareLayer::All, true},
+        {"ghosts", "ghosts", FlareLayer::Ghosts, true},
+        {"starburst", "starburst", FlareLayer::Starburst, s.passes().starburst},
+        {"veil", "veil", FlareLayer::Veil, s.passes().veil},
+        {"gate", "gate", FlareLayer::Gate, s.passes().gate},
+    };
+    FlareLayer current = s.view.layer;
+    for (const auto& b : layers)
+        if (b.layer == current && !b.shown) current = FlareLayer::All;
+    for (const auto& b : layers) {
+        if (!b.shown) continue;
+        if (toggleButton(b.label, current == b.layer))
+            cx.commands().run("view.layer", {{"layer", b.name}});
+        ImGui::SameLine();
+    }
+
+    // Passes beside the ghosts. Off ones are never rendered.
+    if (ImGui::Button("Passes")) ImGui::OpenPopup("passes");
+    ImGui::SetItemTooltip("Starburst, veil and gate. Their settings come in a later milestone.");
+    if (ImGui::BeginPopup("passes")) {
+        const std::pair<const char*, bool> passes[] = {{"starburst", s.passes().starburst},
+                                                       {"veil", s.passes().veil},
+                                                       {"gate", s.passes().gate}};
+        for (const auto& [name, on] : passes) {
+            bool v = on;
+            if (ImGui::Checkbox(name, &v))
+                cx.commands().run("view.pass", {{"pass", name}, {"on", v}});
+        }
+        ImGui::EndPopup();
+    }
     ImGui::SameLine();
-    const Command* undo = cx.commands().find("edit.undo");
-    const bool canUndo = undo && (!undo->enabled || undo->enabled());
-    ImGui::BeginDisabled(!canUndo);
+    cx.markRegion("passes", ImGui::GetItemRectMin().x, ImGui::GetItemRectMin().y,
+                  ImGui::GetItemRectSize().x, ImGui::GetItemRectSize().y);
+
+    // Gain on top of auto exposure, in the old Designer's range and steps.
+    ImGui::TextUnformatted("gain");
+    ImGui::SameLine();
+    const auto ev =
+        ui::dragNumber("##gain", s.gainStops, 0.05f, -20.0, 90.0, "%+.1f st", 80.0f * scale());
+    if (ev.changed) {
+        // Drags snap to half stops; typed values are kept as typed.
+        const double v = ev.typed ? ev.value : std::round(ev.value * 2.0) / 2.0;
+        cx.commands().run("view.gain", {{"stops", v}});
+    }
+    ImGui::SetItemTooltip("Stops on top of auto exposure (%+.1f). Drag, or Ctrl-click to type.",
+                          img.autoStops);
+    ImGui::SameLine();
+    ImGui::BeginDisabled(!commandEnabled(cx, "view.autoExpose"));
+    if (ImGui::Button("Auto")) cx.commands().run("view.autoExpose");
+    ImGui::SetItemTooltip("Meter this frame again (never the starburst) and clear the gain");
+    ImGui::EndDisabled();
+    ImGui::SameLine();
+    if (ImGui::Button("Reset")) cx.commands().run("view.resetExposure");
+    ImGui::SetItemTooltip("Back to auto exposure");
+    ImGui::SameLine();
+
+    ImGui::BeginDisabled(!commandEnabled(cx, "edit.undo"));
     if (ImGui::Button("Undo")) cx.commands().run("edit.undo");
     ImGui::EndDisabled();
+
+    // Show all ghosts, at the right, when any are Solo or Off.
+    if (commandEnabled(cx, "ghost.showAll")) {
+        const char* label = "Show all ghosts";
+        const float w = ImGui::CalcTextSize(label).x + ImGui::GetStyle().FramePadding.x * 2.0f;
+        ImGui::SameLine(
+            std::max(ImGui::GetContentRegionMax().x - w, ImGui::GetCursorPosX() + 8.0f));
+        if (ImGui::Button(label)) cx.commands().run("ghost.showAll");
+    }
 }
 
 void SourceFlarePanel::drawPicture(PanelContext& cx, const View& v) {
@@ -199,6 +313,15 @@ void SourceFlarePanel::drawOverlay(PanelContext& cx, const View& v) {
         const float hs = kHandleSize * px;
         dl->AddRectFilled(ImVec2(h.x - hs, h.y - hs), ImVec2(h.x + hs, h.y + hs),
                           colors::kGhostRing);
+    }
+    // An extended light's outline.
+    if (const auto* ov = cx.resultAs<GhostOverlay>(); ov && ov->ok && !ov->outline.empty() &&
+                                                      ov->frameX == cx.session().lightX &&
+                                                      ov->frameY == cx.session().lightY) {
+        std::vector<ImVec2> pts;
+        for (const auto& p : ov->outline)
+            pts.emplace_back(v.origin.x + p[0] * v.size.x, v.origin.y + p[1] * v.size.y);
+        dashedLoop(dl, pts, colors::kSourceOutline, 1.0f * px, 4.0f * px);
     }
     dl->PopClipRect();
 
@@ -287,7 +410,10 @@ void SourceFlarePanel::drawStatus(PanelContext& cx) {
     }
     if (img.width > 0) {
         char info[160];
-        if (drag.active && drag.updates > 0) {
+        if (img.chunks > 1 && img.chunk < img.chunks) {
+            std::snprintf(info, sizeof(info), "rendering %d/%d, %dx%d", img.chunk, img.chunks,
+                          img.width, img.height);
+        } else if (drag.active && drag.updates > 0) {
             std::snprintf(info, sizeof(info), "%s %dx%d, %.0f ms, solve %.1f ms",
                           img.preview ? "preview" : "settled", img.width, img.height, img.renderMs,
                           drag.solveMs);

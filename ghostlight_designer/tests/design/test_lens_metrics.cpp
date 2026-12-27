@@ -86,3 +86,13 @@ TEST_CASE("Lens length runs from the first vertex to the sensor") {
     const auto helios = load(gl::test::helios());
     CHECK(lensLength(helios) == doctest::Approx(-helios.surfaces.front().z));
 }
+
+TEST_CASE("Helios 44 is f/2 with its back focus behind the last vertex") {
+    OpticalSystem sys;
+    REQUIRE(sys.load(gl::test::helios().string().c_str()));
+    CHECK(fNumber(sys) == doctest::Approx(2.0).epsilon(0.05));
+    CHECK(backFocus(sys) > 20.0);
+    CHECK(backFocus(sys) < lensLength(sys));
+    CHECK(entrancePupilRadius(sys) ==
+          doctest::Approx(paraxialFocalLength(sys).y / 4.0).epsilon(0.05));
+}

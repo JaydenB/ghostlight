@@ -214,3 +214,11 @@ TEST_CASE("Snapshots stay unchanged after later edits") {
     doc->apply("Set radius", {{LensEdit::Kind::Radius, before->system->surface_ids[0], 99.0}});
     CHECK(before->system->surfaces[0].radius == r0);
 }
+
+TEST_CASE("Two documents never share a revision") {
+    auto a = LensDocument::open(gl::test::helios());
+    auto b = LensDocument::open(gl::test::helios());
+    REQUIRE(a);
+    REQUIRE(b);
+    CHECK(a->snapshot()->revision != b->snapshot()->revision);
+}

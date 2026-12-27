@@ -38,7 +38,7 @@ constexpr double kStepCap = 0.5;
 constexpr double kMissPosition = 0.12;
 constexpr double kMissSize = 0.22;
 constexpr double kMinLightMm = 1.0;  // the light must be off centre to define "toward it"
-constexpr int kBiasGrid = 16;
+constexpr int kBiasGrid = 16;        // pins; the dragged ghost uses the viewer's grid
 constexpr double kBadResidual = 1e3;
 
 double clampd(double v, double lo, double hi) {
@@ -110,8 +110,12 @@ struct GhostSolver::Impl {
     bool keepFocal = true;
     bool keepSharp = true;
     FocalLengths focal0;
+    float primaryNm = 587.56f;
     double blurCentre0 = 0, blurSide0 = 0;
     GhostMeasure startMeasure;
+    // The dragged ghost's bundle measure at `x`, from the last refreshBias.
+    GhostMeasure current;
+    bool biasFresh = false;  // the biases were measured at `x`
 
     std::vector<double> x;
     double lambda = kLambdaStart;
@@ -226,7 +230,7 @@ struct GhostSolver::Impl {
             }
         }
         if (keepFocal) {
-            const FocalLengths fl = paraxialFocalLength(work);
+            const FocalLengths fl = paraxialFocalLength(work, primaryNm);
             if (!fl.ok) return false;
             r.push_back((fl.x / focal0.x - 1.0) * kWFocal);
             r.push_back((fl.y / focal0.y - 1.0) * kWFocal);
@@ -244,20 +248,23 @@ struct GhostSolver::Impl {
     // Measures the real ghost (and pins) at the current point, so the cheap
     // model's offsets from the render are corrected for this update.
     void refreshBias() {
+        biasFresh = true;
+        current = {};
         apply(x);
         if (auto p = reaimProbe(work, probe)) probe = *p;
         double lx = 0, ly = 0;
         if (!lightLanding(lx, ly)) return;
-        auto correct = [&](Tracked& t) {
+        auto correct = [&](Tracked& t, int grid, GhostMeasure* keep) {
             double mf = 0, ms = 0;
             GhostMeasure m;
-            if (trueMeasure(t, lx, ly, m, kBiasGrid) && modelMeasure(t, lx, ly, mf, ms)) {
+            if (trueMeasure(t, lx, ly, m, grid) && modelMeasure(t, lx, ly, mf, ms)) {
                 t.biasFraction = m.fraction - mf;
                 t.biasLogSize = m.logSize - ms;
+                if (keep) *keep = m;
             }
         };
-        correct(dragged);
-        for (auto& p : pins) correct(p);
+        correct(dragged, kGhostBundleGrid, &current);
+        for (auto& p : pins) correct(p, kBiasGrid, nullptr);
     }
 
     LensDelta delta() const {
@@ -309,7 +316,7 @@ std::optional<GhostSolver> GhostSolver::start(const SolverInputs& in, std::strin
     if (!m->lightLanding(lx, ly) || std::hypot(lx, ly) < kMinLightMm)
         return fail("Move the light away from the centre to drag a ghost.");
 
-    if (!m->trueMeasure(m->dragged, lx, ly, m->startMeasure, 24))
+    if (!m->trueMeasure(m->dragged, lx, ly, m->startMeasure, kGhostBundleGrid))
         return fail("That ghost can't be measured from here.");
     m->dragged.fraction0 = m->startMeasure.fraction;
     m->dragged.logSize0 = m->startMeasure.logSize;
@@ -324,7 +331,8 @@ std::optional<GhostSolver> GhostSolver::start(const SolverInputs& in, std::strin
         m->pins.push_back(t);
     }
 
-    m->focal0 = paraxialFocalLength(*m->base);
+    m->primaryNm = in.primaryNm;
+    m->focal0 = paraxialFocalLength(*m->base, m->primaryNm);
     if (m->keepFocal && !m->focal0.ok) m->keepFocal = false;
     if (m->keepSharp) {
         m->sharpCentre = aimProbeAtAngle(*m->base, 0.0f, 0.0f);
@@ -363,7 +371,8 @@ GhostSolver::Result GhostSolver::step(double targetFraction, double targetLogSiz
     Impl& m = *impl_;
     m.targetFraction = targetFraction;
     m.targetLogSize = targetLogSize;
-    m.refreshBias();
+    // The previous step measured where it ended, which is where this starts.
+    if (!m.biasFresh) m.refreshBias();
 
     Result res;
     const int n = static_cast<int>(m.vars.size());
@@ -425,12 +434,21 @@ GhostSolver::Result GhostSolver::step(double targetFraction, double targetLogSiz
             f = fn;
             s = sn;
             m.lambda *= 0.5;
+            m.biasFresh = false;
             ++res.acceptedSteps;
         } else {
             m.lambda *= 6.0;
         }
     }
 
+    // Measure where it ended, as the viewer will: that is what the result
+    // reports and what the next step's model is corrected by.
+    if (!m.biasFresh) m.refreshBias();
+    if (m.current.ok) {
+        f = m.current.fraction;
+        s = m.current.logSize;
+        res.footprint = m.current.footprint;
+    }
     res.delta = m.delta();
     res.fraction = f;
     res.logSize = s;
