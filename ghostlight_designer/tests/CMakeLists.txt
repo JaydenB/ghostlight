@@ -1,11 +1,15 @@
 add_executable(design_tests
     test_main.cpp
+    design/test_catalogues.cpp
+    design/test_coating_model.cpp
     design/test_core_link.cpp
     design/test_flare_quality.cpp
     design/test_ghost_geometry.cpp
     design/test_ghost_solver.cpp
     design/test_lens_cost.cpp
     design/test_lens_document.cpp
+    design/test_lens_json.cpp
+    design/test_lens_structure.cpp
     design/test_lens_metrics.cpp
     design/test_math_expr.cpp
     design/test_spot.cpp
@@ -15,14 +19,35 @@ target_link_libraries(design_tests PRIVATE gl::design doctest::doctest)
 target_compile_definitions(design_tests PRIVATE
     GL_LENSES_DIR="${GL_REPO_ROOT}/lenses"
     GL_GOLDEN_DIR="${CMAKE_CURRENT_SOURCE_DIR}/golden"
+    GL_RESOURCES_DIR="${PROJECT_SOURCE_DIR}/resources"
+    GL_SCHEMA_OUT_DIR="${CMAKE_CURRENT_BINARY_DIR}/schema_check"
 )
 gl_target_defaults(design_tests)
 add_test(NAME design_tests COMMAND design_tests)
+set_tests_properties(design_tests PROPERTIES FIXTURES_SETUP lens_files)
+
+# The lenses design_tests wrote must match lenses/schema/lens.schema.json. The
+# schema is draft 2020-12, so this check is Python (tools/validate_lens.py). It
+# reports SKIPPED, never passed, when Python or jsonschema is missing.
+# Prefer the Python on PATH, where pip installs go, over the registry.
+set(Python3_FIND_REGISTRY LAST)
+find_package(Python3 COMPONENTS Interpreter QUIET)
+if(Python3_Interpreter_FOUND)
+    add_test(NAME lens_schema
+        COMMAND ${Python3_EXECUTABLE} ${PROJECT_SOURCE_DIR}/tools/validate_lens.py
+                ${GL_REPO_ROOT}/lenses/schema/lens.schema.json ${CMAKE_CURRENT_BINARY_DIR}/schema_check)
+else()
+    add_test(NAME lens_schema
+        COMMAND ${CMAKE_COMMAND} -E echo "SKIPPED: Python 3 not found")
+    set_tests_properties(lens_schema PROPERTIES DISABLED TRUE)
+endif()
+set_tests_properties(lens_schema PROPERTIES FIXTURES_REQUIRED lens_files SKIP_RETURN_CODE 77)
 
 # Tests that need ImGui, OpenGL or OCIO.
 if(GL_BUILD_APP)
     add_executable(ui_tests
         test_main.cpp
+        ui/test_app_settings.cpp
         ui/test_ocio_display.cpp
     )
     target_link_libraries(ui_tests PRIVATE gl::ui doctest::doctest)

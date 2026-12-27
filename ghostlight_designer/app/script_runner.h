@@ -24,8 +24,11 @@ namespace gl {
 //     {"key": "Ctrl+Z"},
 //     {"type": "25/2"},                     text into the focused field
 //     {"screenshot": "out.png"},
-//     {"expect": {"undo_steps": 1}}
+//     {"expect": {"undo_steps": 1}},
+//     {"comment": "a note; does nothing"}
 //   ]}
+//
+// A relative "path" in a command's args is relative to the script file.
 //
 // Mouse positions are fractions of the panel's content area, or of a region
 // the panel marked that frame.
@@ -62,6 +65,7 @@ private:
     bool failed_ = false;
     float mouseX_ = 0.0f;
     float mouseY_ = 0.0f;
+    bool mouseOwned_ = false;  // a step has placed the mouse
 };
 
 }  // namespace gl

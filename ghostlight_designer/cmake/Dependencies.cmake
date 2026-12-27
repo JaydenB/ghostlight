@@ -30,6 +30,11 @@ FetchContent_Declare(implot
     URL      https://github.com/epezent/implot/archive/refs/tags/v1.1.tar.gz
     URL_HASH SHA256=f13e1e111db2df1687e1568644429c2184eb5115867dc76bb0a8bd17a2e72ae8
 )
+# Native File Dialog Extended: zlib. The system's own open and save dialogs.
+FetchContent_Declare(nfd
+    URL      https://github.com/btzy/nativefiledialog-extended/archive/refs/tags/v1.4.1.tar.gz
+    URL_HASH SHA256=4a01eafa921169f009f3e83bea8e287d9e5d0b94ca9064cf7f0a546652d7c884
+)
 FetchContent_Declare(stb
     URL      https://github.com/nothings/stb/archive/21866938dc8288aec83f31bb02e655a0d3847cd7.tar.gz
     URL_HASH SHA256=53acae7521c3456309e5ca44a738819040e2c458b1a8e808d2950abbea5e146c
@@ -47,7 +52,9 @@ set(GLFW_BUILD_DOCS     OFF CACHE BOOL "" FORCE)
 set(GLFW_BUILD_TESTS    OFF CACHE BOOL "" FORCE)
 set(GLFW_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
 set(GLFW_INSTALL        OFF CACHE BOOL "" FORCE)
-FetchContent_MakeAvailable(glfw imgui implot stb)
+set(NFD_BUILD_TESTS        OFF CACHE BOOL "" FORCE)
+set(NFD_INSTALL            OFF CACHE BOOL "" FORCE)
+FetchContent_MakeAvailable(glfw imgui implot stb nfd)
 
 set(BUILD_SHARED_LIBS            OFF  CACHE BOOL   "" FORCE)
 set(OCIO_BUILD_APPS              OFF  CACHE BOOL   "" FORCE)

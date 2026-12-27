@@ -20,6 +20,8 @@ ImGuiKeyChord parseChord(const std::string& text) {
             chord |= ImGuiMod_Shift;
         } else if (part == "Alt") {
             chord |= ImGuiMod_Alt;
+        } else if (part == "Delete") {
+            chord |= ImGuiKey_Delete;
         } else if (part.size() == 1 && part[0] >= 'A' && part[0] <= 'Z') {
             chord |= ImGuiKey_A + (part[0] - 'A');
         } else if (part.size() == 1 && part[0] >= '0' && part[0] <= '9') {
@@ -64,6 +66,9 @@ void CommandRegistry::handleShortcuts() const {
         std::string one;
         while (std::getline(ss, one, ',')) {
             const ImGuiKeyChord chord = parseChord(one);
+            // A plain key (no Ctrl or Alt) belongs to a text field being typed in.
+            const bool plain = !(chord & (ImGuiMod_Ctrl | ImGuiMod_Alt));
+            if (plain && ImGui::GetIO().WantTextInput) continue;
             if (chord && ImGui::Shortcut(chord, ImGuiInputFlags_RouteGlobal)) {
                 run(c.id);
                 break;

@@ -15,14 +15,25 @@ struct GhostId {
     bool operator==(const GhostId&) const = default;
 };
 
+// What is selected in the Optical Design Editor, by UUID. Properties shows it.
+struct Selection {
+    std::string element;  // the element, or the one holding the surface
+    std::string surface;  // empty when a whole element is selected
+    int material = -1;    // a material row: the glass after surface `material`
+    bool empty() const { return element.empty(); }
+    // Selecting is UI state only: it never reruns panel jobs.
+    bool operator==(const Selection&) const { return true; }
+};
+
 // Shared state that isn't part of the lens. UI thread only; jobs copy what
-// they need.
+// they need. Nothing here is saved; it resets when another lens opens.
 struct Session {
     // Light position as a fraction of the frame, 0.5 = centre, y down.
     float lightX = 0.75f;
     float lightY = 0.25f;
 
     GhostId picked;
+    Selection selection;
     std::vector<GhostId> pins;
     std::set<std::string> lockedElements;  // element UUIDs the ghost solver leaves alone
     bool keepFocalLength = true;

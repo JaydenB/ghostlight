@@ -1,5 +1,6 @@
 #pragma once
 
+#include "gl/design/catalogues.h"
 #include "gl/design/flare_context.h"
 
 #include <memory>
@@ -57,6 +58,14 @@ public:
     virtual void moveGhostDrag(float pointerX, float pointerY) = 0;
     virtual void endGhostDrag() = 0;
     virtual const GhostDragState& ghostDrag() const = 0;
+
+    // The glass and coating catalogues (bundled plus the user's files).
+    virtual const design::MaterialCatalogue& materials() const = 0;
+    virtual const design::CoatingCatalogue& coatings() const = 0;
+
+    // A short message for the user, e.g. why an edit was refused. Shown in
+    // the menu bar until the next one or a few seconds pass.
+    virtual void notify(const std::string& message) = 0;
 };
 
 }  // namespace gl

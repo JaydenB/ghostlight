@@ -63,6 +63,13 @@ bool PanelSlotContext::edit(const std::string& label, const design::LensDelta& d
     auto* doc = app_.document();
     return doc && doc->apply(label, delta);
 }
+bool PanelSlotContext::edit(const std::string& label, const design::StructuralEdit& edit) {
+    return app_.applyStructural(label, edit);
+}
+bool PanelSlotContext::editJson(const std::string& label,
+                                const std::function<bool(design::Json&)>& change) {
+    return app_.applyJson(label, change);
+}
 void PanelSlotContext::beginGesture(const std::string& label) {
     if (auto* doc = app_.document()) doc->beginGesture(label);
 }
@@ -116,6 +123,15 @@ void AppServicesImpl::endGhostDrag() {
 const GhostDragState& AppServicesImpl::ghostDrag() const {
     return app->ghostDragState();
 }
+const design::MaterialCatalogue& AppServicesImpl::materials() const {
+    return app->materials();
+}
+const design::CoatingCatalogue& AppServicesImpl::coatings() const {
+    return app->coatings();
+}
+void AppServicesImpl::notify(const std::string& message) {
+    app->notify(message);
+}
 
 void AppWindow::beginGhostDrag(const design::GhostId& ghost, GhostDragMode mode, float px,
                                float py) {
@@ -145,28 +161,36 @@ void AppWindow::endGhostDrag() {
 
 bool AppWindow::openLens(const std::filesystem::path& path) {
     if (doc_ && doc_->inGesture()) return false;
-    auto doc = design::LensDocument::open(path);
+    std::string why;
+    auto doc = design::LensDocument::open(path, &why);
     if (!doc) {
-        statusMessage_ = "Could not open " + path.string();
+        notify("Could not open " + path.filename().string() + (why.empty() ? "" : ": " + why));
+        settings_.removeRecent(path);
         return false;
     }
-    doc_ = std::move(doc);
-    session_.picked = {};
-    session_.pins.clear();
-    session_.lockedElements.clear();
-    statusMessage_.clear();
+    showLens(std::move(*doc));
+    settings_.addRecent(path);
+    settings_.lastOpenDir = path.parent_path();
+    if (!settingsFile_.empty()) settings_.save(settingsFile_);
     return true;
 }
 
 void AppWindow::registerCommands() {
-    commands_.add({"app.quit", "Quit", "", [this](const nlohmann::json&) { quit_ = true; }, {}});
+    commands_.add(
+        {"app.quit",
+         "Quit",
+         "",
+         [this](const nlohmann::json& a) { whenSafeToDiscard(a, [this] { quit_ = true; }); },
+         {}});
+    // Kept from milestone 1 for scripts: the same as file.open with a path.
     commands_.add({"lens.open",
                    "Open lens",
                    "",
                    [this](const nlohmann::json& a) {
-                       if (a.contains("path")) openLens(a["path"].get<std::string>());
+                       if (a.contains("path")) commands_.run("file.open", a);
                    },
                    {}});
+    registerLensCommands();
     commands_.add({"edit.undo", "Undo", "Ctrl+Z",
                    [this](const nlohmann::json&) {
                        if (doc_) doc_->undo();
@@ -221,8 +245,21 @@ bool AppWindow::init() {
     // Separate windows stay off: panels never leave the main window.
     io.ConfigFlags &= ~ImGuiConfigFlags_ViewportsEnable;
     io.ConfigDpiScaleFonts = true;
-    // Screenshots, scripts and the bench must not depend on, or leave behind, a saved layout.
-    if (options_.screenshot || options_.script || options_.bench) io.IniFilename = nullptr;
+    // Screenshots, scripts and the bench must not depend on, or leave behind,
+    // a saved layout or settings.
+    static std::string iniPath;
+    if (options_.screenshot || options_.script || options_.bench) {
+        io.IniFilename = nullptr;
+    } else {
+        settingsFile_ = ui::AppSettings::defaultFile();
+        settings_ = ui::AppSettings::load(settingsFile_);
+        session_.gainStops = settings_.gainStops;
+        std::error_code ec;
+        std::filesystem::create_directories(ui::AppSettings::folder(), ec);
+        const auto u8 = (ui::AppSettings::folder() / "imgui.ini").u8string();
+        iniPath.assign(u8.begin(), u8.end());
+        io.IniFilename = iniPath.c_str();
+    }
 
     ImGui::StyleColorsDark();
     ImGuiStyle& style = ImGui::GetStyle();
@@ -239,11 +276,16 @@ bool AppWindow::init() {
     }
     flare_->initGl();
 
+    loadCatalogues();
     openLens(options_.lens.value_or(std::filesystem::path(GL_LENSES_DIR) / "Helios44.lens"));
     return true;
 }
 
 void AppWindow::shutdown() {
+    if (!settingsFile_.empty()) {
+        settings_.gainStops = session_.gainStops;
+        settings_.save(settingsFile_);
+    }
     if (imguiReady_) {
         ImGui_ImplOpenGL3_Shutdown();
         ImGui_ImplGlfw_Shutdown();
@@ -289,7 +331,13 @@ int AppWindow::run() {
 
     int frame = 0;
     const double start = glfwGetTime();
-    while (!quit_ && !glfwWindowShouldClose(window_)) {
+    while (!quit_) {
+        if (glfwWindowShouldClose(window_)) {
+            // Closing the window asks about unsaved changes, as Quit does.
+            glfwSetWindowShouldClose(window_, GLFW_FALSE);
+            if (options_.screenshot || script_ || bench_) break;
+            whenSafeToDiscard({}, [this] { quit_ = true; });
+        }
         if (options_.screenshot || script_ || bench_) {
             glfwPollEvents();
         } else {
@@ -380,6 +428,10 @@ void AppWindow::drawFrame(const ScriptRunner::Hooks* scriptHooks) {
     // reach this frame's panel jobs.
     flare_->update(lens(), session_);
     updateJobs();
+    if (!statusMessage_.empty() && statusUntil_ > 0.0 && glfwGetTime() > statusUntil_) {
+        statusMessage_.clear();
+        statusUntil_ = 0.0;
+    }
     drawMenuBar();
     const ImGuiID dockspace = ImGui::DockSpaceOverViewport(0, ImGui::GetMainViewport());
     if (!layoutDone_) {
@@ -398,6 +450,8 @@ void AppWindow::drawFrame(const ScriptRunner::Hooks* scriptHooks) {
         }
         ImGui::End();
     }
+    drawSavePrompt();
+    updateWindowTitle();
     if (showImGuiDemo_) ImGui::ShowDemoWindow(&showImGuiDemo_);
     if (showImPlotDemo_) ImPlot::ShowDemoWindow(&showImPlotDemo_);
 
@@ -453,6 +507,19 @@ bool AppWindow::readyForScreenshot() const {
 void AppWindow::drawMenuBar() {
     if (!ImGui::BeginMainMenuBar()) return;
     if (ImGui::BeginMenu("File")) {
+        commands_.menuItem("file.new");
+        commands_.menuItem("file.open");
+        if (ImGui::BeginMenu("Open recent", !settings_.recentFiles.empty())) {
+            for (size_t i = 0; i < settings_.recentFiles.size(); ++i) {
+                const auto& p = settings_.recentFiles[i];
+                ImGui::PushID(static_cast<int>(i));
+                if (ImGui::MenuItem(p.filename().string().c_str()))
+                    commands_.run("file.openRecent", {{"index", i}});
+                ImGui::SetItemTooltip("%s", p.string().c_str());
+                ImGui::PopID();
+            }
+            ImGui::EndMenu();
+        }
         if (ImGui::BeginMenu("Open from library", !library_.empty())) {
             const std::filesystem::path root = GL_LENSES_DIR;
             for (const auto& p : library_) {
@@ -463,12 +530,27 @@ void AppWindow::drawMenuBar() {
             ImGui::EndMenu();
         }
         ImGui::Separator();
+        commands_.menuItem("file.save");
+        commands_.menuItem("file.saveAs");
+        ImGui::Separator();
         commands_.menuItem("app.quit");
         ImGui::EndMenu();
     }
     if (ImGui::BeginMenu("Edit")) {
         commands_.menuItem("edit.undo");
         commands_.menuItem("edit.redo");
+        ImGui::EndMenu();
+    }
+    if (ImGui::BeginMenu("Lens")) {
+        commands_.menuItem("lens.addElement");
+        commands_.menuItem("lens.addIris");
+        commands_.menuItem("lens.addSurface");
+        commands_.menuItem("lens.duplicate");
+        ImGui::Separator();
+        commands_.menuItem("lens.moveUp");
+        commands_.menuItem("lens.moveDown");
+        ImGui::Separator();
+        commands_.menuItem("lens.delete");
         ImGui::EndMenu();
     }
     if (ImGui::BeginMenu("Window")) {
@@ -513,6 +595,21 @@ std::optional<double> AppWindow::query(const std::string& name) const {
     if (name == "picked") return session_.picked.empty() ? 0.0 : 1.0;
     if (name == "light_x") return session_.lightX;
     if (name == "light_y") return session_.lightY;
+    if (name == "dirty") return doc_ && doc_->dirty() ? 1.0 : 0.0;
+    if (name == "selected_surface")
+        return doc_ ? static_cast<double>(
+                          doc_->snapshot()->surfaceIndex(session_.selection.surface) + 1)
+                    : 0.0;
+    if (name == "element_count")
+        return doc_ ? static_cast<double>(doc_->snapshot()->elements->size()) : 0.0;
+    if (name == "surface_count")
+        return doc_ ? static_cast<double>(doc_->snapshot()->system->surfaces.size()) : 0.0;
+    if (name == "glass_count") {
+        if (!doc_) return 0.0;
+        double n = 0;
+        for (const auto& e : *doc_->snapshot()->elements) n += e.hasGlass ? 1 : 0;
+        return n;
+    }
     // "radius_3", "gap_3": a surface's value, counting surfaces from 1.
     for (const char* what : {"radius_", "gap_"}) {
         const std::string prefix = what;

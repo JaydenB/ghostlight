@@ -4,6 +4,7 @@ add_executable(ghostlight_designer
     bench_runner.cpp
     flare_renderer.cpp
     ghost_drag.cpp
+    lens_commands.cpp
     script_runner.cpp
     stb_impl.cpp
 )
@@ -13,6 +14,11 @@ target_compile_definitions(ghostlight_designer PRIVATE
     GL_DESIGNER_DIR="${PROJECT_SOURCE_DIR}"
 )
 gl_target_defaults(ghostlight_designer)
+# The glass and coating catalogues, next to the exe.
+add_custom_command(TARGET ghostlight_designer POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_directory_if_different ${PROJECT_SOURCE_DIR}/resources
+            $<TARGET_FILE_DIR:ghostlight_designer>/resources
+)
 set_target_properties(ghostlight_designer PROPERTIES
     RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin"
     VS_DEBUGGER_WORKING_DIRECTORY "${CMAKE_BINARY_DIR}/bin"

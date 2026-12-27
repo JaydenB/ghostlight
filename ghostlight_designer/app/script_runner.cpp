@@ -53,6 +53,9 @@ void ScriptRunner::fail(const std::string& message) {
 
 void ScriptRunner::beforeFrame(const Hooks& hooks) {
     if (finished()) return;
+    // Once a script has moved the mouse, it owns the mouse: hold its position
+    // every frame, or the backend puts the real cursor back between steps.
+    if (mouseOwned_) ImGui::GetIO().AddMousePosEvent(mouseX_, mouseY_);
     if (waitFrames_ > 0) {
         --waitFrames_;
         return;
@@ -61,7 +64,12 @@ void ScriptRunner::beforeFrame(const Hooks& hooks) {
     ImGuiIO& io = ImGui::GetIO();
 
     if (step.contains("cmd")) {
-        const auto args = step.value("args", nlohmann::json::object());
+        auto args = step.value("args", nlohmann::json::object());
+        // A relative "path" is relative to the script, like screenshots.
+        if (args.contains("path") && args["path"].is_string()) {
+            std::filesystem::path p = args["path"].get<std::string>();
+            if (p.is_relative()) args["path"] = (baseDir_ / p).string();
+        }
         if (!hooks.runCommand(step["cmd"].get<std::string>(), args))
             return fail("command failed or unknown: " + step["cmd"].get<std::string>());
         ++next_;
@@ -92,6 +100,7 @@ void ScriptRunner::beforeFrame(const Hooks& hooks) {
             mouseY_ += m["offset"][1].get<float>();
         }
         io.AddMousePosEvent(mouseX_, mouseY_);
+        mouseOwned_ = true;
         if (action == "down") io.AddMouseButtonEvent(0, true);
         if (action == "up") io.AddMouseButtonEvent(0, false);
         if (action == "click" || action == "doubleclick") {
@@ -131,6 +140,8 @@ void ScriptRunner::beforeFrame(const Hooks& hooks) {
         io.AddInputCharactersUTF8(step["type"].get<std::string>().c_str());
         ++next_;
         waitFrames_ = 2;
+    } else if (step.contains("comment") && step.size() == 1) {
+        ++next_;  // a note for whoever reads the script
     } else if (!step.contains("screenshot") && !step.contains("expect")) {
         return fail("unknown step " + step.dump());
     }

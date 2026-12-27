@@ -3,10 +3,12 @@
 #include "bench_runner.h"
 #include "flare_renderer.h"
 #include "ghost_drag.h"
+#include "gl/design/catalogues.h"
 #include "gl/design/job_pool.h"
 #include "gl/design/latest_worker.h"
 #include "gl/design/lens_document.h"
 #include "gl/design/session.h"
+#include "gl/ui/app_settings.h"
 #include "gl/ui/commands.h"
 #include "gl/ui/panel.h"
 #include "gl/ui/panel_registry.h"
@@ -15,6 +17,7 @@
 
 #include <any>
 #include <filesystem>
+#include <functional>
 #include <map>
 #include <memory>
 #include <optional>
@@ -55,6 +58,9 @@ public:
     void moveGhostDrag(float pointerX, float pointerY) override;
     void endGhostDrag() override;
     const GhostDragState& ghostDrag() const override;
+    const design::MaterialCatalogue& materials() const override;
+    const design::CoatingCatalogue& coatings() const override;
+    void notify(const std::string& message) override;
 
 private:
     FlareImage empty_;
@@ -70,6 +76,9 @@ public:
     CommandRegistry& commands() override;
     AppServices& services() override;
     bool edit(const std::string& label, const design::LensDelta& delta) override;
+    bool edit(const std::string& label, const design::StructuralEdit& edit) override;
+    bool editJson(const std::string& label,
+                  const std::function<bool(design::Json&)>& change) override;
     void beginGesture(const std::string& label) override;
     bool updateGesture(const design::LensDelta& delta) override;
     void endGesture(bool commit) override;
@@ -114,6 +123,12 @@ public:
     design::LensDocument* document() { return doc_ ? &*doc_ : nullptr; }
 
     bool openLens(const std::filesystem::path& path);
+    // A structural edit as one undo step; tells the user why if refused.
+    bool applyStructural(const std::string& label, const design::StructuralEdit& edit);
+    bool applyJson(const std::string& label, const std::function<bool(design::Json&)>& change);
+    void notify(const std::string& message);
+    const design::MaterialCatalogue& materials() const { return materials_; }
+    const design::CoatingCatalogue& coatings() const { return coatings_; }
 
     void setRegion(const std::string& name, std::array<float, 4> rect) { panelRects_[name] = rect; }
 
@@ -145,6 +160,22 @@ private:
     std::optional<double> query(const std::string& name) const;
     bool pickGhost(const nlohmann::json& args);
 
+    // Files. Each action that would drop unsaved changes asks first, unless
+    // the args say {"discard": true} (scripts).
+    void whenSafeToDiscard(const nlohmann::json& args, std::function<void()> action);
+    void drawSavePrompt();
+    void newLens();
+    bool saveLens(const std::optional<std::filesystem::path>& path);
+    bool saveLensAs(const std::optional<std::filesystem::path>& path);
+    void showLens(design::LensDocument doc);
+    void updateWindowTitle();
+    void loadCatalogues();
+
+    // Lens editing commands, working on the selection.
+    void registerLensCommands();
+    design::Json newLensElement(bool iris);
+    bool selectFromArgs(const nlohmann::json& args);
+
     AppOptions options_;
     GLFWwindow* window_ = nullptr;
     bool imguiReady_ = false;
@@ -162,6 +193,16 @@ private:
     std::unique_ptr<GhostDragService> ghostDrag_;
     std::vector<std::filesystem::path> library_;
     std::string statusMessage_;
+    double statusUntil_ = 0.0;  // the message clears after this time (glfw seconds)
+
+    design::MaterialCatalogue materials_;
+    design::CoatingCatalogue coatings_;
+    ui::AppSettings settings_;
+    std::filesystem::path settingsFile_;  // empty: don't keep settings (scripts, bench)
+    std::filesystem::path resourcesDir_;
+    std::string windowTitle_;
+    bool savePrompt_ = false;
+    std::function<void()> afterPrompt_;  // what to do once changes are saved or dropped
     std::optional<ScriptRunner> script_;
     std::optional<BenchRunner> bench_;
     std::map<std::string, std::array<float, 4>> panelRects_;  // content areas, for scripts

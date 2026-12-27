@@ -1,0 +1,68 @@
+{
+  "steps": [
+    {"wait": "settled"},
+    {"cmd": "file.new", "args": {"discard": true}},
+    {"wait": 2},
+    {"expect": {"element_count": 1, "surface_count": 1, "undo_steps": 0, "dirty": 0}},
+
+    {"comment": "A lens in front of the iris, then one behind it"},
+    {"cmd": "lens.addElement"},
+    {"wait": 2},
+    {"expect": {"element_count": 2, "glass_count": 1, "undo_steps": 1, "dirty": 1}},
+    {"cmd": "select", "args": {"element": 2}},
+    {"cmd": "lens.addElement"},
+    {"wait": 2},
+    {"expect": {"element_count": 3, "glass_count": 2, "surface_count": 5}},
+
+    {"comment": "Type the front radius into the tree, with maths"},
+    {"mouse": {"panel": "Optical Design Editor", "region": "radius_1", "pos": [0.5, 0.5], "action": "doubleclick", "frames": 4}},
+    {"key": "A"},
+    {"type": "90/2"},
+    {"key": "Enter"},
+    {"wait": 2},
+    {"expect": {"radius_1": 45.0}},
+
+    {"comment": "Drag the rear lens's back radius: one undo step"},
+    {"cmd": "lens.set", "args": {"surface": 5, "field": "radius", "value": -60.0}},
+    {"cmd": "lens.set", "args": {"surface": 2, "field": "gap", "value": 4.0}},
+    {"cmd": "lens.set", "args": {"surface": 4, "field": "clear", "value": 9.0}},
+    {"wait": 2},
+    {"expect": {"radius_5": -60.0}},
+
+    {"comment": "Make the front lens a cemented doublet with a flint behind"},
+    {"cmd": "select", "args": {"surface": 1}},
+    {"cmd": "lens.addSurface"},
+    {"wait": 2},
+    {"expect": {"surface_count": 6}},
+    {"cmd": "lens.set", "args": {"surface": 2, "field": "radius", "value": -35.0}},
+    {"cmd": "lens.setGlass", "args": {"element": 1, "index": 1, "key": "Schott_N-SF5"}},
+    {"cmd": "lens.rename", "args": {"name": "Built from nothing"}},
+    {"wait": 2},
+
+    {"cmd": "select", "args": {"surface": 2}},
+    {"wait": "settled"},
+    {"screenshot": "out/build_from_nothing.png"},
+
+    {"comment": "Save, start again, and open what was saved"},
+    {"cmd": "file.saveAs", "args": {"path": "out/built_from_nothing.lens"}},
+    {"wait": 2},
+    {"expect": {"dirty": 0}},
+    {"cmd": "file.new", "args": {"discard": true}},
+    {"wait": 2},
+    {"expect": {"element_count": 1}},
+    {"cmd": "file.open", "args": {"path": "out/built_from_nothing.lens", "discard": true}},
+    {"wait": 2},
+    {"expect": {"element_count": 3, "surface_count": 6, "glass_count": 2, "radius_1": 45.0, "radius_6": -60.0, "radius_2": -35.0, "dirty": 0, "undo_steps": 0}},
+
+    {"comment": "Undo goes back through every step of the build"},
+    {"cmd": "file.new", "args": {"discard": true}},
+    {"cmd": "lens.addElement"},
+    {"cmd": "lens.addIris"},
+    {"wait": 2},
+    {"expect": {"element_count": 3, "undo_steps": 2}},
+    {"key": "Ctrl+Z"},
+    {"key": "Ctrl+Z"},
+    {"wait": 2},
+    {"expect": {"element_count": 1, "undo_steps": 0}}
+  ]
+}

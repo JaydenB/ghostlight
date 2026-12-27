@@ -3,6 +3,7 @@
 #include "gl/design/flare_context.h"
 #include "gl/design/lens_edit.h"
 #include "gl/design/lens_snapshot.h"
+#include "gl/design/lens_structure.h"
 #include "gl/design/session.h"
 
 #include <any>
@@ -39,6 +40,13 @@ public:
 
     // One undo step. False if the edit was refused.
     virtual bool edit(const std::string& label, const design::LensDelta& delta) = 0;
+    // A change to the lens's make-up, one undo step. If refused, the reason
+    // is shown to the user and this returns false.
+    virtual bool edit(const std::string& label, const design::StructuralEdit& edit) = 0;
+    // Any other change to the .lens JSON, one undo step. `change` returns
+    // false to make no change.
+    virtual bool editJson(const std::string& label,
+                          const std::function<bool(design::Json&)>& change) = 0;
     // A drag is one undo step. Each update replaces the previous one.
     virtual void beginGesture(const std::string& label) = 0;
     virtual bool updateGesture(const design::LensDelta& delta) = 0;

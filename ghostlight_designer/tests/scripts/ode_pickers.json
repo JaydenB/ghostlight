@@ -1,0 +1,32 @@
+{
+  "steps": [
+    {"cmd": "lens.open", "args": {"path": "../../../lenses/anamorphic/Sirui_Venus_50mm_T2.9_1.6X_US20220196995A1.lens", "discard": true}},
+    {"wait": "settled"},
+    {"comment": "Glass picker on Venus's first glass: switch it to a catalogue glass first"},
+    {"cmd": "lens.setGlass", "args": {"element": 1, "index": 0, "key": "Schott_N-LAK9"}},
+    {"wait": 3},
+    {"expect": {"undo_steps": 1}},
+    {"mouse": {"panel": "Optical Design Editor", "region": "glass_1", "pos": [0.5, 0.5], "action": "down"}},
+    {"mouse": {"action": "up"}},
+    {"wait": 4},
+    {"type": "sf5"},
+    {"wait": 4},
+    {"screenshot": "out/ode_glass_picker.png"},
+    {"key": "Escape"},
+    {"wait": 3},
+
+    {"comment": "Coating editor on surface 1 (an artist coating)"},
+    {"mouse": {"panel": "Optical Design Editor", "region": "coating_1", "pos": [0.5, 0.5], "action": "down"}},
+    {"mouse": {"action": "up"}},
+    {"wait": 4},
+    {"screenshot": "out/ode_coating_editor.png"},
+    {"key": "Escape"},
+    {"wait": 3},
+    {"expect": {"undo_steps": 1}},
+
+    {"comment": "Select the iris; Properties shows its blades"},
+    {"cmd": "select", "args": {"surface": 16}},
+    {"wait": "settled"},
+    {"screenshot": "out/ode_iris_properties.png"}
+  ]
+}
