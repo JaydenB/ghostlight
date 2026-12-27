@@ -1,0 +1,45 @@
+{
+  "version": 6,
+  "cmakeMinimumRequired": { "major": 3, "minor": 25, "patch": 0 },
+  "configurePresets": [
+    {
+      "name": "win-base",
+      "hidden": true,
+      "generator": "Visual Studio 17 2022",
+      "architecture": "x64",
+      "binaryDir": "${sourceDir}/build/${presetName}",
+      "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Windows" }
+    },
+    {
+      "name": "win-cuda",
+      "displayName": "Windows, with CUDA",
+      "inherits": "win-base",
+      "cacheVariables": {
+        "GL_WITH_CUDA": "ON",
+        "CMAKE_CUDA_ARCHITECTURES": "86"
+      }
+    },
+    {
+      "name": "win-cpu",
+      "displayName": "Windows, CPU-only core",
+      "inherits": "win-base",
+      "cacheVariables": { "GL_WITH_CUDA": "OFF" }
+    }
+  ],
+  "buildPresets": [
+    { "name": "win-cuda", "configurePreset": "win-cuda", "configuration": "Release" },
+    { "name": "win-cpu",  "configurePreset": "win-cpu",  "configuration": "Release" },
+    { "name": "win-cuda-debug", "configurePreset": "win-cuda", "configuration": "Debug" },
+    { "name": "win-cpu-debug",  "configurePreset": "win-cpu",  "configuration": "Debug" }
+  ],
+  "testPresets": [
+    {
+      "name": "win-cuda", "configurePreset": "win-cuda", "configuration": "Release",
+      "output": { "outputOnFailure": true }
+    },
+    {
+      "name": "win-cpu", "configurePreset": "win-cpu", "configuration": "Release",
+      "output": { "outputOnFailure": true }
+    }
+  ]
+}
