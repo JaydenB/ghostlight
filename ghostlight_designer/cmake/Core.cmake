@@ -7,6 +7,11 @@
 if(GL_WITH_CUDA)
     add_subdirectory("${GL_CORE_DIR}" "${CMAKE_BINARY_DIR}/ghostlight_core")
     set(_gl_core_target ghostlight_core)
+    # The CUDA compiler is only defined in the core's directory scope. Its bin
+    # folder holds the runtime DLLs the app ships next to itself.
+    get_directory_property(_gl_cuda_compiler DIRECTORY "${GL_CORE_DIR}"
+                           DEFINITION CMAKE_CUDA_COMPILER)
+    get_filename_component(GL_CUDA_BIN_DIR "${_gl_cuda_compiler}" DIRECTORY)
 else()
     add_library(ghostlight_core_cpu STATIC
         "${GL_CORE_DIR}/src/optical_system.cpp"
@@ -16,6 +21,7 @@ else()
         "${GL_CORE_DIR}/src/spectral.cpp"
         "${GL_CORE_DIR}/src/aperture_sdf.cpp"
         "${GL_CORE_DIR}/src/spawn_probe.cpp"
+        "${GL_CORE_DIR}/src/source_map.cpp"  # not in SPEC section 3: light angle solve
     )
     # Same language level and settings the core builds itself with.
     set_target_properties(ghostlight_core_cpu PROPERTIES

@@ -1,6 +1,11 @@
 # One folder per panel. Add its sources here and one line in register.cpp.
 add_library(gl_panels STATIC
     register.cpp
+    lens_tree/lens_tree_panel.cpp
+    properties/properties_panel.cpp
+    source_flare/ghost_overlay.cpp
+    source_flare/source_flare_panel.cpp
+    spot_diagram/spot_diagram_panel.cpp
 )
 add_library(gl::panels ALIAS gl_panels)
 target_include_directories(gl_panels PUBLIC .)

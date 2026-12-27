@@ -1,0 +1,162 @@
+#include "script_runner.h"
+
+#include <imgui.h>
+
+#include <cstdio>
+#include <fstream>
+#include <sstream>
+
+namespace gl {
+
+namespace {
+
+ImGuiKey keyFromName(const std::string& k) {
+    if (k.size() == 1 && k[0] >= 'A' && k[0] <= 'Z')
+        return static_cast<ImGuiKey>(ImGuiKey_A + (k[0] - 'A'));
+    if (k == "Escape") return ImGuiKey_Escape;
+    if (k == "Enter") return ImGuiKey_Enter;
+    if (k == "Tab") return ImGuiKey_Tab;
+    return ImGuiKey_None;
+}
+
+}  // namespace
+
+std::optional<ScriptRunner> ScriptRunner::load(const std::filesystem::path& file,
+                                               std::string& error) {
+    nlohmann::json doc;
+    try {
+        std::ifstream in(file);
+        if (!in) {
+            error = "Cannot open script " + file.string();
+            return std::nullopt;
+        }
+        in >> doc;
+    } catch (const std::exception& e) {
+        error = std::string("Bad script JSON: ") + e.what();
+        return std::nullopt;
+    }
+    if (!doc.contains("steps") || !doc["steps"].is_array()) {
+        error = "Script needs a \"steps\" array";
+        return std::nullopt;
+    }
+    ScriptRunner r;
+    r.steps_ = doc["steps"].get<std::vector<nlohmann::json>>();
+    r.baseDir_ = std::filesystem::absolute(file).parent_path();
+    return r;
+}
+
+void ScriptRunner::fail(const std::string& message) {
+    std::fprintf(stderr, "script step %zu: %s\n", next_ + 1, message.c_str());
+    failed_ = true;
+    next_ = steps_.size();
+}
+
+void ScriptRunner::beforeFrame(const Hooks& hooks) {
+    if (finished()) return;
+    if (waitFrames_ > 0) {
+        --waitFrames_;
+        return;
+    }
+    const auto& step = steps_[next_];
+    ImGuiIO& io = ImGui::GetIO();
+
+    if (step.contains("cmd")) {
+        const auto args = step.value("args", nlohmann::json::object());
+        if (!hooks.runCommand(step["cmd"].get<std::string>(), args))
+            return fail("command failed or unknown: " + step["cmd"].get<std::string>());
+        ++next_;
+        waitFrames_ = 1;
+    } else if (step.contains("wait")) {
+        const auto& w = step["wait"];
+        if (w.is_number_integer()) {
+            waitFrames_ = w.get<int>();
+            ++next_;
+        } else if (w == "settled") {
+            if (hooks.settled()) ++next_;  // else try again next frame
+        } else {
+            return fail("unknown wait");
+        }
+    } else if (step.contains("mouse")) {
+        const auto& m = step["mouse"];
+        const std::string action = m.value("action", std::string("move"));
+        if (m.contains("pos")) {
+            float rect[4];
+            std::string panel = m.value("panel", std::string());
+            if (m.contains("region")) panel += "/" + m["region"].get<std::string>();
+            if (!hooks.panelRect(panel, rect)) return fail("not visible: " + panel);
+            mouseX_ = rect[0] + m["pos"][0].get<float>() * rect[2];
+            mouseY_ = rect[1] + m["pos"][1].get<float>() * rect[3];
+        }
+        if (m.contains("offset")) {
+            mouseX_ += m["offset"][0].get<float>();
+            mouseY_ += m["offset"][1].get<float>();
+        }
+        io.AddMousePosEvent(mouseX_, mouseY_);
+        if (action == "down") io.AddMouseButtonEvent(0, true);
+        if (action == "up") io.AddMouseButtonEvent(0, false);
+        if (action == "click" || action == "doubleclick") {
+            io.AddMouseButtonEvent(0, true);
+            io.AddMouseButtonEvent(0, false);
+        }
+        if (action == "doubleclick") {
+            io.AddMouseButtonEvent(0, true);
+            io.AddMouseButtonEvent(0, false);
+        }
+        ++next_;
+        waitFrames_ = m.value("frames", 1);
+    } else if (step.contains("key")) {
+        // "Ctrl+Z" style chords.
+        std::stringstream ss(step["key"].get<std::string>());
+        std::string part;
+        std::vector<ImGuiKey> mods;
+        ImGuiKey key = ImGuiKey_None;
+        while (std::getline(ss, part, '+')) {
+            if (part == "Ctrl")
+                mods.push_back(ImGuiMod_Ctrl);
+            else if (part == "Shift")
+                mods.push_back(ImGuiMod_Shift);
+            else if (part == "Alt")
+                mods.push_back(ImGuiMod_Alt);
+            else
+                key = keyFromName(part);
+        }
+        if (key == ImGuiKey_None) return fail("unknown key");
+        for (auto m : mods) io.AddKeyEvent(m, true);
+        io.AddKeyEvent(key, true);
+        io.AddKeyEvent(key, false);
+        for (auto m : mods) io.AddKeyEvent(m, false);
+        ++next_;
+        waitFrames_ = 1;
+    } else if (step.contains("type")) {
+        io.AddInputCharactersUTF8(step["type"].get<std::string>().c_str());
+        ++next_;
+        waitFrames_ = 2;
+    } else if (!step.contains("screenshot") && !step.contains("expect")) {
+        return fail("unknown step " + step.dump());
+    }
+}
+
+void ScriptRunner::afterFrame(const Hooks& hooks) {
+    if (finished() || waitFrames_ > 0) return;
+    const auto& step = steps_[next_];
+    if (step.contains("screenshot")) {
+        std::filesystem::path p = step["screenshot"].get<std::string>();
+        if (p.is_relative()) p = baseDir_ / p;
+        if (!hooks.screenshot(p)) return fail("could not write " + p.string());
+        std::printf("screenshot: %s\n", p.string().c_str());
+        ++next_;
+    } else if (step.contains("expect")) {
+        for (const auto& [name, want] : step["expect"].items()) {
+            const auto got = hooks.query(name);
+            if (!got) return fail("unknown expect value " + name);
+            if (std::abs(*got - want.get<double>()) > 1e-9) {
+                std::ostringstream m;
+                m << "expected " << name << " = " << want.get<double>() << ", got " << *got;
+                return fail(m.str());
+            }
+        }
+        ++next_;
+    }
+}
+
+}  // namespace gl

@@ -1,0 +1,94 @@
+{
+  "source": "main:ghostlight_designer/evaluation_panels/spot_diagram/compute.py",
+  "wavelengths_nm": [
+    486.13,
+    587.56,
+    656.27
+  ],
+  "rings": 4,
+  "fans": 8,
+  "lenses": {
+    "Helios44.lens": [
+      {
+        "field_deg": [
+          0.0,
+          0.0
+        ],
+        "rays_total": 99,
+        "rays_passed": 75,
+        "centroid_mm": [
+          1.0842021724855045e-20,
+          0.0
+        ],
+        "rms_mm": 0.007675781527682628
+      },
+      {
+        "field_deg": [
+          0.0,
+          7.0
+        ],
+        "rays_total": 99,
+        "rays_passed": 75,
+        "centroid_mm": [
+          -4.625929269271486e-20,
+          7.189982643127442
+        ],
+        "rms_mm": 0.013852832889742787
+      },
+      {
+        "field_deg": [
+          0.0,
+          14.0
+        ],
+        "rays_total": 99,
+        "rays_passed": 45,
+        "centroid_mm": [
+          1.0215593802974531e-18,
+          14.680179087320964
+        ],
+        "rms_mm": 0.0645612577929159
+      }
+    ],
+    "anamorphic/Sirui_Venus_50mm_T2.9_1.6X_US20220196995A1.lens": [
+      {
+        "field_deg": [
+          0.0,
+          0.0
+        ],
+        "rays_total": 99,
+        "rays_passed": 9,
+        "centroid_mm": [
+          -5.198047085582562e-19,
+          0.0
+        ],
+        "rms_mm": 0.12522593269471288
+      },
+      {
+        "field_deg": [
+          0.0,
+          7.0
+        ],
+        "rays_total": 99,
+        "rays_passed": 6,
+        "centroid_mm": [
+          4.328188365051732e-18,
+          6.354286273320516
+        ],
+        "rms_mm": 0.07367886006225528
+      },
+      {
+        "field_deg": [
+          0.0,
+          14.0
+        ],
+        "rays_total": 99,
+        "rays_passed": 6,
+        "centroid_mm": [
+          3.111497887051841e-17,
+          13.250346978505453
+        ],
+        "rms_mm": 0.1034741319982938
+      }
+    ]
+  }
+}

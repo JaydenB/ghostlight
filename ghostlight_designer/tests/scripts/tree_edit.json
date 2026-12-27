@@ -1,0 +1,32 @@
+{
+  "steps": [
+    {"wait": "settled"},
+    {"expect": {"undo_steps": 0}},
+
+    {"mouse": {"panel": "Optical Design Editor", "region": "radius_1", "pos": [0.5, 0.5], "action": "down"}},
+    {"mouse": {"offset": [10, 0], "action": "move"}},
+    {"mouse": {"offset": [10, 0], "action": "move"}},
+    {"mouse": {"offset": [10, 0], "action": "move"}},
+    {"mouse": {"offset": [10, 0], "action": "move"}},
+    {"mouse": {"action": "up"}},
+    {"expect": {"undo_steps": 1}},
+
+    {"mouse": {"panel": "Optical Design Editor", "region": "gap_2", "pos": [0.5, 0.5], "action": "doubleclick", "frames": 4}},
+    {"key": "A"},
+    {"type": "25/2"},
+    {"key": "Enter"},
+    {"wait": 2},
+    {"expect": {"undo_steps": 2, "gap_2": 12.5}},
+    {"wait": "settled"},
+    {"screenshot": "out/tree_edit_1.png"},
+
+    {"key": "Ctrl+Z"},
+    {"wait": 2},
+    {"expect": {"undo_steps": 1}},
+    {"key": "Ctrl+Z"},
+    {"wait": 2},
+    {"expect": {"undo_steps": 0}},
+    {"wait": "settled"},
+    {"screenshot": "out/tree_edit_2_undone.png"}
+  ]
+}

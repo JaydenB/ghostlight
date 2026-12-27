@@ -14,12 +14,18 @@ class PanelRegistry {
 public:
     using Factory = std::function<std::unique_ptr<Panel>()>;
 
+    // Where a panel docks in the default layout (the mockup's Flare workspace).
+    enum class Area { Main, Bottom, Middle, Right };
+
     struct Entry {
         std::string id;
         Factory make;
+        Area area = Area::Main;
     };
 
-    void add(std::string id, Factory make) { entries_.push_back({std::move(id), std::move(make)}); }
+    void add(std::string id, Factory make, Area area = Area::Main) {
+        entries_.push_back({std::move(id), std::move(make), area});
+    }
     const std::vector<Entry>& entries() const { return entries_; }
 
 private:

@@ -1,36 +1,64 @@
 #pragma once
 
+#include "gl/design/flare_context.h"
+#include "gl/design/lens_edit.h"
 #include "gl/design/lens_snapshot.h"
+#include "gl/design/session.h"
 
 #include <any>
 #include <functional>
-#include <utility>
+#include <memory>
+#include <string>
 
 namespace gl {
+
+class CommandRegistry;
+class AppServices;
+
+// Everything a panel's job may read. All of it is immutable or a copy.
+struct JobInputs {
+    LensPtr lens;
+    design::Session session;
+    std::shared_ptr<const design::FlareContext> flare;  // null until the first render
+};
 
 // Work a panel hands to a worker thread. It must own copies of everything it
 // reads: never `this`, a pointer or a reference to panel state.
 using Job = std::function<std::any()>;
 
-// What the app gives a panel while it draws.
+// What the app gives a panel while it draws. UI thread only.
 class PanelContext {
 public:
+    virtual ~PanelContext() = default;
+
+    // The lens now, or null when none is open.
+    virtual LensPtr lens() const = 0;
+    virtual design::Session& session() = 0;
+    virtual CommandRegistry& commands() = 0;
+    virtual AppServices& services() = 0;
+
+    // One undo step. False if the edit was refused.
+    virtual bool edit(const std::string& label, const design::LensDelta& delta) = 0;
+    // A drag is one undo step. Each update replaces the previous one.
+    virtual void beginGesture(const std::string& label) = 0;
+    virtual bool updateGesture(const design::LensDelta& delta) = 0;
+    virtual void endGesture(bool commit) = 0;
+
     // Ask for the panel's job to run again, e.g. after a setting changed.
-    void recompute() { recomputeRequested_ = true; }
+    virtual void recompute() = 0;
+
+    // Names a screen rectangle this frame (e.g. "light"), so --script can aim
+    // mouse input at it. Pixels.
+    virtual void markRegion(const char* name, float x, float y, float w, float h) = 0;
 
     // The last finished result, or null if none yet or of another type.
     template <class T>
     const T* resultAs() const {
-        return std::any_cast<T>(&result_);
+        return std::any_cast<T>(&result());
     }
 
-    // App side.
-    bool takeRecomputeRequest() { return std::exchange(recomputeRequested_, false); }
-    void setResult(std::any result) { result_ = std::move(result); }
-
-private:
-    std::any result_;
-    bool recomputeRequested_ = false;
+protected:
+    virtual const std::any& result() const = 0;
 };
 
 // One dockable panel. Each lives in its own folder under panels/.
@@ -40,10 +68,11 @@ struct Panel {
     // Window title, also the panel's identity in saved layouts.
     virtual const char* title() const = 0;
 
-    // UI thread, when the lens or a setting changes. Copy what the job needs.
-    // The returned function runs on a worker thread. Empty = nothing to compute.
-    virtual Job job(LensPtr lens) const {
-        (void)lens;
+    // UI thread, when the lens, the session, the flare context or a setting
+    // changes. Copy what the job needs. The returned function runs on a worker
+    // thread. Empty = nothing to compute.
+    virtual Job job(const JobInputs& in) const {
+        (void)in;
         return {};
     }
 

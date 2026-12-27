@@ -1,0 +1,29 @@
+{
+  "steps": [
+    {"wait": "settled"},
+    {"cmd": "ghost.pick", "args": {"rank": 0}},
+    {"wait": "settled"},
+    {"screenshot": "out/ghost_drag_0_before.png"},
+    {"expect": {"undo_steps": 0}},
+
+    {"mouse": {"panel": "Source Flare", "region": "picked_ghost", "pos": [0.5, 0.5], "action": "down"}},
+    {"mouse": {"offset": [12, -6], "action": "move", "frames": 3}},
+    {"mouse": {"offset": [12, -6], "action": "move", "frames": 3}},
+    {"mouse": {"offset": [12, -6], "action": "move", "frames": 3}},
+    {"mouse": {"offset": [12, -6], "action": "move", "frames": 3}},
+    {"mouse": {"offset": [12, -6], "action": "move", "frames": 3}},
+    {"mouse": {"offset": [12, -6], "action": "move", "frames": 3}},
+    {"mouse": {"offset": [12, -6], "action": "move", "frames": 3}},
+    {"mouse": {"offset": [12, -6], "action": "move", "frames": 20}},
+    {"screenshot": "out/ghost_drag_1_during.png"},
+    {"mouse": {"action": "up"}},
+    {"wait": "settled"},
+    {"screenshot": "out/ghost_drag_2_after.png"},
+    {"expect": {"undo_steps": 1}},
+
+    {"key": "Ctrl+Z"},
+    {"wait": "settled"},
+    {"expect": {"undo_steps": 0}},
+    {"screenshot": "out/ghost_drag_3_undone.png"}
+  ]
+}

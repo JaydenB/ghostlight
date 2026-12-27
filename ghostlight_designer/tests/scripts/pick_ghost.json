@@ -1,0 +1,15 @@
+{
+  "steps": [
+    {"wait": "settled"},
+    {"cmd": "ghost.pick", "args": {"rank": 0}},
+    {"wait": "settled"},
+    {"expect": {"picked": 1}},
+    {"screenshot": "out/pick_ghost_0.png"},
+    {"cmd": "ghost.pick", "args": {"rank": 2}},
+    {"wait": "settled"},
+    {"screenshot": "out/pick_ghost_2.png"},
+    {"cmd": "light.set", "args": {"x": 0.3, "y": 0.65}},
+    {"wait": "settled"},
+    {"screenshot": "out/pick_ghost_moved.png"}
+  ]
+}
