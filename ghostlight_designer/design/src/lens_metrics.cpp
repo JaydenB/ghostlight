@@ -76,7 +76,12 @@ double sag(const Surface& s, double h) {
 
 }  // namespace
 
-FocalLengths paraxialFocalLength(const OpticalSystem& lens, float lambdaNm) {
+// Focal length and entrance pupil measure the surfaces alone: an image mask
+// (front dirt, a drawn iris) counts as its clear circle, so a dark pixel on
+// the axis can't zero them. The blur below keeps the real lens.
+FocalLengths paraxialFocalLength(const OpticalSystem& lens_in, float lambdaNm) {
+    OpticalSystem scratch;
+    const OpticalSystem& lens = surfaces_only(lens_in, scratch);
     FocalLengths f;
     if (lens.surfaces.empty()) return f;
     // A ray parallel to the axis at a small height; its exit slope gives f.
@@ -174,7 +179,9 @@ double backFocus(const OpticalSystem& lens) {
     return lens.surfaces.empty() ? 0.0 : -static_cast<double>(lens.surfaces.back().z);
 }
 
-double entrancePupilRadius(const OpticalSystem& lens) {
+double entrancePupilRadius(const OpticalSystem& lens_in) {
+    OpticalSystem scratch;
+    const OpticalSystem& lens = surfaces_only(lens_in, scratch);
     const auto stop = std::find_if(lens.surfaces.begin(), lens.surfaces.end(),
                                    [](const Surface& s) { return s.is_stop; });
     if (stop == lens.surfaces.end() || !(stop->semi_aperture > 0.0f)) return 0.0;

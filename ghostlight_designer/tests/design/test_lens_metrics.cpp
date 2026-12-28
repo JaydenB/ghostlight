@@ -3,6 +3,7 @@
 #include "gl/design/ghost_geometry.h"
 #include "gl/design/lens_document.h"
 #include "gl/design/lens_metrics.h"
+#include "gl/design/lens_overrides.h"
 #include "test_lenses.h"
 
 #include "lens_calibration.h"
@@ -95,4 +96,26 @@ TEST_CASE("Helios 44 is f/2 with its back focus behind the last vertex") {
     CHECK(backFocus(sys) < lensLength(sys));
     CHECK(entrancePupilRadius(sys) ==
           doctest::Approx(paraxialFocalLength(sys).y / 4.0).epsilon(0.05));
+}
+
+TEST_CASE("A front texture with a dark centre doesn't change focal length or f-number") {
+    const auto helios = load(gl::test::helios());
+    // White with a black pixel on the axis: the ray every probe starts with.
+    ApertureImage dirt;
+    dirt.width = dirt.height = 33;
+    dirt.pixels.assign(33 * 33, 1.0f);
+    dirt.pixels[16 * 33 + 16] = 0.0f;
+    LensOverrides o;
+    o.texturePath = "dirt.png";
+    const OpticalSystem dirty = applyLensOverrides(helios, o, &dirt);
+    REQUIRE(dirty.surfaces.front().aperture_shape == APERTURE_IMAGE);
+
+    const auto clean = paraxialFocalLength(helios);
+    const auto f = paraxialFocalLength(dirty);
+    REQUIRE(f.ok);
+    CHECK(f.x == clean.x);
+    CHECK(f.y == clean.y);
+    CHECK(entrancePupilRadius(dirty) == entrancePupilRadius(helios));
+    CHECK(fNumber(dirty) == fNumber(helios));
+    CHECK(fNumber(dirty) > 1.0);
 }
