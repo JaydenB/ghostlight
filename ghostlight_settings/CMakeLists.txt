@@ -30,6 +30,7 @@ add_custom_command(
 add_library(ghostlight_settings STATIC
     src/bindings.cpp
     src/flare_config.cpp
+    src/lens_overrides.cpp
     src/quality.cpp
     src/registry.cpp
     src/settings_json.cpp

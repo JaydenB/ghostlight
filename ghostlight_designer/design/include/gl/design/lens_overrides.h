@@ -3,6 +3,8 @@
 #include "gl/design/lens_snapshot.h"
 #include "gl/design/system_settings.h"
 
+#include "ghostlight/settings/lens_overrides.h"
+
 #include <memory>
 
 struct ApertureImage;
@@ -14,15 +16,13 @@ namespace gl::design {
 // the cost card and the solver all see the same f-stop and blades; the .lens
 // file and the editors keep the lens's own values.
 
-// The f-number the lens has as authored (its widest).
+// The f-number the lens has as authored (its widest), set by its iris alone:
+// the scale the f-stop override works from.
 double widestFNumber(const OpticalSystem& system);
 
-// `system` with the overrides applied:
-// - f-stop scales the stop's clear radius (and an image stop's size) by the
-//   f-number ratio; it only stops down, never past the lens's widest.
-// - blades (3 or more = polygon, 0 = round), rotation and blade curvature
-//   set the stop's shape.
-// - `texture`, if given, goes on the front surface as an image aperture.
+// `system` with the overrides applied, by ghostlight_settings' shared
+// applyLensOverrides (what each override means is described there), from
+// this lens's widestFNumber.
 OpticalSystem applyLensOverrides(const OpticalSystem& system, const LensOverrides& overrides,
                                  const ApertureImage* texture = nullptr);
 

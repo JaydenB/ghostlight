@@ -13,6 +13,7 @@ add_executable(design_tests
     design/test_lens_json.cpp
     design/test_lens_structure.cpp
     design/test_lens_metrics.cpp
+    design/test_lens_override_golden.cpp
     design/test_lens_overrides.cpp
     design/test_lens_shape.cpp
     design/test_math_expr.cpp

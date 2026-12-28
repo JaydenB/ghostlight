@@ -1,0 +1,1518 @@
+{
+ "DoubleGauss.lens": {
+  "cases": {
+   "everything": {
+    "front": {
+     "aperture_blades": 0,
+     "aperture_curvature": 0.0,
+     "aperture_rotation_rad": 0.0,
+     "aperture_semi_diameter": 9.0,
+     "aperture_shape": 2,
+     "semi_aperture": 33.0
+    },
+    "front_image_semi_diameter": 9.0,
+    "stop": {
+     "aperture_blades": 7,
+     "aperture_curvature": 0.30000001192092896,
+     "aperture_rotation_rad": 0.3490658402442932,
+     "aperture_semi_diameter": 0.0,
+     "aperture_shape": 1,
+     "semi_aperture": 5.0
+    }
+   },
+   "shape_7": {
+    "front": {
+     "aperture_blades": 0,
+     "aperture_curvature": 0.0,
+     "aperture_rotation_rad": 0.0,
+     "aperture_semi_diameter": 0.0,
+     "aperture_shape": 0,
+     "semi_aperture": 33.0
+    },
+    "stop": {
+     "aperture_blades": 7,
+     "aperture_curvature": 0.30000001192092896,
+     "aperture_rotation_rad": 0.3490658402442932,
+     "aperture_semi_diameter": 0.0,
+     "aperture_shape": 1,
+     "semi_aperture": 10.0
+    }
+   },
+   "shape_round": {
+    "front": {
+     "aperture_blades": 0,
+     "aperture_curvature": 0.0,
+     "aperture_rotation_rad": 0.0,
+     "aperture_semi_diameter": 0.0,
+     "aperture_shape": 0,
+     "semi_aperture": 33.0
+    },
+    "stop": {
+     "aperture_blades": 0,
+     "aperture_curvature": 0.0,
+     "aperture_rotation_rad": 0.0,
+     "aperture_semi_diameter": 0.0,
+     "aperture_shape": 0,
+     "semi_aperture": 10.0
+    }
+   },
+   "stop_down": {
+    "front": {
+     "aperture_blades": 0,
+     "aperture_curvature": 0.0,
+     "aperture_rotation_rad": 0.0,
+     "aperture_semi_diameter": 0.0,
+     "aperture_shape": 0,
+     "semi_aperture": 33.0
+    },
+    "stop": {
+     "aperture_blades": 0,
+     "aperture_curvature": 0.0,
+     "aperture_rotation_rad": 0.0,
+     "aperture_semi_diameter": 0.0,
+     "aperture_shape": 0,
+     "semi_aperture": 5.0
+    }
+   },
+   "texture": {
+    "front": {
+     "aperture_blades": 0,
+     "aperture_curvature": 0.0,
+     "aperture_rotation_rad": 0.0,
+     "aperture_semi_diameter": 33.0,
+     "aperture_shape": 2,
+     "semi_aperture": 33.0
+    },
+    "front_image_semi_diameter": 33.0,
+    "stop": {
+     "aperture_blades": 0,
+     "aperture_curvature": 0.0,
+     "aperture_rotation_rad": 0.0,
+     "aperture_semi_diameter": 0.0,
+     "aperture_shape": 0,
+     "semi_aperture": 10.0
+    }
+   },
+   "too_wide": {
+    "front": {
+     "aperture_blades": 0,
+     "aperture_curvature": 0.0,
+     "aperture_rotation_rad": 0.0,
+     "aperture_semi_diameter": 0.0,
+     "aperture_shape": 0,
+     "semi_aperture": 33.0
+    },
+    "stop": {
+     "aperture_blades": 0,
+     "aperture_curvature": 0.0,
+     "aperture_rotation_rad": 0.0,
+     "aperture_semi_diameter": 0.0,
+     "aperture_shape": 0,
+     "semi_aperture": 10.0
+    }
+   }
+  },
+  "f_number_core": 3.1441407203674316,
+  "f_number_designer": 3.149436645712552
+ },
+ "Helios44.lens": {
+  "cases": {
+   "everything": {
+    "front": {
+     "aperture_blades": 0,
+     "aperture_curvature": 0.0,
+     "aperture_rotation_rad": 0.0,
+     "aperture_semi_diameter": 9.0,
+     "aperture_shape": 2,
+     "semi_aperture": 14.75
+    },
+    "front_image_semi_diameter": 9.0,
+    "stop": {
+     "aperture_blades": 7,
+     "aperture_curvature": 0.30000001192092896,
+     "aperture_rotation_rad": 0.3490658402442932,
+     "aperture_semi_diameter": 0.0,
+     "aperture_shape": 1,
+     "semi_aperture": 4.849999904632568
+    }
+   },
+   "shape_7": {
+    "front": {
+     "aperture_blades": 0,
+     "aperture_curvature": 0.0,
+     "aperture_rotation_rad": 0.0,
+     "aperture_semi_diameter": 0.0,
+     "aperture_shape": 0,
+     "semi_aperture": 14.75
+    },
+    "stop": {
+     "aperture_blades": 7,
+     "aperture_curvature": 0.30000001192092896,
+     "aperture_rotation_rad": 0.3490658402442932,
+     "aperture_semi_diameter": 0.0,
+     "aperture_shape": 1,
+     "semi_aperture": 9.699999809265137
+    }
+   },
+   "shape_round": {
+    "front": {
+     "aperture_blades": 0,
+     "aperture_curvature": 0.0,
+     "aperture_rotation_rad": 0.0,
+     "aperture_semi_diameter": 0.0,
+     "aperture_shape": 0,
+     "semi_aperture": 14.75
+    },
+    "stop": {
+     "aperture_blades": 0,
+     "aperture_curvature": 0.0,
+     "aperture_rotation_rad": 0.0,
+     "aperture_semi_diameter": 0.0,
+     "aperture_shape": 0,
+     "semi_aperture": 9.699999809265137
+    }
+   },
+   "stop_down": {
+    "front": {
+     "aperture_blades": 0,
+     "aperture_curvature": 0.0,
+     "aperture_rotation_rad": 0.0,
+     "aperture_semi_diameter": 0.0,
+     "aperture_shape": 0,
+     "semi_aperture": 14.75
+    },
+    "stop": {
+     "aperture_blades": 0,
+     "aperture_curvature": 0.0,
+     "aperture_rotation_rad": 0.0,
+     "aperture_semi_diameter": 0.0,
+     "aperture_shape": 0,
+     "semi_aperture": 4.849999904632568
+    }
+   },
+   "texture": {
+    "front": {
+     "aperture_blades": 0,
+     "aperture_curvature": 0.0,
+     "aperture_rotation_rad": 0.0,
+     "aperture_semi_diameter": 14.75,
+     "aperture_shape": 2,
+     "semi_aperture": 14.75
+    },
+    "front_image_semi_diameter": 14.75,
+    "stop": {
+     "aperture_blades": 0,
+     "aperture_curvature": 0.0,
+     "aperture_rotation_rad": 0.0,
+     "aperture_semi_diameter": 0.0,
+     "aperture_shape": 0,
+     "semi_aperture": 9.699999809265137
+    }
+   },
+   "too_wide": {
+    "front": {
+     "aperture_blades": 0,
+     "aperture_curvature": 0.0,
+     "aperture_rotation_rad": 0.0,
+     "aperture_semi_diameter": 0.0,
+     "aperture_shape": 0,
+     "semi_aperture": 14.75
+    },
+    "stop": {
+     "aperture_blades": 0,
+     "aperture_curvature": 0.0,
+     "aperture_rotation_rad": 0.0,
+     "aperture_semi_diameter": 0.0,
+     "aperture_shape": 0,
+     "semi_aperture": 9.699999809265137
+    }
+   }
+  },
+  "f_number_core": 2.041076421737671,
+  "f_number_designer": 2.0011450808723588
+ },
+ "anamorphic/AtlasLensCo_40mm_F3.0_1.5x_US12379576B2_Table1.lens": {
+  "cases": {
+   "everything": {
+    "front": {
+     "aperture_blades": 0,
+     "aperture_curvature": 0.0,
+     "aperture_rotation_rad": 0.0,
+     "aperture_semi_diameter": 9.0,
+     "aperture_shape": 2,
+     "semi_aperture": 29.0
+    },
+    "front_image_semi_diameter": 9.0,
+    "stop": {
+     "aperture_blades": 7,
+     "aperture_curvature": 0.30000001192092896,
+     "aperture_rotation_rad": 0.3490658402442932,
+     "aperture_semi_diameter": 0.0,
+     "aperture_shape": 1,
+     "semi_aperture": 2.5
+    }
+   },
+   "shape_7": {
+    "front": {
+     "aperture_blades": 0,
+     "aperture_curvature": 0.0,
+     "aperture_rotation_rad": 0.0,
+     "aperture_semi_diameter": 0.0,
+     "aperture_shape": 0,
+     "semi_aperture": 29.0
+    },
+    "stop": {
+     "aperture_blades": 7,
+     "aperture_curvature": 0.30000001192092896,
+     "aperture_rotation_rad": 0.3490658402442932,
+     "aperture_semi_diameter": 0.0,
+     "aperture_shape": 1,
+     "semi_aperture": 5.0
+    }
+   },
+   "shape_round": {
+    "front": {
+     "aperture_blades": 0,
+     "aperture_curvature": 0.0,
+     "aperture_rotation_rad": 0.0,
+     "aperture_semi_diameter": 0.0,
+     "aperture_shape": 0,
+     "semi_aperture": 29.0
+    },
+    "stop": {
+     "aperture_blades": 0,
+     "aperture_curvature": 0.0,
+     "aperture_rotation_rad": 0.0,
+     "aperture_semi_diameter": 0.0,
+     "aperture_shape": 0,
+     "semi_aperture": 5.0
+    }
+   },
+   "stop_down": {
+    "front": {
+     "aperture_blades": 0,
+     "aperture_curvature": 0.0,
+     "aperture_rotation_rad": 0.0,
+     "aperture_semi_diameter": 0.0,
+     "aperture_shape": 0,
+     "semi_aperture": 29.0
+    },
+    "stop": {
+     "aperture_blades": 0,
+     "aperture_curvature": 0.0,
+     "aperture_rotation_rad": 0.0,
+     "aperture_semi_diameter": 0.0,
+     "aperture_shape": 0,
+     "semi_aperture": 2.5
+    }
+   },
+   "texture": {
+    "front": {
+     "aperture_blades": 0,
+     "aperture_curvature": 0.0,
+     "aperture_rotation_rad": 0.0,
+     "aperture_semi_diameter": 29.0,
+     "aperture_shape": 2,
+     "semi_aperture": 29.0
+    },
+    "front_image_semi_diameter": 29.0,
+    "stop": {
+     "aperture_blades": 0,
+     "aperture_curvature": 0.0,
+     "aperture_rotation_rad": 0.0,
+     "aperture_semi_diameter": 0.0,
+     "aperture_shape": 0,
+     "semi_aperture": 5.0
+    }
+   },
+   "too_wide": {
+    "front": {
+     "aperture_blades": 0,
+     "aperture_curvature": 0.0,
+     "aperture_rotation_rad": 0.0,
+     "aperture_semi_diameter": 0.0,
+     "aperture_shape": 0,
+     "semi_aperture": 29.0
+    },
+    "stop": {
+     "aperture_blades": 0,
+     "aperture_curvature": 0.0,
+     "aperture_rotation_rad": 0.0,
+     "aperture_semi_diameter": 0.0,
+     "aperture_shape": 0,
+     "semi_aperture": 5.0
+    }
+   }
+  },
+  "f_number_core": 3.034611225128174,
+  "f_number_designer": 3.0382862903693604
+ },
+ "anamorphic/AtlasLensCo_40mm_F3.5_1.5x_US20240053589A1_Table2_InfFocus.lens": {
+  "cases": {
+   "everything": {
+    "front": {
+     "aperture_blades": 0,
+     "aperture_curvature": 0.0,
+     "aperture_rotation_rad": 0.0,
+     "aperture_semi_diameter": 9.0,
+     "aperture_shape": 2,
+     "semi_aperture": 28.0
+    },
+    "front_image_semi_diameter": 9.0,
+    "stop": {
+     "aperture_blades": 7,
+     "aperture_curvature": 0.30000001192092896,
+     "aperture_rotation_rad": 0.3490658402442932,
+     "aperture_semi_diameter": 0.0,
+     "aperture_shape": 1,
+     "semi_aperture": 2.5
+    }
+   },
+   "shape_7": {
+    "front": {
+     "aperture_blades": 0,
+     "aperture_curvature": 0.0,
+     "aperture_rotation_rad": 0.0,
+     "aperture_semi_diameter": 0.0,
+     "aperture_shape": 0,
+     "semi_aperture": 28.0
+    },
+    "stop": {
+     "aperture_blades": 7,
+     "aperture_curvature": 0.30000001192092896,
+     "aperture_rotation_rad": 0.3490658402442932,
+     "aperture_semi_diameter": 0.0,
+     "aperture_shape": 1,
+     "semi_aperture": 5.0
+    }
+   },
+   "shape_round": {
+    "front": {
+     "aperture_blades": 0,
+     "aperture_curvature": 0.0,
+     "aperture_rotation_rad": 0.0,
+     "aperture_semi_diameter": 0.0,
+     "aperture_shape": 0,
+     "semi_aperture": 28.0
+    },
+    "stop": {
+     "aperture_blades": 0,
+     "aperture_curvature": 0.0,
+     "aperture_rotation_rad": 0.0,
+     "aperture_semi_diameter": 0.0,
+     "aperture_shape": 0,
+     "semi_aperture": 5.0
+    }
+   },
+   "stop_down": {
+    "front": {
+     "aperture_blades": 0,
+     "aperture_curvature": 0.0,
+     "aperture_rotation_rad": 0.0,
+     "aperture_semi_diameter": 0.0,
+     "aperture_shape": 0,
+     "semi_aperture": 28.0
+    },
+    "stop": {
+     "aperture_blades": 0,
+     "aperture_curvature": 0.0,
+     "aperture_rotation_rad": 0.0,
+     "aperture_semi_diameter": 0.0,
+     "aperture_shape": 0,
+     "semi_aperture": 2.5
+    }
+   },
+   "texture": {
+    "front": {
+     "aperture_blades": 0,
+     "aperture_curvature": 0.0,
+     "aperture_rotation_rad": 0.0,
+     "aperture_semi_diameter": 28.0,
+     "aperture_shape": 2,
+     "semi_aperture": 28.0
+    },
+    "front_image_semi_diameter": 28.0,
+    "stop": {
+     "aperture_blades": 0,
+     "aperture_curvature": 0.0,
+     "aperture_rotation_rad": 0.0,
+     "aperture_semi_diameter": 0.0,
+     "aperture_shape": 0,
+     "semi_aperture": 5.0
+    }
+   },
+   "too_wide": {
+    "front": {
+     "aperture_blades": 0,
+     "aperture_curvature": 0.0,
+     "aperture_rotation_rad": 0.0,
+     "aperture_semi_diameter": 0.0,
+     "aperture_shape": 0,
+     "semi_aperture": 28.0
+    },
+    "stop": {
+     "aperture_blades": 0,
+     "aperture_curvature": 0.0,
+     "aperture_rotation_rad": 0.0,
+     "aperture_semi_diameter": 0.0,
+     "aperture_shape": 0,
+     "semi_aperture": 5.0
+    }
+   }
+  },
+  "f_number_core": 3.550435781478882,
+  "f_number_designer": 3.536004055914876
+ },
+ "anamorphic/Cooke_50mm_F3_2x_US9341827B2.lens": {
+  "cases": {
+   "everything": {
+    "front": {
+     "aperture_blades": 0,
+     "aperture_curvature": 0.0,
+     "aperture_rotation_rad": 0.0,
+     "aperture_semi_diameter": 9.0,
+     "aperture_shape": 2,
+     "semi_aperture": 44.810001373291016
+    },
+    "front_image_semi_diameter": 9.0,
+    "stop": {
+     "aperture_blades": 7,
+     "aperture_curvature": 0.30000001192092896,
+     "aperture_rotation_rad": 0.3490658402442932,
+     "aperture_semi_diameter": 0.0,
+     "aperture_shape": 1,
+     "semi_aperture": 3.755000114440918
+    }
+   },
+   "shape_7": {
+    "front": {
+     "aperture_blades": 0,
+     "aperture_curvature": 0.0,
+     "aperture_rotation_rad": 0.0,
+     "aperture_semi_diameter": 0.0,
+     "aperture_shape": 0,
+     "semi_aperture": 44.810001373291016
+    },
+    "stop": {
+     "aperture_blades": 7,
+     "aperture_curvature": 0.30000001192092896,
+     "aperture_rotation_rad": 0.3490658402442932,
+     "aperture_semi_diameter": 0.0,
+     "aperture_shape": 1,
+     "semi_aperture": 7.510000228881836
+    }
+   },
+   "shape_round": {
+    "front": {
+     "aperture_blades": 0,
+     "aperture_curvature": 0.0,
+     "aperture_rotation_rad": 0.0,
+     "aperture_semi_diameter": 0.0,
+     "aperture_shape": 0,
+     "semi_aperture": 44.810001373291016
+    },
+    "stop": {
+     "aperture_blades": 0,
+     "aperture_curvature": 0.0,
+     "aperture_rotation_rad": 0.0,
+     "aperture_semi_diameter": 0.0,
+     "aperture_shape": 0,
+     "semi_aperture": 7.510000228881836
+    }
+   },
+   "stop_down": {
+    "front": {
+     "aperture_blades": 0,
+     "aperture_curvature": 0.0,
+     "aperture_rotation_rad": 0.0,
+     "aperture_semi_diameter": 0.0,
+     "aperture_shape": 0,
+     "semi_aperture": 44.810001373291016
+    },
+    "stop": {
+     "aperture_blades": 0,
+     "aperture_curvature": 0.0,
+     "aperture_rotation_rad": 0.0,
+     "aperture_semi_diameter": 0.0,
+     "aperture_shape": 0,
+     "semi_aperture": 3.755000114440918
+    }
+   },
+   "texture": {
+    "front": {
+     "aperture_blades": 0,
+     "aperture_curvature": 0.0,
+     "aperture_rotation_rad": 0.0,
+     "aperture_semi_diameter": 44.810001373291016,
+     "aperture_shape": 2,
+     "semi_aperture": 44.810001373291016
+    },
+    "front_image_semi_diameter": 44.810001373291016,
+    "stop": {
+     "aperture_blades": 0,
+     "aperture_curvature": 0.0,
+     "aperture_rotation_rad": 0.0,
+     "aperture_semi_diameter": 0.0,
+     "aperture_shape": 0,
+     "semi_aperture": 7.510000228881836
+    }
+   },
+   "too_wide": {
+    "front": {
+     "aperture_blades": 0,
+     "aperture_curvature": 0.0,
+     "aperture_rotation_rad": 0.0,
+     "aperture_semi_diameter": 0.0,
+     "aperture_shape": 0,
+     "semi_aperture": 44.810001373291016
+    },
+    "stop": {
+     "aperture_blades": 0,
+     "aperture_curvature": 0.0,
+     "aperture_rotation_rad": 0.0,
+     "aperture_semi_diameter": 0.0,
+     "aperture_shape": 0,
+     "semi_aperture": 7.510000228881836
+    }
+   }
+  },
+  "f_number_core": 3.1464052200317383,
+  "f_number_designer": 2.65205585696592
+ },
+ "anamorphic/Sirui_24mm_F1.8_1.33x_US10969568B1.lens": {
+  "cases": {
+   "everything": {
+    "front": {
+     "aperture_blades": 0,
+     "aperture_curvature": 0.0,
+     "aperture_rotation_rad": 0.0,
+     "aperture_semi_diameter": 9.0,
+     "aperture_shape": 2,
+     "semi_aperture": 23.0
+    },
+    "front_image_semi_diameter": 9.0,
+    "stop": {
+     "aperture_blades": 7,
+     "aperture_curvature": 0.30000001192092896,
+     "aperture_rotation_rad": 0.3490658402442932,
+     "aperture_semi_diameter": 0.0,
+     "aperture_shape": 1,
+     "semi_aperture": 2.499999761581421
+    }
+   },
+   "shape_7": {
+    "front": {
+     "aperture_blades": 0,
+     "aperture_curvature": 0.0,
+     "aperture_rotation_rad": 0.0,
+     "aperture_semi_diameter": 0.0,
+     "aperture_shape": 0,
+     "semi_aperture": 23.0
+    },
+    "stop": {
+     "aperture_blades": 7,
+     "aperture_curvature": 0.30000001192092896,
+     "aperture_rotation_rad": 0.3490658402442932,
+     "aperture_semi_diameter": 0.0,
+     "aperture_shape": 1,
+     "semi_aperture": 5.0
+    }
+   },
+   "shape_round": {
+    "front": {
+     "aperture_blades": 0,
+     "aperture_curvature": 0.0,
+     "aperture_rotation_rad": 0.0,
+     "aperture_semi_diameter": 0.0,
+     "aperture_shape": 0,
+     "semi_aperture": 23.0
+    },
+    "stop": {
+     "aperture_blades": 0,
+     "aperture_curvature": 0.0,
+     "aperture_rotation_rad": 0.0,
+     "aperture_semi_diameter": 0.0,
+     "aperture_shape": 0,
+     "semi_aperture": 5.0
+    }
+   },
+   "stop_down": {
+    "front": {
+     "aperture_blades": 0,
+     "aperture_curvature": 0.0,
+     "aperture_rotation_rad": 0.0,
+     "aperture_semi_diameter": 0.0,
+     "aperture_shape": 0,
+     "semi_aperture": 23.0
+    },
+    "stop": {
+     "aperture_blades": 0,
+     "aperture_curvature": 0.0,
+     "aperture_rotation_rad": 0.0,
+     "aperture_semi_diameter": 0.0,
+     "aperture_shape": 0,
+     "semi_aperture": 2.499999761581421
+    }
+   },
+   "texture": {
+    "front": {
+     "aperture_blades": 0,
+     "aperture_curvature": 0.0,
+     "aperture_rotation_rad": 0.0,
+     "aperture_semi_diameter": 23.0,
+     "aperture_shape": 2,
+     "semi_aperture": 23.0
+    },
+    "front_image_semi_diameter": 23.0,
+    "stop": {
+     "aperture_blades": 0,
+     "aperture_curvature": 0.0,
+     "aperture_rotation_rad": 0.0,
+     "aperture_semi_diameter": 0.0,
+     "aperture_shape": 0,
+     "semi_aperture": 5.0
+    }
+   },
+   "too_wide": {
+    "front": {
+     "aperture_blades": 0,
+     "aperture_curvature": 0.0,
+     "aperture_rotation_rad": 0.0,
+     "aperture_semi_diameter": 0.0,
+     "aperture_shape": 0,
+     "semi_aperture": 23.0
+    },
+    "stop": {
+     "aperture_blades": 0,
+     "aperture_curvature": 0.0,
+     "aperture_rotation_rad": 0.0,
+     "aperture_semi_diameter": 0.0,
+     "aperture_shape": 0,
+     "semi_aperture": 5.0
+    }
+   }
+  },
+  "f_number_core": 2.586482524871826,
+  "f_number_designer": 2.590125919370509
+ },
+ "anamorphic/Sirui_75mm_F1.8_1.33x_EP3936919NWA1.lens": {
+  "cases": {
+   "everything": {
+    "front": {
+     "aperture_blades": 0,
+     "aperture_curvature": 0.0,
+     "aperture_rotation_rad": 0.0,
+     "aperture_semi_diameter": 9.0,
+     "aperture_shape": 2,
+     "semi_aperture": 25.0
+    },
+    "front_image_semi_diameter": 9.0,
+    "stop": {
+     "aperture_blades": 7,
+     "aperture_curvature": 0.30000001192092896,
+     "aperture_rotation_rad": 0.3490658402442932,
+     "aperture_semi_diameter": 0.0,
+     "aperture_shape": 1,
+     "semi_aperture": 2.499999761581421
+    }
+   },
+   "shape_7": {
+    "front": {
+     "aperture_blades": 0,
+     "aperture_curvature": 0.0,
+     "aperture_rotation_rad": 0.0,
+     "aperture_semi_diameter": 0.0,
+     "aperture_shape": 0,
+     "semi_aperture": 25.0
+    },
+    "stop": {
+     "aperture_blades": 7,
+     "aperture_curvature": 0.30000001192092896,
+     "aperture_rotation_rad": 0.3490658402442932,
+     "aperture_semi_diameter": 0.0,
+     "aperture_shape": 1,
+     "semi_aperture": 5.0
+    }
+   },
+   "shape_round": {
+    "front": {
+     "aperture_blades": 0,
+     "aperture_curvature": 0.0,
+     "aperture_rotation_rad": 0.0,
+     "aperture_semi_diameter": 0.0,
+     "aperture_shape": 0,
+     "semi_aperture": 25.0
+    },
+    "stop": {
+     "aperture_blades": 0,
+     "aperture_curvature": 0.0,
+     "aperture_rotation_rad": 0.0,
+     "aperture_semi_diameter": 0.0,
+     "aperture_shape": 0,
+     "semi_aperture": 5.0
+    }
+   },
+   "stop_down": {
+    "front": {
+     "aperture_blades": 0,
+     "aperture_curvature": 0.0,
+     "aperture_rotation_rad": 0.0,
+     "aperture_semi_diameter": 0.0,
+     "aperture_shape": 0,
+     "semi_aperture": 25.0
+    },
+    "stop": {
+     "aperture_blades": 0,
+     "aperture_curvature": 0.0,
+     "aperture_rotation_rad": 0.0,
+     "aperture_semi_diameter": 0.0,
+     "aperture_shape": 0,
+     "semi_aperture": 2.499999761581421
+    }
+   },
+   "texture": {
+    "front": {
+     "aperture_blades": 0,
+     "aperture_curvature": 0.0,
+     "aperture_rotation_rad": 0.0,
+     "aperture_semi_diameter": 25.0,
+     "aperture_shape": 2,
+     "semi_aperture": 25.0
+    },
+    "front_image_semi_diameter": 25.0,
+    "stop": {
+     "aperture_blades": 0,
+     "aperture_curvature": 0.0,
+     "aperture_rotation_rad": 0.0,
+     "aperture_semi_diameter": 0.0,
+     "aperture_shape": 0,
+     "semi_aperture": 5.0
+    }
+   },
+   "too_wide": {
+    "front": {
+     "aperture_blades": 0,
+     "aperture_curvature": 0.0,
+     "aperture_rotation_rad": 0.0,
+     "aperture_semi_diameter": 0.0,
+     "aperture_shape": 0,
+     "semi_aperture": 25.0
+    },
+    "stop": {
+     "aperture_blades": 0,
+     "aperture_curvature": 0.0,
+     "aperture_rotation_rad": 0.0,
+     "aperture_semi_diameter": 0.0,
+     "aperture_shape": 0,
+     "semi_aperture": 5.0
+    }
+   }
+  },
+  "f_number_core": 5.159801959991455,
+  "f_number_designer": 5.138594924177728
+ },
+ "anamorphic/Sirui_Venus_50mm_T2.9_1.6X_US20220196995A1.lens": {
+  "cases": {
+   "everything": {
+    "front": {
+     "aperture_blades": 0,
+     "aperture_curvature": 0.0,
+     "aperture_rotation_rad": 0.0,
+     "aperture_semi_diameter": 9.0,
+     "aperture_shape": 2,
+     "semi_aperture": 31.0
+    },
+    "front_image_semi_diameter": 9.0,
+    "stop": {
+     "aperture_blades": 7,
+     "aperture_curvature": 0.30000001192092896,
+     "aperture_rotation_rad": 0.3490658402442932,
+     "aperture_semi_diameter": 0.0,
+     "aperture_shape": 1,
+     "semi_aperture": 3.0
+    }
+   },
+   "shape_7": {
+    "front": {
+     "aperture_blades": 0,
+     "aperture_curvature": 0.0,
+     "aperture_rotation_rad": 0.0,
+     "aperture_semi_diameter": 0.0,
+     "aperture_shape": 0,
+     "semi_aperture": 31.0
+    },
+    "stop": {
+     "aperture_blades": 7,
+     "aperture_curvature": 0.30000001192092896,
+     "aperture_rotation_rad": 0.3490658402442932,
+     "aperture_semi_diameter": 0.0,
+     "aperture_shape": 1,
+     "semi_aperture": 6.0
+    }
+   },
+   "shape_round": {
+    "front": {
+     "aperture_blades": 0,
+     "aperture_curvature": 0.0,
+     "aperture_rotation_rad": 0.0,
+     "aperture_semi_diameter": 0.0,
+     "aperture_shape": 0,
+     "semi_aperture": 31.0
+    },
+    "stop": {
+     "aperture_blades": 0,
+     "aperture_curvature": 0.0,
+     "aperture_rotation_rad": 0.0,
+     "aperture_semi_diameter": 0.0,
+     "aperture_shape": 0,
+     "semi_aperture": 6.0
+    }
+   },
+   "stop_down": {
+    "front": {
+     "aperture_blades": 0,
+     "aperture_curvature": 0.0,
+     "aperture_rotation_rad": 0.0,
+     "aperture_semi_diameter": 0.0,
+     "aperture_shape": 0,
+     "semi_aperture": 31.0
+    },
+    "stop": {
+     "aperture_blades": 10,
+     "aperture_curvature": 0.0,
+     "aperture_rotation_rad": 0.3141592741012573,
+     "aperture_semi_diameter": 0.0,
+     "aperture_shape": 1,
+     "semi_aperture": 3.0
+    }
+   },
+   "texture": {
+    "front": {
+     "aperture_blades": 0,
+     "aperture_curvature": 0.0,
+     "aperture_rotation_rad": 0.0,
+     "aperture_semi_diameter": 31.0,
+     "aperture_shape": 2,
+     "semi_aperture": 31.0
+    },
+    "front_image_semi_diameter": 31.0,
+    "stop": {
+     "aperture_blades": 10,
+     "aperture_curvature": 0.0,
+     "aperture_rotation_rad": 0.3141592741012573,
+     "aperture_semi_diameter": 0.0,
+     "aperture_shape": 1,
+     "semi_aperture": 6.0
+    }
+   },
+   "too_wide": {
+    "front": {
+     "aperture_blades": 0,
+     "aperture_curvature": 0.0,
+     "aperture_rotation_rad": 0.0,
+     "aperture_semi_diameter": 0.0,
+     "aperture_shape": 0,
+     "semi_aperture": 31.0
+    },
+    "stop": {
+     "aperture_blades": 10,
+     "aperture_curvature": 0.0,
+     "aperture_rotation_rad": 0.3141592741012573,
+     "aperture_semi_diameter": 0.0,
+     "aperture_shape": 1,
+     "semi_aperture": 6.0
+    }
+   }
+  },
+  "f_number_core": 2.8176462650299072,
+  "f_number_designer": 2.822863639617513
+ },
+ "experiments/Experimental_Helios44SphericalBlock_60mm_2x_DoubletsCounterRotatedDeAstigmatiser.lens": {
+  "cases": {
+   "everything": {
+    "front": {
+     "aperture_blades": 0,
+     "aperture_curvature": 0.0,
+     "aperture_rotation_rad": 0.0,
+     "aperture_semi_diameter": 9.0,
+     "aperture_shape": 2,
+     "semi_aperture": 13.0
+    },
+    "front_image_semi_diameter": 9.0,
+    "stop": {
+     "aperture_blades": 7,
+     "aperture_curvature": 0.30000001192092896,
+     "aperture_rotation_rad": 0.3490658402442932,
+     "aperture_semi_diameter": 0.0,
+     "aperture_shape": 1,
+     "semi_aperture": 4.849999904632568
+    }
+   },
+   "shape_7": {
+    "front": {
+     "aperture_blades": 0,
+     "aperture_curvature": 0.0,
+     "aperture_rotation_rad": 0.0,
+     "aperture_semi_diameter": 0.0,
+     "aperture_shape": 0,
+     "semi_aperture": 13.0
+    },
+    "stop": {
+     "aperture_blades": 7,
+     "aperture_curvature": 0.30000001192092896,
+     "aperture_rotation_rad": 0.3490658402442932,
+     "aperture_semi_diameter": 0.0,
+     "aperture_shape": 1,
+     "semi_aperture": 9.699999809265137
+    }
+   },
+   "shape_round": {
+    "front": {
+     "aperture_blades": 0,
+     "aperture_curvature": 0.0,
+     "aperture_rotation_rad": 0.0,
+     "aperture_semi_diameter": 0.0,
+     "aperture_shape": 0,
+     "semi_aperture": 13.0
+    },
+    "stop": {
+     "aperture_blades": 0,
+     "aperture_curvature": 0.0,
+     "aperture_rotation_rad": 0.0,
+     "aperture_semi_diameter": 0.0,
+     "aperture_shape": 0,
+     "semi_aperture": 9.699999809265137
+    }
+   },
+   "stop_down": {
+    "front": {
+     "aperture_blades": 0,
+     "aperture_curvature": 0.0,
+     "aperture_rotation_rad": 0.0,
+     "aperture_semi_diameter": 0.0,
+     "aperture_shape": 0,
+     "semi_aperture": 13.0
+    },
+    "stop": {
+     "aperture_blades": 0,
+     "aperture_curvature": 0.0,
+     "aperture_rotation_rad": 0.0,
+     "aperture_semi_diameter": 0.0,
+     "aperture_shape": 0,
+     "semi_aperture": 4.849999904632568
+    }
+   },
+   "texture": {
+    "front": {
+     "aperture_blades": 0,
+     "aperture_curvature": 0.0,
+     "aperture_rotation_rad": 0.0,
+     "aperture_semi_diameter": 13.0,
+     "aperture_shape": 2,
+     "semi_aperture": 13.0
+    },
+    "front_image_semi_diameter": 13.0,
+    "stop": {
+     "aperture_blades": 0,
+     "aperture_curvature": 0.0,
+     "aperture_rotation_rad": 0.0,
+     "aperture_semi_diameter": 0.0,
+     "aperture_shape": 0,
+     "semi_aperture": 9.699999809265137
+    }
+   },
+   "too_wide": {
+    "front": {
+     "aperture_blades": 0,
+     "aperture_curvature": 0.0,
+     "aperture_rotation_rad": 0.0,
+     "aperture_semi_diameter": 0.0,
+     "aperture_shape": 0,
+     "semi_aperture": 13.0
+    },
+    "stop": {
+     "aperture_blades": 0,
+     "aperture_curvature": 0.0,
+     "aperture_rotation_rad": 0.0,
+     "aperture_semi_diameter": 0.0,
+     "aperture_shape": 0,
+     "semi_aperture": 9.699999809265137
+    }
+   }
+  },
+  "f_number_core": 2.988402843475342,
+  "f_number_designer": 2.0611163977850886
+ },
+ "experiments/Experimental_PanavisionPanatarInspired_50mm_2x_CounterRotatingDeAstigmatiser.lens": {
+  "cases": {
+   "everything": {
+    "front": {
+     "aperture_blades": 0,
+     "aperture_curvature": 0.0,
+     "aperture_rotation_rad": 0.0,
+     "aperture_semi_diameter": 9.0,
+     "aperture_shape": 2,
+     "semi_aperture": 13.0
+    },
+    "front_image_semi_diameter": 9.0,
+    "stop": {
+     "aperture_blades": 7,
+     "aperture_curvature": 0.30000001192092896,
+     "aperture_rotation_rad": 0.3490658402442932,
+     "aperture_semi_diameter": 0.0,
+     "aperture_shape": 1,
+     "semi_aperture": 2.5
+    }
+   },
+   "shape_7": {
+    "front": {
+     "aperture_blades": 0,
+     "aperture_curvature": 0.0,
+     "aperture_rotation_rad": 0.0,
+     "aperture_semi_diameter": 0.0,
+     "aperture_shape": 0,
+     "semi_aperture": 13.0
+    },
+    "stop": {
+     "aperture_blades": 7,
+     "aperture_curvature": 0.30000001192092896,
+     "aperture_rotation_rad": 0.3490658402442932,
+     "aperture_semi_diameter": 0.0,
+     "aperture_shape": 1,
+     "semi_aperture": 5.0
+    }
+   },
+   "shape_round": {
+    "front": {
+     "aperture_blades": 0,
+     "aperture_curvature": 0.0,
+     "aperture_rotation_rad": 0.0,
+     "aperture_semi_diameter": 0.0,
+     "aperture_shape": 0,
+     "semi_aperture": 13.0
+    },
+    "stop": {
+     "aperture_blades": 0,
+     "aperture_curvature": 0.0,
+     "aperture_rotation_rad": 0.0,
+     "aperture_semi_diameter": 0.0,
+     "aperture_shape": 0,
+     "semi_aperture": 5.0
+    }
+   },
+   "stop_down": {
+    "front": {
+     "aperture_blades": 0,
+     "aperture_curvature": 0.0,
+     "aperture_rotation_rad": 0.0,
+     "aperture_semi_diameter": 0.0,
+     "aperture_shape": 0,
+     "semi_aperture": 13.0
+    },
+    "stop": {
+     "aperture_blades": 0,
+     "aperture_curvature": 0.0,
+     "aperture_rotation_rad": 0.0,
+     "aperture_semi_diameter": 0.0,
+     "aperture_shape": 0,
+     "semi_aperture": 2.5
+    }
+   },
+   "texture": {
+    "front": {
+     "aperture_blades": 0,
+     "aperture_curvature": 0.0,
+     "aperture_rotation_rad": 0.0,
+     "aperture_semi_diameter": 13.0,
+     "aperture_shape": 2,
+     "semi_aperture": 13.0
+    },
+    "front_image_semi_diameter": 13.0,
+    "stop": {
+     "aperture_blades": 0,
+     "aperture_curvature": 0.0,
+     "aperture_rotation_rad": 0.0,
+     "aperture_semi_diameter": 0.0,
+     "aperture_shape": 0,
+     "semi_aperture": 5.0
+    }
+   },
+   "too_wide": {
+    "front": {
+     "aperture_blades": 0,
+     "aperture_curvature": 0.0,
+     "aperture_rotation_rad": 0.0,
+     "aperture_semi_diameter": 0.0,
+     "aperture_shape": 0,
+     "semi_aperture": 13.0
+    },
+    "stop": {
+     "aperture_blades": 0,
+     "aperture_curvature": 0.0,
+     "aperture_rotation_rad": 0.0,
+     "aperture_semi_diameter": 0.0,
+     "aperture_shape": 0,
+     "semi_aperture": 5.0
+    }
+   }
+  },
+  "f_number_core": 3.5927622318267822,
+  "f_number_designer": 3.583698952442841
+ },
+ "spherical/7Artisans_50mm_F0.95.lens": {
+  "cases": {
+   "everything": {
+    "front": {
+     "aperture_blades": 0,
+     "aperture_curvature": 0.0,
+     "aperture_rotation_rad": 0.0,
+     "aperture_semi_diameter": 9.0,
+     "aperture_shape": 2,
+     "semi_aperture": 26.844999313354492
+    },
+    "front_image_semi_diameter": 9.0,
+    "stop": {
+     "aperture_blades": 7,
+     "aperture_curvature": 0.30000001192092896,
+     "aperture_rotation_rad": 0.3490658402442932,
+     "aperture_semi_diameter": 0.0,
+     "aperture_shape": 1,
+     "semi_aperture": 2.5
+    }
+   },
+   "shape_7": {
+    "front": {
+     "aperture_blades": 0,
+     "aperture_curvature": 0.0,
+     "aperture_rotation_rad": 0.0,
+     "aperture_semi_diameter": 0.0,
+     "aperture_shape": 0,
+     "semi_aperture": 26.844999313354492
+    },
+    "stop": {
+     "aperture_blades": 7,
+     "aperture_curvature": 0.30000001192092896,
+     "aperture_rotation_rad": 0.3490658402442932,
+     "aperture_semi_diameter": 0.0,
+     "aperture_shape": 1,
+     "semi_aperture": 5.0
+    }
+   },
+   "shape_round": {
+    "front": {
+     "aperture_blades": 0,
+     "aperture_curvature": 0.0,
+     "aperture_rotation_rad": 0.0,
+     "aperture_semi_diameter": 0.0,
+     "aperture_shape": 0,
+     "semi_aperture": 26.844999313354492
+    },
+    "stop": {
+     "aperture_blades": 0,
+     "aperture_curvature": 0.0,
+     "aperture_rotation_rad": 0.0,
+     "aperture_semi_diameter": 0.0,
+     "aperture_shape": 0,
+     "semi_aperture": 5.0
+    }
+   },
+   "stop_down": {
+    "front": {
+     "aperture_blades": 0,
+     "aperture_curvature": 0.0,
+     "aperture_rotation_rad": 0.0,
+     "aperture_semi_diameter": 0.0,
+     "aperture_shape": 0,
+     "semi_aperture": 26.844999313354492
+    },
+    "stop": {
+     "aperture_blades": 0,
+     "aperture_curvature": 0.0,
+     "aperture_rotation_rad": 0.0,
+     "aperture_semi_diameter": 0.0,
+     "aperture_shape": 0,
+     "semi_aperture": 2.5
+    }
+   },
+   "texture": {
+    "front": {
+     "aperture_blades": 0,
+     "aperture_curvature": 0.0,
+     "aperture_rotation_rad": 0.0,
+     "aperture_semi_diameter": 26.844999313354492,
+     "aperture_shape": 2,
+     "semi_aperture": 26.844999313354492
+    },
+    "front_image_semi_diameter": 26.844999313354492,
+    "stop": {
+     "aperture_blades": 0,
+     "aperture_curvature": 0.0,
+     "aperture_rotation_rad": 0.0,
+     "aperture_semi_diameter": 0.0,
+     "aperture_shape": 0,
+     "semi_aperture": 5.0
+    }
+   },
+   "too_wide": {
+    "front": {
+     "aperture_blades": 0,
+     "aperture_curvature": 0.0,
+     "aperture_rotation_rad": 0.0,
+     "aperture_semi_diameter": 0.0,
+     "aperture_shape": 0,
+     "semi_aperture": 26.844999313354492
+    },
+    "stop": {
+     "aperture_blades": 0,
+     "aperture_curvature": 0.0,
+     "aperture_rotation_rad": 0.0,
+     "aperture_semi_diameter": 0.0,
+     "aperture_shape": 0,
+     "semi_aperture": 5.0
+    }
+   }
+  },
+  "f_number_core": 2.2474887371063232,
+  "f_number_designer": 2.2389736118677765
+ },
+ "spherical/Canon_100mm.lens": {
+  "f_number_core": 1.5329495668411255,
+  "f_number_designer": 0.0
+ },
+ "spherical/Canon_24mm_F1.4.lens": {
+  "cases": {
+   "everything": {
+    "front": {
+     "aperture_blades": 0,
+     "aperture_curvature": 0.0,
+     "aperture_rotation_rad": 0.0,
+     "aperture_semi_diameter": 9.0,
+     "aperture_shape": 2,
+     "semi_aperture": 29.03499984741211
+    },
+    "front_image_semi_diameter": 9.0,
+    "stop": {
+     "aperture_blades": 7,
+     "aperture_curvature": 0.30000001192092896,
+     "aperture_rotation_rad": 0.3490658402442932,
+     "aperture_semi_diameter": 0.0,
+     "aperture_shape": 1,
+     "semi_aperture": 5.908249855041504
+    }
+   },
+   "shape_7": {
+    "front": {
+     "aperture_blades": 0,
+     "aperture_curvature": 0.0,
+     "aperture_rotation_rad": 0.0,
+     "aperture_semi_diameter": 0.0,
+     "aperture_shape": 0,
+     "semi_aperture": 29.03499984741211
+    },
+    "stop": {
+     "aperture_blades": 7,
+     "aperture_curvature": 0.30000001192092896,
+     "aperture_rotation_rad": 0.3490658402442932,
+     "aperture_semi_diameter": 0.0,
+     "aperture_shape": 1,
+     "semi_aperture": 11.816499710083008
+    }
+   },
+   "shape_round": {
+    "front": {
+     "aperture_blades": 0,
+     "aperture_curvature": 0.0,
+     "aperture_rotation_rad": 0.0,
+     "aperture_semi_diameter": 0.0,
+     "aperture_shape": 0,
+     "semi_aperture": 29.03499984741211
+    },
+    "stop": {
+     "aperture_blades": 0,
+     "aperture_curvature": 0.0,
+     "aperture_rotation_rad": 0.0,
+     "aperture_semi_diameter": 0.0,
+     "aperture_shape": 0,
+     "semi_aperture": 11.816499710083008
+    }
+   },
+   "stop_down": {
+    "front": {
+     "aperture_blades": 0,
+     "aperture_curvature": 0.0,
+     "aperture_rotation_rad": 0.0,
+     "aperture_semi_diameter": 0.0,
+     "aperture_shape": 0,
+     "semi_aperture": 29.03499984741211
+    },
+    "stop": {
+     "aperture_blades": 0,
+     "aperture_curvature": 0.0,
+     "aperture_rotation_rad": 0.0,
+     "aperture_semi_diameter": 0.0,
+     "aperture_shape": 0,
+     "semi_aperture": 5.908249855041504
+    }
+   },
+   "texture": {
+    "front": {
+     "aperture_blades": 0,
+     "aperture_curvature": 0.0,
+     "aperture_rotation_rad": 0.0,
+     "aperture_semi_diameter": 29.03499984741211,
+     "aperture_shape": 2,
+     "semi_aperture": 29.03499984741211
+    },
+    "front_image_semi_diameter": 29.03499984741211,
+    "stop": {
+     "aperture_blades": 0,
+     "aperture_curvature": 0.0,
+     "aperture_rotation_rad": 0.0,
+     "aperture_semi_diameter": 0.0,
+     "aperture_shape": 0,
+     "semi_aperture": 11.816499710083008
+    }
+   },
+   "too_wide": {
+    "front": {
+     "aperture_blades": 0,
+     "aperture_curvature": 0.0,
+     "aperture_rotation_rad": 0.0,
+     "aperture_semi_diameter": 0.0,
+     "aperture_shape": 0,
+     "semi_aperture": 29.03499984741211
+    },
+    "stop": {
+     "aperture_blades": 0,
+     "aperture_curvature": 0.0,
+     "aperture_rotation_rad": 0.0,
+     "aperture_semi_diameter": 0.0,
+     "aperture_shape": 0,
+     "semi_aperture": 11.816499710083008
+    }
+   }
+  },
+  "f_number_core": 1.4307345151901245,
+  "f_number_designer": 1.393984095754409
+ },
+ "spherical/Cooke_SpeedPancro_50mm_F2_US2959102A.lens": {
+  "cases": {
+   "everything": {
+    "front": {
+     "aperture_blades": 0,
+     "aperture_curvature": 0.0,
+     "aperture_rotation_rad": 0.0,
+     "aperture_semi_diameter": 9.0,
+     "aperture_shape": 2,
+     "semi_aperture": 14.0
+    },
+    "front_image_semi_diameter": 9.0,
+    "stop": {
+     "aperture_blades": 7,
+     "aperture_curvature": 0.30000001192092896,
+     "aperture_rotation_rad": 0.3490658402442932,
+     "aperture_semi_diameter": 0.0,
+     "aperture_shape": 1,
+     "semi_aperture": 2.5
+    }
+   },
+   "shape_7": {
+    "front": {
+     "aperture_blades": 0,
+     "aperture_curvature": 0.0,
+     "aperture_rotation_rad": 0.0,
+     "aperture_semi_diameter": 0.0,
+     "aperture_shape": 0,
+     "semi_aperture": 14.0
+    },
+    "stop": {
+     "aperture_blades": 7,
+     "aperture_curvature": 0.30000001192092896,
+     "aperture_rotation_rad": 0.3490658402442932,
+     "aperture_semi_diameter": 0.0,
+     "aperture_shape": 1,
+     "semi_aperture": 5.0
+    }
+   },
+   "shape_round": {
+    "front": {
+     "aperture_blades": 0,
+     "aperture_curvature": 0.0,
+     "aperture_rotation_rad": 0.0,
+     "aperture_semi_diameter": 0.0,
+     "aperture_shape": 0,
+     "semi_aperture": 14.0
+    },
+    "stop": {
+     "aperture_blades": 0,
+     "aperture_curvature": 0.0,
+     "aperture_rotation_rad": 0.0,
+     "aperture_semi_diameter": 0.0,
+     "aperture_shape": 0,
+     "semi_aperture": 5.0
+    }
+   },
+   "stop_down": {
+    "front": {
+     "aperture_blades": 0,
+     "aperture_curvature": 0.0,
+     "aperture_rotation_rad": 0.0,
+     "aperture_semi_diameter": 0.0,
+     "aperture_shape": 0,
+     "semi_aperture": 14.0
+    },
+    "stop": {
+     "aperture_blades": 0,
+     "aperture_curvature": 0.0,
+     "aperture_rotation_rad": 0.0,
+     "aperture_semi_diameter": 0.0,
+     "aperture_shape": 0,
+     "semi_aperture": 2.5
+    }
+   },
+   "texture": {
+    "front": {
+     "aperture_blades": 0,
+     "aperture_curvature": 0.0,
+     "aperture_rotation_rad": 0.0,
+     "aperture_semi_diameter": 14.0,
+     "aperture_shape": 2,
+     "semi_aperture": 14.0
+    },
+    "front_image_semi_diameter": 14.0,
+    "stop": {
+     "aperture_blades": 0,
+     "aperture_curvature": 0.0,
+     "aperture_rotation_rad": 0.0,
+     "aperture_semi_diameter": 0.0,
+     "aperture_shape": 0,
+     "semi_aperture": 5.0
+    }
+   },
+   "too_wide": {
+    "front": {
+     "aperture_blades": 0,
+     "aperture_curvature": 0.0,
+     "aperture_rotation_rad": 0.0,
+     "aperture_semi_diameter": 0.0,
+     "aperture_shape": 0,
+     "semi_aperture": 14.0
+    },
+    "stop": {
+     "aperture_blades": 0,
+     "aperture_curvature": 0.0,
+     "aperture_rotation_rad": 0.0,
+     "aperture_semi_diameter": 0.0,
+     "aperture_shape": 0,
+     "semi_aperture": 5.0
+    }
+   }
+  },
+  "f_number_core": 3.497835636138916,
+  "f_number_designer": 3.508006303699445
+ },
+ "spherical/Leitz_Summicron_100mm.lens": {
+  "f_number_core": 1.8586746454238892,
+  "f_number_designer": 0.0
+ }
+}
