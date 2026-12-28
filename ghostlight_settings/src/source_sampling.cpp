@@ -1,9 +1,9 @@
-#include "gl/design/source_sampling.h"
+#include "ghostlight/settings/source_sampling.h"
 
 #include <algorithm>
 #include <cmath>
 
-namespace gl::design {
+namespace ghostlight::settings {
 
 namespace {
 
@@ -196,4 +196,4 @@ std::vector<std::array<double, 2>> sourceOutline(const SourceSpec& spec) {
     }
 }
 
-}  // namespace gl::design
+}  // namespace ghostlight::settings

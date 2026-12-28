@@ -8,6 +8,8 @@
 #include "gl/ui/file_dialog.h"
 #include "gl/ui/services.h"
 
+#include "ghostlight/settings/registry.h"
+
 #include "optical_system.h"
 
 #include <imgui.h>
@@ -16,6 +18,8 @@
 #include <cmath>
 #include <cstdio>
 #include <filesystem>
+#include <string>
+#include <vector>
 
 namespace gl::panels {
 
@@ -23,6 +27,7 @@ namespace {
 
 using design::FlareType;
 using design::SystemSettings;
+namespace gls = ghostlight::settings;
 
 constexpr const char* kNotHere =
     "Not in this engine: the Nuke build has it, the Designer's core doesn't.";
@@ -184,9 +189,9 @@ void greyFlareRow(const char* label) {
 // One lens override: [tick] value, the lens's own value beside it, and a tag
 // while it's on, so it reads as a change to the lens, not a render setting.
 template <class Draw>
-bool overrideRow(const char* label, bool& on, const char* own, Draw draw) {
+bool overrideRow(const char* label, const char* tip, bool& on, const char* own, Draw draw) {
     ImGui::PushID(label);
-    rowLabel(label);
+    rowLabel(label, tip);
     bool changed = ImGui::Checkbox("##on", &on);
     ImGui::SetItemTooltip("Override the lens file's value. The .lens file isn't changed.");
     ImGui::SameLine();
@@ -219,8 +224,68 @@ bool tab(const char* name, const std::string& select) {
     return ImGui::BeginTabItem(name, nullptr, flags);
 }
 
+
+// A choice's drop-down, in parameters.jsonc's order. True when it changed.
+bool choiceCombo(const gls::Param& p, int& index) {
+    std::vector<const char*> labels;
+    for (const auto& c : p.choices) labels.push_back(c.label.c_str());
+    if (labels.empty()) return false;
+    return combo("##choice", index, labels.data(), static_cast<int>(labels.size()));
+}
+
+// An int that only takes a few values (the starburst grid).
+bool optionsCombo(const gls::Param& p, int& v) {
+    std::vector<std::string> text;
+    std::vector<const char*> labels;
+    int index = 0;
+    for (std::size_t i = 0; i < p.options.size(); ++i) {
+        text.push_back(std::to_string(p.options[i]));
+        if (p.options[i] == v) index = static_cast<int>(i);
+    }
+    for (const auto& t : text) labels.push_back(t.c_str());
+    if (!combo("##options", index, labels.data(), static_cast<int>(labels.size()))) return false;
+    v = p.options[index];
+    return true;
+}
+
+// A file: its name and a Choose... button. True when a file was chosen.
+bool pathControl(std::string& path, const std::string& fileTypes) {
+    const std::string name = path.empty() ? std::string("no image")
+                                          : std::filesystem::path(path).filename().string();
+    ImGui::TextUnformatted(name.c_str());
+    ImGui::SameLine();
+    if (!ImGui::SmallButton("Choose...")) return false;
+    const auto chosen = ui::openFileDialog("Image", fileTypes.c_str());
+    if (!chosen) return false;
+    path = chosen->string();
+    return true;
+}
+
+// The quality numbers a preset works out, shown while Custom is off.
+int settledShown(const gls::Param& p, const SystemSettings& set) {
+    const design::FlareQuality q = design::settledQuality(set.render.quality, 960);
+    if (p.id == "render.quality.ray_grid") return q.rayGrid;
+    if (p.id == "render.quality.spectral_samples") return q.spectralSamples;
+    return 0;  // the width: the viewer's size
+}
+
+// "set_on_change": typing a film back size makes the preset Custom.
+void applyChangeRules(const gls::Param& p, gls::Settings& set) {
+    for (const auto& [id, value] : p.setOnChange)
+        if (const gls::Param* other = gls::registry().find(id)) {
+            try {
+                other->set(set, value);
+            } catch (const std::exception&) {
+                // A wrong value in parameters.jsonc: leave the setting alone.
+            }
+        }
+}
+
 }  // namespace
 
+// The tabs, sections and rows come from ghostlight_settings/parameters.jsonc,
+// in its order; only the widget rows and the Pairs and Analysis tabs are
+// drawn by hand here.
 void SystemPropertiesPanel::draw(PanelContext& cx) {
     auto& s = cx.session();
     const SystemSettings before = s.system;
@@ -237,40 +302,14 @@ void SystemPropertiesPanel::draw(PanelContext& cx) {
     lensInfo(cx);
 
     if (ImGui::BeginTabBar("system", ImGuiTabBarFlags_FittingPolicyScroll)) {
-        if (tab("GhostLight", select)) {
-            ghostLightTab(cx);
-            ImGui::EndTabItem();
-        }
-        if (tab("Aperture", select)) {
-            apertureTab(cx);
-            ImGui::EndTabItem();
-        }
-        if (tab("Source scatter", select)) {
-            sourceScatterTab(cx);
-            ImGui::EndTabItem();
-        }
-        if (tab("Edge flare", select)) {
-            edgeFlareTab(cx);
-            ImGui::EndTabItem();
-        }
-        if (tab("Barrel", select)) {
-            barrelTab(cx);
-            ImGui::EndTabItem();
-        }
-        if (tab("Matte box", select)) {
-            matteBoxTab(cx);
-            ImGui::EndTabItem();
-        }
-        if (tab("Pairs", select)) {
-            pairsTab(cx);
-            ImGui::EndTabItem();
-        }
-        if (tab("Quality", select)) {
-            qualityTab(cx);
-            ImGui::EndTabItem();
-        }
-        if (tab("Analysis", select)) {
-            analysisTab(cx);
+        for (const gls::Tab& t : gls::registry().tabs) {
+            if (!tab(t.name.c_str(), select)) continue;
+            if (t.widget == "pairs")
+                pairsTab(cx);
+            else if (t.widget == "analysis")
+                analysisTab(cx);
+            else
+                drawTab(cx, t);
             ImGui::EndTabItem();
         }
         ImGui::EndTabBar();
@@ -304,89 +343,202 @@ void SystemPropertiesPanel::lensInfo(PanelContext& cx) {
     }
 }
 
-void SystemPropertiesPanel::ghostLightTab(PanelContext& cx) {
-    auto& s = cx.session();
-    auto& r = s.system.render;
-    auto& cmds = cx.commands();
+void SystemPropertiesPanel::drawTab(PanelContext& cx, const gls::Tab& t) {
+    const SystemSettings& set = cx.session().system;
+    for (std::size_t i = 0; i < t.sections.size(); ++i) {
+        const gls::Section& sec = t.sections[i];
+        if (!gls::holds(sec.visibleWhen, set)) continue;
+        ImGui::PushID(static_cast<int>(i));
+        if (!sec.title.empty()) ImGui::SeparatorText(sec.title.c_str());
+        if (!sec.note.empty()) note(sec.note.c_str());
+        const bool flareTypes = sec.layout == "flare_types";
+        if (!sec.rows.empty() && (flareTypes ? beginFlareRows() : beginRows("rows"))) {
+            ImGui::BeginDisabled(!gls::holds(sec.enabledWhen, set));
+            for (const gls::Row& row : sec.rows) drawRow(cx, row, flareTypes);
+            ImGui::EndDisabled();
+            ImGui::EndTable();
+        }
+        ImGui::PopID();
+    }
+}
 
-    if (beginRows("lens")) {
-        rowLabel("lens");
+void SystemPropertiesPanel::drawRow(PanelContext& cx, const gls::Row& row, bool flareTypes) {
+    switch (row.kind) {
+        case gls::Row::Kind::Placeholder:
+            if (flareTypes)
+                greyFlareRow(row.label.c_str());
+            else
+                greyRow(row.label.c_str(), row.placeholder.c_str());
+            break;
+        case gls::Row::Kind::Setting:
+            if (gls::holds(row.param->visibleWhen, cx.session().system)) settingRow(cx, *row.param);
+            break;
+        case gls::Row::Kind::Inline:
+            inlineRow(cx, row);
+            break;
+        case gls::Row::Kind::Widget:
+            widgetRow(cx, row);
+            break;
+    }
+}
+
+void SystemPropertiesPanel::settingRow(PanelContext& cx, const gls::Param& p) {
+    auto& s = cx.session();
+    auto& set = s.system;
+    const char* label = p.labelFor(set).c_str();
+    const char* tip = p.tip.empty() ? nullptr : p.tip.c_str();
+    const bool enabled = gls::holds(p.enabledWhen, set);
+    const auto lo = static_cast<float>(p.sliderMin), hi = static_cast<float>(p.sliderMax);
+    bool changed = false;
+    ImGui::PushID(p.id.c_str());
+    ImGui::BeginDisabled(!enabled);
+    switch (p.type) {
+        case gls::ParamType::Float:
+            changed = numberRow(s, label, *p.ref<float>(set), lo, hi, p.format.c_str(), tip);
+            break;
+        case gls::ParamType::Int: {
+            int& v = *p.ref<int>(set);
+            if (!p.options.empty()) {
+                rowLabel(label, tip);
+                changed = optionsCombo(p, v);
+                break;
+            }
+            int shown = !enabled && p.whenDisabledShow == "settled" ? settledShown(p, set) : v;
+            if (intRow(s, label, shown, static_cast<int>(p.sliderMin), static_cast<int>(p.sliderMax),
+                       tip)) {
+                v = shown;
+                changed = true;
+            }
+            break;
+        }
+        case gls::ParamType::Bool:
+            rowLabel(label, tip);
+            changed = ImGui::Checkbox("##v", p.ref<bool>(set));
+            break;
+        case gls::ParamType::Choice: {
+            rowLabel(label, tip);
+            int index = p.choiceIndex(set);
+            if (choiceCombo(p, index)) {
+                p.setChoiceIndex(set, index);
+                changed = true;
+            }
+            break;
+        }
+        case gls::ParamType::Colour:
+            rowLabel(label, tip);
+            ImGui::SetNextItemWidth(-FLT_MIN);
+            changed = ImGui::ColorEdit3("##c", p.ref<gls::Colour>(set)->data(),
+                                        ImGuiColorEditFlags_Float);
+            break;
+        case gls::ParamType::Text:
+            rowLabel(label, tip);
+            ImGui::TextUnformatted(p.ref<std::string>(set)->c_str());
+            break;
+        case gls::ParamType::Path:
+            rowLabel(label, tip);
+            changed = pathControl(*p.ref<std::string>(set), p.fileTypes);
+            break;
+        case gls::ParamType::FlareType:
+            changed = flareRow(label, *p.ref<FlareType>(set), tip);
+            break;
+        case gls::ParamType::Override:
+            changed = overrideSettingRow(cx, p);
+            break;
+    }
+    ImGui::EndDisabled();
+    ImGui::PopID();
+    if (changed) applyChangeRules(p, set);
+}
+
+bool SystemPropertiesPanel::overrideSettingRow(PanelContext& cx, const gls::Param& p) {
+    auto& s = cx.session();
+    const std::string own = lensValueText(cx, p.lensValue);
+    const char* label = p.labelFor(s.system).c_str();
+    const char* tip = p.tip.empty() ? nullptr : p.tip.c_str();
+    const auto speed = static_cast<float>(p.step > 0.0 ? p.step : (p.max - p.min) / 400.0);
+    if (auto* o = p.ref<gls::Override<float>>(s.system))
+        return overrideRow(label, tip, o->on, own.c_str(), [&](float w) {
+            const auto ev = ui::dragNumber("##v", o->value, speed, p.min, p.max, p.format.c_str(), w);
+            holdDragging(s, ev.started, ev.ended || ev.typed);
+            if (ev.changed) o->value = static_cast<float>(ev.value);
+            return ev.changed;
+        });
+    if (auto* o = p.ref<gls::Override<int>>(s.system))
+        return overrideRow(label, tip, o->on, own.c_str(), [&](float w) {
+            const auto ev = ui::dragNumber("##v", o->value, speed, p.min, p.max, p.format.c_str(), w);
+            holdDragging(s, ev.started, ev.ended || ev.typed);
+            if (ev.changed) o->value = static_cast<int>(std::lround(ev.value));
+            return ev.changed;
+        });
+    return false;
+}
+
+// "lens_value": the lens file's own value, shown beside an override.
+std::string SystemPropertiesPanel::lensValueText(PanelContext& cx, const std::string& what) const {
+    const LensPtr lens = cx.lens();
+    const Surface* stop = lens ? stopOf(lens->authoredSystem()) : nullptr;
+    char buf[48] = "";
+    if (what == "f_number")
+        std::snprintf(buf, sizeof(buf), "f/%.2g", ownFNumber_);
+    else if (what == "blades")
+        std::snprintf(buf, sizeof(buf), "%d",
+                      stop && stop->aperture_shape == APERTURE_POLYGON ? stop->aperture_blades : 0);
+    else if (what == "rotation_deg")
+        std::snprintf(buf, sizeof(buf), "%.1f deg",
+                      stop ? stop->aperture_rotation_rad * 180.0 / 3.14159265358979 : 0.0);
+    else if (what == "curvature")
+        std::snprintf(buf, sizeof(buf), "%.2f", stop ? stop->aperture_curvature : 0.0f);
+    return buf;
+}
+
+// Several settings on one line: a tick and its drop-down (edge diffraction).
+void SystemPropertiesPanel::inlineRow(PanelContext& cx, const gls::Row& row) {
+    auto& set = cx.session().system;
+    rowLabel(row.label.c_str(), row.tip.empty() ? nullptr : row.tip.c_str());
+    for (std::size_t i = 0; i < row.params.size(); ++i) {
+        const gls::Param& p = *row.params[i];
+        if (i > 0) ImGui::SameLine();
+        ImGui::PushID(p.id.c_str());
+        ImGui::BeginDisabled(!gls::holds(p.enabledWhen, set));
+        bool changed = false;
+        if (bool* b = p.ref<bool>(set)) {
+            changed = ImGui::Checkbox("##v", b);
+        } else if (p.type == gls::ParamType::Choice) {
+            int index = p.choiceIndex(set);
+            if (choiceCombo(p, index)) {
+                p.setChoiceIndex(set, index);
+                changed = true;
+            }
+        }
+        ImGui::EndDisabled();
+        ImGui::PopID();
+        if (changed) applyChangeRules(p, set);
+    }
+}
+
+void SystemPropertiesPanel::widgetRow(PanelContext& cx, const gls::Row& row) {
+    auto& s = cx.session();
+    auto& cmds = cx.commands();
+    const char* label = row.label.c_str();
+    const char* tip = row.tip.empty() ? nullptr : row.tip.c_str();
+
+    if (row.widget == "lens_picker") {
+        rowLabel(label, tip);
         const LensPtr lens = cx.lens();
         if (ImGui::SmallButton("Open...")) cmds.run("file.open");
         ImGui::SameLine();
         ImGui::TextUnformatted(lens ? lens->name.c_str() : "none");
-        greyRow("coatings", "as in the lens data");
-        ImGui::EndTable();
-    }
-
-    ImGui::SeparatorText("Source");
-    if (beginRows("source")) {
-        greyRow("source", "xy position");
+    } else if (row.widget == "light_position") {
         // Centred coordinates, as the viewer's status line: 0,0 is the middle.
+        // The light's position is the session's, not a setting.
         float x = (s.lightX - 0.5f) * 2.0f, y = (0.5f - s.lightY) * 2.0f;
         if (numberRow(s, "light x", x, -2.0f, 2.0f, "%.2f", "-1 is the left edge, +1 the right"))
             cmds.run("light.set", {{"x", x * 0.5f + 0.5f}});
         if (numberRow(s, "light y", y, -2.0f, 2.0f, "%.2f", "-1 is the bottom edge, +1 the top"))
             cmds.run("light.set", {{"y", 0.5f - y * 0.5f}});
-
-        rowLabel("shape", "A point, or a patch of light this many degrees across");
-        int shape = static_cast<int>(r.source.shape);
-        static const char* const kShapes[] = {"point", "circle", "rectangle", "square", "polygon"};
-        if (combo("##shape", shape, kShapes, 5)) r.source.shape = design::kSourceShapes[shape];
-        if (r.source.shape != design::SourceShape::Point) {
-            const bool hasHeight = design::sourceShapeHasHeight(r.source.shape);
-            numberRow(s, hasHeight ? "width (deg)" : "light size (deg)", r.source.widthDeg,
-                      design::kSourceSizeMinDeg, 10.0f, "%.2f");
-            if (hasHeight)
-                numberRow(s, "height (deg)", r.source.heightDeg, design::kSourceSizeMinDeg, 10.0f,
-                          "%.2f");
-            if (design::sourceShapeRotates(r.source.shape))
-                numberRow(s, "rotation (deg)", r.source.rotationDeg, 0.0f, 360.0f, "%.1f");
-            if (design::sourceShapeHasSides(r.source.shape))
-                intRow(s, "sides", r.source.sides, design::kSourceSidesMin,
-                       design::kSourceSidesMax);
-            intRow(s, "samples", r.source.samples, design::kSourceSamplesMin, 256,
-                   "Points across the shape; the picture fills in as they render");
-        }
-        numberRow(s, "exposure", r.sourceStops, -8.0f, 8.0f, "%+.1f",
-                  "Stops on top of the standard light");
-        rowLabel("colour");
-        ImGui::SetNextItemWidth(-FLT_MIN);
-        ImGui::ColorEdit3("##colour", r.colour.data(), ImGuiColorEditFlags_Float);
-        ImGui::EndTable();
-    }
-
-    ImGui::SeparatorText("Flare types");
-    note(
-        "Tick what to add. gain: its brightness (1 = as traced; renders nothing new). solo: only "
-        "the soloed ones show. Details: each type's own tab.");
-    if (beginFlareRows()) {
-        flareRow("ghosts", r.ghosts, "Light bouncing between two lens surfaces");
-        flareRow("veil", r.veil, "The light's soft halo (Source scatter tab)");
-        flareRow("starburst", r.starburst, "Diffraction spikes from the iris (Source scatter tab)");
-        greyFlareRow("glass marks");
-        greyFlareRow("aperture reflection");
-        greyFlareRow("pixel diffraction");
-        flareRow("edge flare", r.edge,
-                 "Light scraping the film gate's edges, when the light is just outside the frame "
-                 "(Edge flare tab)");
-        greyFlareRow("barrel loops");
-        greyFlareRow("barrel loops soft white");
-        greyFlareRow("Lip Ring");
-        greyFlareRow("Soviet ring");
-        greyFlareRow("Soviet ring soft white");
-        greyFlareRow("matte box / barn doors");
-        ImGui::EndTable();
-    }
-    if (beginRows("box_preset")) {
-        greyRow("preset", "matte box, normal lens (40-65 mm)");
-        ImGui::EndTable();
-    }
-
-    ImGui::SeparatorText("Camera and aperture");
-    if (beginRows("camera")) {
+    } else if (row.widget == "film_back") {
         auto& sensor = s.system.sensor;
-        rowLabel("film back", "The sensor's picture area");
+        rowLabel(label, tip);
         ImGui::SetNextItemWidth(-FLT_MIN);
         if (ImGui::BeginCombo("##sensor", sensor.preset.c_str())) {
             for (const auto& p : design::kSensorPresets) {
@@ -397,278 +549,27 @@ void SystemPropertiesPanel::ghostLightTab(PanelContext& cx) {
             }
             ImGui::EndCombo();
         }
-        if (numberRow(s, "film back width (mm)", sensor.widthMm, 8.0f, 70.0f, "%.2f"))
-            sensor.preset = "Custom";
-        if (numberRow(s, "film back height (mm)", sensor.heightMm, 5.0f, 50.0f, "%.2f"))
-            sensor.preset = "Custom";
-        greyRow("IR-cut filter", "dichroic (cyan at an angle)");
-
-        // Lens overrides: changes to the lens as every panel sees it.
+    } else if (row.widget == "front_texture") {
         auto& o = s.system.lens;
-        const LensPtr lens = cx.lens();
-        const Surface* stop = lens ? stopOf(lens->authoredSystem()) : nullptr;
-        char own[48];
-        std::snprintf(own, sizeof(own), "f/%.2g", ownFNumber_);
-        overrideRow("f-stop", o.fStop.on, own, [&](float w) {
-            const auto ev = ui::dragNumber("##fstop", o.fStop.value, 0.05f, 0.5, 64.0, "f/%.2g", w);
-            holdDragging(s, ev.started, ev.ended || ev.typed);
-            if (ev.changed) o.fStop.value = static_cast<float>(ev.value);
-            return ev.changed;
-        });
-        greyRow("focus distance (m)", "infinity  (milestone M7)");
-        std::snprintf(own, sizeof(own), "%d",
-                      stop && stop->aperture_shape == APERTURE_POLYGON ? stop->aperture_blades : 0);
-        overrideRow("blades", o.blades.on, own, [&](float w) {
-            const auto ev = ui::dragNumber("##blades", o.blades.value, 0.05f, 0.0, 16.0, "%.0f", w);
-            if (ev.changed) o.blades.value = static_cast<int>(std::lround(ev.value));
-            return ev.changed;
-        });
-        std::snprintf(own, sizeof(own), "%.1f deg",
-                      stop ? stop->aperture_rotation_rad * 180.0 / 3.14159265358979 : 0.0);
-        overrideRow("rotation", o.rotationDeg.on, own, [&](float w) {
-            const auto ev =
-                ui::dragNumber("##rot", o.rotationDeg.value, 0.5f, -360.0, 360.0, "%.1f deg", w);
-            if (ev.changed) o.rotationDeg.value = static_cast<float>(ev.value);
-            return ev.changed;
-        });
-        greyRow("blades close into the round stop", "on");
-        ImGui::EndTable();
-    }
-
-    ImGui::SeparatorText("In front of the lens");
-    if (beginRows("front")) {
-        greyRow("hood", "none");
-        greyRow("depth (mm)", "100");
-        greyRow("clearance (deg)", "0");
-        ImGui::EndTable();
-    }
-    ImGui::SeparatorText("Output");
-    if (beginRows("output")) {
-        greyRow("output", "plate + flare");
-        greyRow("separate layers", "off");
-        ImGui::EndTable();
-    }
-}
-
-void SystemPropertiesPanel::apertureTab(PanelContext& cx) {
-    auto& s = cx.session();
-    auto& o = s.system.lens;
-    auto& r = s.system.render;
-    if (beginRows("set")) {
-        greyRow("set to", "custom");
-        ImGui::EndTable();
-    }
-    note(
-        "Shapes the ghosts (near field) and the starburst. Iris and glass settings override the "
-        "lens file in every panel; the .lens file isn't changed.");
-
-    ImGui::SeparatorText("Iris");
-    if (beginRows("iris")) {
-        const LensPtr lens = cx.lens();
-        const Surface* stop = lens ? stopOf(lens->authoredSystem()) : nullptr;
-        char own[32];
-        std::snprintf(own, sizeof(own), "%.2f", stop ? stop->aperture_curvature : 0.0f);
-        overrideRow("blade curvature", o.curvature.on, own, [&](float w) {
-            const auto ev =
-                ui::dragNumber("##curv", o.curvature.value, 0.01f, -1.0, 1.0, "%.2f", w);
-            holdDragging(s, ev.started, ev.ended || ev.typed);
-            if (ev.changed) o.curvature.value = static_cast<float>(ev.value);
-            return ev.changed;
-        });
-        greyRow("uneven blades", "0");
-        ImGui::EndTable();
-    }
-
-    ImGui::SeparatorText("Aperture reflection (the iris's own metal)");
-    if (beginRows("ring")) {
-        greyRow("metal", "worn blades");
-        greyRow("metal wear", "1");
-        ImGui::EndTable();
-    }
-
-    ImGui::SeparatorText("Glass");
-    if (beginRows("glass")) {
-        rowLabel("front texture", "A greyscale image on the front glass: dust, marks, smears");
+        const std::string types = row.params.size() > 1 ? row.params[1]->fileTypes : std::string();
+        rowLabel(label, tip);
         if (ImGui::Checkbox("##tex", &o.texture) && o.texture && o.texturePath.empty())
             o.texture = false;  // nothing to show without a file
         ImGui::SameLine();
-        const std::string name = o.texturePath.empty()
-                                     ? std::string("no image")
-                                     : std::filesystem::path(o.texturePath).filename().string();
-        ImGui::TextUnformatted(name.c_str());
-        ImGui::SameLine();
-        if (ImGui::SmallButton("Choose...")) {
-            if (auto p = ui::openFileDialog("Image", "png,jpg,jpeg,tga,bmp")) {
-                o.texturePath = p->string();
-                o.texture = true;
-            }
-        }
+        if (pathControl(o.texturePath, types)) o.texture = true;
         if (o.texture) {
             ImGui::SameLine();
             ImGui::TextColored(ImGui::ColorConvertU32ToFloat4(kOverrideTag), "overrides lens");
         }
-        numberRow(s, "texture size (mm)", o.textureSemiDiameterMm, 0.0f, 50.0f, "%.1f",
-                  "Half the image's width on the glass; 0 = the front glass's clear radius");
-        for (const char* k : {"dust", "scratches", "smear", "hairs", "onion rings"})
-            greyRow(k, "0");
-        ImGui::EndTable();
-    }
-
-    ImGui::SeparatorText("Diffraction in the ghosts");
-    if (beginRows("hurb")) {
-        rowLabel("edge diffraction",
-                 "Ghost light bent at the iris and other edges (HURB); slower, softer edges");
-        ImGui::Checkbox("##hurb", &r.hurb);
-        ImGui::SameLine();
-        int kick = static_cast<int>(r.hurbKick);
-        static const char* const kKicks[] = {"lorentzian", "gaussian"};
-        ImGui::BeginDisabled(!r.hurb);
-        if (combo("##kick", kick, kKicks, 2))
-            r.hurbKick = static_cast<design::HurbKickChoice>(kick);
-        ImGui::EndDisabled();
-        greyRow("ringing", "1");
-        ImGui::EndTable();
-    }
-}
-
-void SystemPropertiesPanel::sourceScatterTab(PanelContext& cx) {
-    auto& s = cx.session();
-    auto& r = s.system.render;
-    note("The light's own halo. On / off and gain: the GhostLight tab.");
-    ImGui::SeparatorText("Veil");
-    if (beginRows("veil")) {
-        ImGui::BeginDisabled(!r.veil.on);
-        numberRow(s, "spread", r.veilSpread, 0.01f, 1.0f, "%.3f");
-        numberRow(s, "falloff", r.veilFalloff, 1.0f, 3.0f, "%.2f");
-        ImGui::EndDisabled();
-        ImGui::EndTable();
-    }
-    ImGui::SeparatorText("Starburst");
-    if (beginRows("starburst")) {
-        ImGui::BeginDisabled(!r.starburst.on);
-        rowLabel("engine", "Sprite: quick. MDFT: exact, no flicker as the light moves.");
-        int engine = static_cast<int>(r.starburstEngine);
-        static const char* const kEngines[] = {"sprite", "MDFT"};
-        if (combo("##engine", engine, kEngines, 2))
-            r.starburstEngine = static_cast<design::StarburstEngineChoice>(engine);
-        numberRow(s, "scale trim", r.starburstScaleTrim, 1.0f, 50.0f, "%.1f");
-        intRow(s, "wavelengths", r.starburstSpectral, 0, 64, "0 = the render's own");
-        rowLabel("grid");
-        int grid = r.starburstGrid == 512    ? 0
-                   : r.starburstGrid == 2048 ? 2
-                   : r.starburstGrid == 4096 ? 3
-                                             : 1;
-        static const char* const kGrids[] = {"512", "1024", "2048", "4096"};
-        if (combo("##grid", grid, kGrids, 4)) r.starburstGrid = 512 << grid;
-        ImGui::EndDisabled();
-        ImGui::EndTable();
-    }
-    ImGui::SeparatorText("Starburst obstacles");
-    if (beginRows("obstacles")) {
-        for (const char* k : {"dust", "scratches", "smear", "hairs", "strokes", "crack"})
-            greyRow(k, "0");
-        ImGui::EndTable();
-    }
-    ImGui::SeparatorText("Glass marks");
-    if (beginRows("marks")) {
-        greyRow("marks", "1500");
-        greyRow("streak length (%)", "7.5");
-        greyRow("mark width (um)", "2");
-        ImGui::EndTable();
-    }
-    ImGui::SeparatorText("Pixel diffraction (grid flare)");
-    if (beginRows("pixels")) {
-        greyRow("pixel pitch (um)", "5.98");
-        greyRow("microlens depth (waves)", "1.15");
-        greyRow("photodiode fill", "0.62");
-        ImGui::EndTable();
-    }
-}
-
-void SystemPropertiesPanel::edgeFlareTab(PanelContext& cx) {
-    auto& s = cx.session();
-    auto& r = s.system.render;
-    note(
-        "Light scraping the film gate's edges: the core's gate pass. On / off and gain: the "
-        "GhostLight tab. It shows when the light sits just outside the frame.");
-    ImGui::SeparatorText("Gate");
-    if (beginRows("gate")) {
-        ImGui::BeginDisabled(!r.edge.on);
-        numberRow(s, "standoff (mm)", r.gateStandoffMm, 0.0f, 20.0f, "%.1f",
-                  "How far in front of the sensor the gate's edges sit");
-        numberRow(s, "roughness (rad)", r.gateRoughnessRad, 0.0f, 0.5f, "%.3f");
-        rowLabel("lobe");
-        int lobe = static_cast<int>(r.gateLobe);
-        static const char* const kLobes[] = {"grooved", "smooth (Cauchy)"};
-        if (combo("##lobe", lobe, kLobes, 2))
-            r.gateLobe = static_cast<design::GateLobeChoice>(lobe);
-        ImGui::BeginDisabled(r.gateLobe != design::GateLobeChoice::Grooved);
-        numberRow(s, "groove spread", r.gateGrooveAniso, 0.0f, 1.0f, "%.2f");
-        numberRow(s, "groove direction (deg)", r.gateGrooveAngleDeg, -90.0f, 90.0f, "%.0f");
-        ImGui::EndDisabled();
-        ImGui::EndDisabled();
-        ImGui::EndTable();
-    }
-    ImGui::SeparatorText("Walls");
-    if (beginRows("walls")) {
-        greyRow("finish", "satin black");
-        greyRow("texture", "3");
-        greyRow("cool / warm", "0");
-        ImGui::EndTable();
-    }
-    ImGui::SeparatorText("Camera body");
-    if (beginRows("body")) {
-        greyRow("shutter frame", "on");
-        greyRow("mount to sensor (mm)", "18");
-        greyRow("throat width (mm)", "41");
-        ImGui::EndTable();
-    }
-}
-
-void SystemPropertiesPanel::barrelTab(PanelContext& cx) {
-    (void)cx;
-    note("The lens's own metal and the front glass's edge. Not in this engine.");
-    ImGui::SeparatorText("Barrel loops");
-    if (beginRows("loops")) {
-        greyRow("metal", "front bezel");
-        greyRow("satin (um)", "0.4");
-        greyRow("tool marks (um)", "1.8");
-        ImGui::EndTable();
-    }
-    ImGui::SeparatorText("Lip Ring");
-    if (beginRows("lip")) {
-        greyRow("lip size", "0.83");
-        ImGui::EndTable();
-    }
-    ImGui::SeparatorText("Soviet ring");
-    if (beginRows("soviet")) {
-        greyRow("bevel", "ground (smooth ring)");
-        greyRow("ring size (deg)", "44");
-        ImGui::EndTable();
-    }
-}
-
-void SystemPropertiesPanel::matteBoxTab(PanelContext& cx) {
-    auto& s = cx.session();
-    auto& m = s.system.render.matteBox;
-    note(
-        "Flags in front of the lens. In this engine they block light (for every flare type); "
-        "they don't flare themselves.");
-    if (beginRows("box")) {
-        rowLabel("matte box");
-        ImGui::Checkbox("##on", &m.on);
-        ImGui::BeginDisabled(!m.on);
-        numberRow(s, "depth (mm)", m.depthMm, 10.0f, 300.0f, "%.0f",
-                  "From the front glass to the flags");
-        numberRow(s, "top (mm)", m.topMm, 1.0f, 100.0f, "%.1f", "From the axis to the top flag");
-        numberRow(s, "bottom (mm)", m.bottomMm, 1.0f, 100.0f, "%.1f");
-        numberRow(s, "left (mm)", m.leftMm, 1.0f, 100.0f, "%.1f");
-        numberRow(s, "right (mm)", m.rightMm, 1.0f, 100.0f, "%.1f");
-        ImGui::EndDisabled();
-        greyRow("walls", "matte box");
-        greyRow("wall angle (deg)", "8");
-        greyRow("finish", "flocked black");
-        ImGui::EndTable();
+    } else if (row.widget == "render_device") {
+        rowLabel(label, tip);
+#if GL_HAVE_CUDA
+        ImGui::TextUnformatted("GPU (CUDA)");
+#else
+        ImGui::TextDisabled("no GPU in this build");
+#endif
+    } else {
+        greyRow(label, ("no widget \"" + row.widget + "\"").c_str());
     }
 }
 
@@ -707,43 +608,6 @@ void SystemPropertiesPanel::pairsTab(PanelContext& cx) {
         }
         ImGui::EndTable();
     }
-}
-
-void SystemPropertiesPanel::qualityTab(PanelContext& cx) {
-    auto& s = cx.session();
-    auto& q = s.system.render.quality;
-    if (beginRows("quality")) {
-        rowLabel("preset", "The settled frame. Previews while dragging adapt on their own.");
-        int preset = static_cast<int>(q.preset);
-        static const char* const kPresets[] = {"draft", "mid", "high", "custom"};
-        if (combo("##preset", preset, kPresets, 4))
-            q.preset = static_cast<design::QualityPreset>(preset);
-        const design::FlareQuality now = design::settledQuality(q, 960);
-        const bool custom = q.preset == design::QualityPreset::Custom;
-        ImGui::BeginDisabled(!custom);
-        int grid = custom ? q.rayGrid : now.rayGrid;
-        int spectral = custom ? q.spectralSamples : now.spectralSamples;
-        int width = custom ? q.width : 0;
-        if (intRow(s, "rays", grid, 16, 2048, "Rays across the pupil")) q.rayGrid = grid;
-        if (intRow(s, "wavelengths", spectral, 1, 32)) q.spectralSamples = spectral;
-        if (intRow(s, "width (px)", width, 0, design::kSettledMaxWidth, "0 = the viewer's size"))
-            q.width = width;
-        ImGui::EndDisabled();
-        rowLabel("render on");
-#if GL_HAVE_CUDA
-        ImGui::TextUnformatted("GPU (CUDA)");
-#else
-        ImGui::TextDisabled("no GPU in this build");
-#endif
-        greyRow("CPU", "off");
-        greyRow("colour space", "ACEScg");
-        greyRow("ghost paths", "all");
-        ImGui::EndTable();
-    }
-    if (q.preset != design::QualityPreset::Custom)
-        note(
-            "Draft, mid and high scale the rays and wavelengths with the viewer's size; mid is "
-            "the default. Custom uses the numbers as given.");
 }
 
 void SystemPropertiesPanel::analysisTab(PanelContext& cx) {

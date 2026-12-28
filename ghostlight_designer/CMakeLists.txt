@@ -29,6 +29,7 @@ endfunction()
 
 include(cmake/Core.cmake)
 include(cmake/Dependencies.cmake)
+include(cmake/Settings.cmake)
 
 add_subdirectory(design)
 

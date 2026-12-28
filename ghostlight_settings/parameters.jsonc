@@ -1,0 +1,794 @@
+// =============================================================================
+// Ghostlight parameters: every render setting, declared once.
+//
+// The Designer's System Properties panel is drawn from this file, top to
+// bottom, and so will the Nuke and OpenFX plugins be. Saving, loading,
+// range-limiting and the defaults all come from here too. The build bakes
+// this file into the program, so edit it and rebuild; nothing reads it at
+// run time.
+//
+// Layout
+//   tabs      the panel's tabs, in order
+//   sections  a tab's headed blocks, in order ("title" is optional)
+//   rows      a section's rows, in order: moving a row moves it in the panel
+//
+// A row is one of four things.
+//
+//   1. A setting: it has an "id".
+//      id            the setting's name in saved JSON and in scripts, e.g.
+//                    "render.veil_spread". Never rename one that has shipped:
+//                    saved settings and scripts would stop finding it.
+//      label         what the panel shows on the left
+//      tip           the tooltip (optional)
+//      type          bool, int, float, choice, colour, text, path,
+//                    flare_type (on / solo / gain, for the Flare types list)
+//                    or override (a tick plus a value that replaces the
+//                    lens file's own; "value_type" is int or float)
+//      default       the starting value
+//      limits        [min, max]: any value is brought back inside these
+//      slider        [min, max]: the slider's range (optional; = limits).
+//                    Typing can still go anywhere inside "limits".
+//      format        how the number is printed, printf style ("%.2f")
+//      step          how much one pixel of dragging changes it (optional)
+//      zero_or_at_least   0 is allowed, otherwise at least this (blades)
+//      options       for an int that only takes these values; anything
+//                    else snaps to the nearest
+//      choices       for a choice: [{ "name": saved name, "label": shown }]
+//                    in the order the drop-down lists them. Names are saved,
+//                    so never rename one; labels can change freely.
+//      lens_value    for an override: which of the lens's own values to show
+//                    beside it (f_number, blades, rotation_deg, curvature)
+//      file_types    for a path: the file dialog's filter ("png,jpg")
+//      set_on_change { "other.id": value } set when this one is changed
+//      when_disabled_show  "settled": while greyed out, show the numbers the
+//                    quality preset works out instead of the stored ones
+//
+//   2. A placeholder: { "label": ..., "placeholder": "shown value" }.
+//      A knob the Nuke build has and this engine doesn't: drawn greyed out.
+//      In a flare_types section, "placeholder": true.
+//
+//   3. A widget: { "widget": name, ... }. A row the panel draws by hand
+//      because it isn't one setting (the lens, the light's position). Its
+//      settings, if it has any, are declared inside it under "settings".
+//
+//   4. Several settings on one line: { "label": ..., "inline": [ settings ] }.
+//
+// Conditions ("enabled_when" greys a row or section out, "visible_when"
+// hides it, "label_when" swaps its label):
+//      "render.veil.on"                       a bool setting is on
+//      "!render.hurb"                         ... is off
+//      "render.gate_lobe == grooved"          a choice is (!= : isn't) this
+//      "render.source.shape in [rect, square]"
+//      joined with " and ".
+// =============================================================================
+{
+  "tabs": [
+    // -------------------------------------------------------------------------
+    {
+      "name": "GhostLight",
+      "sections": [
+        {
+          "rows": [
+            { "widget": "lens_picker", "label": "lens" },
+            { "label": "coatings", "placeholder": "as in the lens data" }
+          ]
+        },
+        {
+          "title": "Source",
+          "rows": [
+            { "label": "source", "placeholder": "xy position" },
+            { "widget": "light_position" },
+            {
+              "id": "render.source.shape",
+              "label": "shape",
+              "tip": "A point, or a patch of light this many degrees across",
+              "type": "choice",
+              "default": "point",
+              "choices": [
+                { "name": "point",   "label": "point" },
+                { "name": "circle",  "label": "circle" },
+                { "name": "rect",    "label": "rectangle" },
+                { "name": "square",  "label": "square" },
+                { "name": "polygon", "label": "polygon" }
+              ]
+            },
+            {
+              "id": "render.source.width_deg",
+              "label": "width (deg)",
+              "label_when": { "render.source.shape in [circle, square, polygon]": "light size (deg)" },
+              "visible_when": "render.source.shape != point",
+              "type": "float",
+              "default": 1.0,
+              "limits": [0.01, 45.0],
+              "slider": [0.01, 10.0],
+              "format": "%.2f"
+            },
+            {
+              "id": "render.source.height_deg",
+              "label": "height (deg)",
+              "visible_when": "render.source.shape == rect",
+              "type": "float",
+              "default": 1.0,
+              "limits": [0.01, 45.0],
+              "slider": [0.01, 10.0],
+              "format": "%.2f"
+            },
+            {
+              "id": "render.source.rotation_deg",
+              "label": "rotation (deg)",
+              "visible_when": "render.source.shape in [rect, square, polygon]",
+              "type": "float",
+              "default": 0.0,
+              "limits": [-360.0, 360.0],
+              "slider": [0.0, 360.0],
+              "format": "%.1f"
+            },
+            {
+              "id": "render.source.sides",
+              "label": "sides",
+              "visible_when": "render.source.shape == polygon",
+              "type": "int",
+              "default": 6,
+              "limits": [3, 12]
+            },
+            {
+              "id": "render.source.samples",
+              "label": "samples",
+              "tip": "Points across the shape; the picture fills in as they render",
+              "visible_when": "render.source.shape != point",
+              "type": "int",
+              "default": 64,
+              "limits": [1, 1024],
+              "slider": [1, 256]
+            },
+            {
+              "id": "render.source_stops",
+              "label": "exposure",
+              "tip": "Stops on top of the standard light",
+              "type": "float",
+              "default": 0.0,
+              "limits": [-20.0, 20.0],
+              "slider": [-8.0, 8.0],
+              "format": "%+.1f"
+            },
+            {
+              "id": "render.colour",
+              "label": "colour",
+              "type": "colour",
+              "default": [1.0, 1.0, 1.0],
+              "limits": [0.0, 100.0]
+            }
+          ]
+        },
+        {
+          "title": "Flare types",
+          "note": "Tick what to add. gain: its brightness (1 = as traced; renders nothing new). solo: only the soloed ones show. Details: each type's own tab.",
+          "layout": "flare_types",
+          "rows": [
+            {
+              "id": "render.ghosts",
+              "label": "ghosts",
+              "tip": "Light bouncing between two lens surfaces",
+              "type": "flare_type",
+              "default": { "on": true, "solo": false, "gain": 1.0 },
+              "limits": [0.0, 100.0]
+            },
+            {
+              "id": "render.veil",
+              "label": "veil",
+              "tip": "The light's soft halo (Source scatter tab)",
+              "type": "flare_type",
+              "default": { "on": false, "solo": false, "gain": 1.0 },
+              "limits": [0.0, 100.0]
+            },
+            {
+              "id": "render.starburst",
+              "label": "starburst",
+              "tip": "Diffraction spikes from the iris (Source scatter tab)",
+              "type": "flare_type",
+              "default": { "on": false, "solo": false, "gain": 1.0 },
+              "limits": [0.0, 100.0]
+            },
+            { "label": "glass marks", "placeholder": true },
+            { "label": "aperture reflection", "placeholder": true },
+            { "label": "pixel diffraction", "placeholder": true },
+            {
+              "id": "render.edge",
+              "label": "edge flare",
+              "tip": "Light scraping the film gate's edges, when the light is just outside the frame (Edge flare tab)",
+              "type": "flare_type",
+              "default": { "on": false, "solo": false, "gain": 1.0 },
+              "limits": [0.0, 100.0]
+            },
+            { "label": "barrel loops", "placeholder": true },
+            { "label": "barrel loops soft white", "placeholder": true },
+            { "label": "Lip Ring", "placeholder": true },
+            { "label": "Soviet ring", "placeholder": true },
+            { "label": "Soviet ring soft white", "placeholder": true },
+            { "label": "matte box / barn doors", "placeholder": true }
+          ]
+        },
+        {
+          "rows": [
+            { "label": "preset", "placeholder": "matte box, normal lens (40-65 mm)" }
+          ]
+        },
+        {
+          "title": "Camera and aperture",
+          "rows": [
+            {
+              "widget": "film_back",
+              "label": "film back",
+              "tip": "The sensor's picture area",
+              "settings": [
+                {
+                  "id": "sensor.preset",
+                  "label": "film back",
+                  "type": "text",
+                  "default": "Full frame 16:9"
+                }
+              ]
+            },
+            {
+              "id": "sensor.width_mm",
+              "label": "film back width (mm)",
+              "type": "float",
+              "default": 36.0,
+              "limits": [1.0, 200.0],
+              "slider": [8.0, 70.0],
+              "format": "%.2f",
+              "set_on_change": { "sensor.preset": "Custom" }
+            },
+            {
+              "id": "sensor.height_mm",
+              "label": "film back height (mm)",
+              "type": "float",
+              "default": 20.25,
+              "limits": [1.0, 200.0],
+              "slider": [5.0, 50.0],
+              "format": "%.2f",
+              "set_on_change": { "sensor.preset": "Custom" }
+            },
+            { "label": "IR-cut filter", "placeholder": "dichroic (cyan at an angle)" },
+            {
+              "id": "lens.f_stop",
+              "label": "f-stop",
+              "tip": "Stops the lens down; never opens it past its widest",
+              "type": "override",
+              "value_type": "float",
+              "default": { "on": false, "value": 4.0 },
+              "limits": [0.5, 64.0],
+              "step": 0.05,
+              "format": "f/%.2g",
+              "lens_value": "f_number"
+            },
+            { "label": "focus distance (m)", "placeholder": "infinity  (milestone M7)" },
+            {
+              "id": "lens.blades",
+              "label": "blades",
+              "tip": "0 = round",
+              "type": "override",
+              "value_type": "int",
+              "default": { "on": false, "value": 6 },
+              "limits": [0, 16],
+              "zero_or_at_least": 3,
+              "step": 0.05,
+              "format": "%.0f",
+              "lens_value": "blades"
+            },
+            {
+              "id": "lens.rotation_deg",
+              "label": "rotation",
+              "type": "override",
+              "value_type": "float",
+              "default": { "on": false, "value": 0.0 },
+              "limits": [-360.0, 360.0],
+              "step": 0.5,
+              "format": "%.1f deg",
+              "lens_value": "rotation_deg"
+            },
+            { "label": "blades close into the round stop", "placeholder": "on" }
+          ]
+        },
+        {
+          "title": "In front of the lens",
+          "rows": [
+            { "label": "hood", "placeholder": "none" },
+            { "label": "depth (mm)", "placeholder": "100" },
+            { "label": "clearance (deg)", "placeholder": "0" }
+          ]
+        },
+        {
+          "title": "Output",
+          "rows": [
+            { "label": "output", "placeholder": "plate + flare" },
+            { "label": "separate layers", "placeholder": "off" }
+          ]
+        }
+      ]
+    },
+
+    // -------------------------------------------------------------------------
+    {
+      "name": "Aperture",
+      "sections": [
+        {
+          "rows": [
+            { "label": "set to", "placeholder": "custom" }
+          ]
+        },
+        {
+          "note": "Shapes the ghosts (near field) and the starburst. Iris and glass settings override the lens file in every panel; the .lens file isn't changed."
+        },
+        {
+          "title": "Iris",
+          "rows": [
+            {
+              "id": "lens.curvature",
+              "label": "blade curvature",
+              "tip": "Bows the blades in (-) or out (+)",
+              "type": "override",
+              "value_type": "float",
+              "default": { "on": false, "value": 0.0 },
+              "limits": [-1.0, 1.0],
+              "step": 0.01,
+              "format": "%.2f",
+              "lens_value": "curvature"
+            },
+            { "label": "uneven blades", "placeholder": "0" }
+          ]
+        },
+        {
+          "title": "Aperture reflection (the iris's own metal)",
+          "rows": [
+            { "label": "metal", "placeholder": "worn blades" },
+            { "label": "metal wear", "placeholder": "1" }
+          ]
+        },
+        {
+          "title": "Glass",
+          "rows": [
+            {
+              "widget": "front_texture",
+              "label": "front texture",
+              "tip": "A greyscale image on the front glass: dust, marks, smears",
+              "settings": [
+                {
+                  "id": "lens.texture",
+                  "label": "front texture",
+                  "type": "bool",
+                  "default": false
+                },
+                {
+                  "id": "lens.texture_path",
+                  "label": "image",
+                  "type": "path",
+                  "default": "",
+                  "file_types": "png,jpg,jpeg,tga,bmp"
+                }
+              ]
+            },
+            {
+              "id": "lens.texture_semi_diameter_mm",
+              "label": "texture size (mm)",
+              "tip": "Half the image's width on the glass; 0 = the front glass's clear radius",
+              "type": "float",
+              "default": 0.0,
+              "limits": [0.0, 1000.0],
+              "slider": [0.0, 50.0],
+              "format": "%.1f"
+            },
+            { "label": "dust", "placeholder": "0" },
+            { "label": "scratches", "placeholder": "0" },
+            { "label": "smear", "placeholder": "0" },
+            { "label": "hairs", "placeholder": "0" },
+            { "label": "onion rings", "placeholder": "0" }
+          ]
+        },
+        {
+          "title": "Diffraction in the ghosts",
+          "rows": [
+            {
+              "label": "edge diffraction",
+              "tip": "Ghost light bent at the iris and other edges (HURB); slower, softer edges",
+              "inline": [
+                {
+                  "id": "render.hurb",
+                  "label": "edge diffraction",
+                  "type": "bool",
+                  "default": false
+                },
+                {
+                  "id": "render.hurb_kick",
+                  "label": "kick",
+                  "enabled_when": "render.hurb",
+                  "type": "choice",
+                  "default": "lorentzian",
+                  "choices": [
+                    { "name": "lorentzian", "label": "lorentzian" },
+                    { "name": "gaussian",   "label": "gaussian" }
+                  ]
+                }
+              ]
+            },
+            { "label": "ringing", "placeholder": "1" }
+          ]
+        }
+      ]
+    },
+
+    // -------------------------------------------------------------------------
+    {
+      "name": "Source scatter",
+      "sections": [
+        {
+          "note": "The light's own halo. On / off and gain: the GhostLight tab."
+        },
+        {
+          "title": "Veil",
+          "enabled_when": "render.veil.on",
+          "rows": [
+            {
+              "id": "render.veil_spread",
+              "label": "spread",
+              "tip": "How far the halo reaches",
+              "type": "float",
+              "default": 0.12,
+              "limits": [0.001, 4.0],
+              "slider": [0.01, 1.0],
+              "format": "%.3f"
+            },
+            {
+              "id": "render.veil_falloff",
+              "label": "falloff",
+              "tip": "How quickly the halo fades with distance",
+              "type": "float",
+              "default": 1.5,
+              "limits": [1.0, 3.0],
+              "format": "%.2f"
+            }
+          ]
+        },
+        {
+          "title": "Starburst",
+          "enabled_when": "render.starburst.on",
+          "rows": [
+            {
+              "id": "render.starburst_engine",
+              "label": "engine",
+              "tip": "Sprite: quick. MDFT: exact, no flicker as the light moves.",
+              "type": "choice",
+              "default": "sprite",
+              "choices": [
+                { "name": "sprite", "label": "sprite" },
+                { "name": "mdft",   "label": "MDFT" }
+              ]
+            },
+            {
+              "id": "render.starburst_scale_trim",
+              "label": "scale trim",
+              "type": "float",
+              "default": 8.0,
+              "limits": [1.0, 200.0],
+              "slider": [1.0, 50.0],
+              "format": "%.1f"
+            },
+            {
+              "id": "render.starburst_spectral",
+              "label": "wavelengths",
+              "tip": "0 = the render's own",
+              "type": "int",
+              "default": 24,
+              "limits": [0, 64]
+            },
+            {
+              "id": "render.starburst_grid",
+              "label": "grid",
+              "type": "int",
+              "default": 1024,
+              "options": [512, 1024, 2048, 4096]
+            }
+          ]
+        },
+        {
+          "title": "Starburst obstacles",
+          "rows": [
+            { "label": "dust", "placeholder": "0" },
+            { "label": "scratches", "placeholder": "0" },
+            { "label": "smear", "placeholder": "0" },
+            { "label": "hairs", "placeholder": "0" },
+            { "label": "strokes", "placeholder": "0" },
+            { "label": "crack", "placeholder": "0" }
+          ]
+        },
+        {
+          "title": "Glass marks",
+          "rows": [
+            { "label": "marks", "placeholder": "1500" },
+            { "label": "streak length (%)", "placeholder": "7.5" },
+            { "label": "mark width (um)", "placeholder": "2" }
+          ]
+        },
+        {
+          "title": "Pixel diffraction (grid flare)",
+          "rows": [
+            { "label": "pixel pitch (um)", "placeholder": "5.98" },
+            { "label": "microlens depth (waves)", "placeholder": "1.15" },
+            { "label": "photodiode fill", "placeholder": "0.62" }
+          ]
+        }
+      ]
+    },
+
+    // -------------------------------------------------------------------------
+    {
+      "name": "Edge flare",
+      "sections": [
+        {
+          "note": "Light scraping the film gate's edges: the core's gate pass. On / off and gain: the GhostLight tab. It shows when the light sits just outside the frame."
+        },
+        {
+          "title": "Gate",
+          "enabled_when": "render.edge.on",
+          "rows": [
+            {
+              "id": "render.gate_standoff_mm",
+              "label": "standoff (mm)",
+              "tip": "How far in front of the sensor the gate's edges sit",
+              "type": "float",
+              "default": 5.0,
+              "limits": [0.0, 100.0],
+              "slider": [0.0, 20.0],
+              "format": "%.1f"
+            },
+            {
+              "id": "render.gate_roughness_rad",
+              "label": "roughness (rad)",
+              "type": "float",
+              "default": 0.08,
+              "limits": [0.0, 0.5],
+              "format": "%.3f"
+            },
+            {
+              "id": "render.gate_lobe",
+              "label": "lobe",
+              "type": "choice",
+              "default": "grooved",
+              "choices": [
+                { "name": "grooved",    "label": "grooved" },
+                { "name": "cauchy_iso", "label": "smooth (Cauchy)" }
+              ]
+            },
+            {
+              "id": "render.gate_groove_aniso",
+              "label": "groove spread",
+              "enabled_when": "render.gate_lobe == grooved",
+              "type": "float",
+              "default": 0.12,
+              "limits": [0.0, 1.0],
+              "format": "%.2f"
+            },
+            {
+              "id": "render.gate_groove_angle_deg",
+              "label": "groove direction (deg)",
+              "enabled_when": "render.gate_lobe == grooved",
+              "type": "float",
+              "default": 0.0,
+              "limits": [-180.0, 180.0],
+              "slider": [-90.0, 90.0],
+              "format": "%.0f"
+            }
+          ]
+        },
+        {
+          "title": "Walls",
+          "rows": [
+            { "label": "finish", "placeholder": "satin black" },
+            { "label": "texture", "placeholder": "3" },
+            { "label": "cool / warm", "placeholder": "0" }
+          ]
+        },
+        {
+          "title": "Camera body",
+          "rows": [
+            { "label": "shutter frame", "placeholder": "on" },
+            { "label": "mount to sensor (mm)", "placeholder": "18" },
+            { "label": "throat width (mm)", "placeholder": "41" }
+          ]
+        }
+      ]
+    },
+
+    // -------------------------------------------------------------------------
+    {
+      "name": "Barrel",
+      "sections": [
+        {
+          "note": "The lens's own metal and the front glass's edge. Not in this engine."
+        },
+        {
+          "title": "Barrel loops",
+          "rows": [
+            { "label": "metal", "placeholder": "front bezel" },
+            { "label": "satin (um)", "placeholder": "0.4" },
+            { "label": "tool marks (um)", "placeholder": "1.8" }
+          ]
+        },
+        {
+          "title": "Lip Ring",
+          "rows": [
+            { "label": "lip size", "placeholder": "0.83" }
+          ]
+        },
+        {
+          "title": "Soviet ring",
+          "rows": [
+            { "label": "bevel", "placeholder": "ground (smooth ring)" },
+            { "label": "ring size (deg)", "placeholder": "44" }
+          ]
+        }
+      ]
+    },
+
+    // -------------------------------------------------------------------------
+    {
+      "name": "Matte box",
+      "sections": [
+        {
+          "note": "Flags in front of the lens. In this engine they block light (for every flare type); they don't flare themselves."
+        },
+        {
+          "rows": [
+            {
+              "id": "render.matte_box.on",
+              "label": "matte box",
+              "type": "bool",
+              "default": false
+            },
+            {
+              "id": "render.matte_box.depth_mm",
+              "label": "depth (mm)",
+              "tip": "From the front glass to the flags",
+              "enabled_when": "render.matte_box.on",
+              "type": "float",
+              "default": 60.0,
+              "limits": [1.0, 1000.0],
+              "slider": [10.0, 300.0],
+              "format": "%.0f"
+            },
+            {
+              "id": "render.matte_box.top_mm",
+              "label": "top (mm)",
+              "tip": "From the axis to the top flag",
+              "enabled_when": "render.matte_box.on",
+              "type": "float",
+              "default": 20.0,
+              "limits": [0.5, 300.0],
+              "slider": [1.0, 100.0],
+              "format": "%.1f"
+            },
+            {
+              "id": "render.matte_box.bottom_mm",
+              "label": "bottom (mm)",
+              "tip": "From the axis to the bottom flag",
+              "enabled_when": "render.matte_box.on",
+              "type": "float",
+              "default": 20.0,
+              "limits": [0.5, 300.0],
+              "slider": [1.0, 100.0],
+              "format": "%.1f"
+            },
+            {
+              "id": "render.matte_box.left_mm",
+              "label": "left (mm)",
+              "tip": "From the axis to the left flag",
+              "enabled_when": "render.matte_box.on",
+              "type": "float",
+              "default": 30.0,
+              "limits": [0.5, 300.0],
+              "slider": [1.0, 100.0],
+              "format": "%.1f"
+            },
+            {
+              "id": "render.matte_box.right_mm",
+              "label": "right (mm)",
+              "tip": "From the axis to the right flag",
+              "enabled_when": "render.matte_box.on",
+              "type": "float",
+              "default": 30.0,
+              "limits": [0.5, 300.0],
+              "slider": [1.0, 100.0],
+              "format": "%.1f"
+            },
+            { "label": "walls", "placeholder": "matte box" },
+            { "label": "wall angle (deg)", "placeholder": "8" },
+            { "label": "finish", "placeholder": "flocked black" }
+          ]
+        }
+      ]
+    },
+
+    // -------------------------------------------------------------------------
+    { "name": "Pairs", "widget": "pairs" },
+
+    // -------------------------------------------------------------------------
+    {
+      "name": "Quality",
+      "sections": [
+        {
+          "rows": [
+            {
+              "id": "render.quality.preset",
+              "label": "preset",
+              "tip": "The settled frame. Previews while dragging adapt on their own.",
+              "type": "choice",
+              "default": "mid",
+              "choices": [
+                { "name": "draft",  "label": "draft" },
+                { "name": "mid",    "label": "mid" },
+                { "name": "high",   "label": "high" },
+                { "name": "custom", "label": "custom" }
+              ]
+            },
+            {
+              "id": "render.quality.ray_grid",
+              "label": "rays",
+              "tip": "Rays across the pupil",
+              "enabled_when": "render.quality.preset == custom",
+              "when_disabled_show": "settled",
+              "type": "int",
+              "default": 384,
+              "limits": [16, 2048]
+            },
+            {
+              "id": "render.quality.spectral_samples",
+              "label": "wavelengths",
+              "enabled_when": "render.quality.preset == custom",
+              "when_disabled_show": "settled",
+              "type": "int",
+              "default": 10,
+              "limits": [1, 32]
+            },
+            {
+              "id": "render.quality.width",
+              "label": "width (px)",
+              "tip": "0 = the viewer's size",
+              "enabled_when": "render.quality.preset == custom",
+              "when_disabled_show": "settled",
+              "type": "int",
+              "default": 0,
+              "limits": [0, 1920],
+              "zero_or_at_least": 64
+            },
+            { "widget": "render_device", "label": "render on" },
+            { "label": "CPU", "placeholder": "off" },
+            { "label": "colour space", "placeholder": "ACEScg" },
+            { "label": "ghost paths", "placeholder": "all" }
+          ]
+        },
+        {
+          "visible_when": "render.quality.preset != custom",
+          "note": "Draft, mid and high scale the rays and wavelengths with the viewer's size; mid is the default. Custom uses the numbers as given."
+        }
+      ]
+    },
+
+    // -------------------------------------------------------------------------
+    { "name": "Analysis", "widget": "analysis" }
+  ],
+
+  // The film back drop-down, in order. The first is not automatically the
+  // default: that is sensor.preset / width_mm / height_mm above.
+  "sensor_presets": [
+    { "name": "Full frame 16:9", "width_mm": 36.0,  "height_mm": 20.25 },
+    { "name": "Super 35",        "width_mm": 24.89, "height_mm": 18.66 },
+    { "name": "Alexa LF",        "width_mm": 36.70, "height_mm": 25.54 },
+    { "name": "Alexa 65",        "width_mm": 54.12, "height_mm": 25.58 },
+    { "name": "IMAX 15/70",      "width_mm": 70.0,  "height_mm": 48.5 },
+    { "name": "Full frame",      "width_mm": 35.6,  "height_mm": 23.8 },
+    { "name": "VistaVision",     "width_mm": 37.72, "height_mm": 24.92 },
+    { "name": "APS-C",           "width_mm": 23.6,  "height_mm": 15.6 },
+    { "name": "Micro 4/3",       "width_mm": 17.3,  "height_mm": 13.0 },
+    { "name": "Canon 5D IV",     "width_mm": 36.0,  "height_mm": 24.0 }
+  ]
+}

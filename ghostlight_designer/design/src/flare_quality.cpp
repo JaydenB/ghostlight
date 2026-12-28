@@ -55,11 +55,6 @@ int nextPreviewLevel(int level, double renderMs, double budgetMs) {
     return level;
 }
 
-int settledRayGrid(int width) {
-    const int grid = static_cast<int>(std::lround(0.75 * width));
-    return std::clamp(grid, kSettled.rayGrid, kSettledMaxRayGrid);
-}
-
 int frameHeight(int width, float sensorHalfW, float sensorHalfH) {
     const double aspect = (sensorHalfW > 0.0f && sensorHalfH > 0.0f)
                               ? static_cast<double>(sensorHalfH) / sensorHalfW

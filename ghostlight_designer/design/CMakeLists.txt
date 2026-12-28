@@ -20,12 +20,11 @@ add_library(gl_design STATIC
     src/lens_structure.cpp
     src/math_expr.cpp
     src/pose_bake.cpp
-    src/source_sampling.cpp
     src/spot.cpp
     src/system_settings.cpp
     src/viewport_rays.cpp
 )
 add_library(gl::design ALIAS gl_design)
 target_include_directories(gl_design PUBLIC include)
-target_link_libraries(gl_design PUBLIC gl::core)
+target_link_libraries(gl_design PUBLIC gl::core ghostlight::settings)
 gl_target_defaults(gl_design)

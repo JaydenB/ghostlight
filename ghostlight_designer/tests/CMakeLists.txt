@@ -18,6 +18,7 @@ add_executable(design_tests
     design/test_math_expr.cpp
     design/test_source_sampling.cpp
     design/test_spot.cpp
+    design/test_settings_golden.cpp
     design/test_system_settings.cpp
     design/test_workers.cpp
 )
@@ -31,6 +32,9 @@ target_compile_definitions(design_tests PRIVATE
 gl_target_defaults(design_tests)
 add_test(NAME design_tests COMMAND design_tests)
 set_tests_properties(design_tests PROPERTIES FIXTURES_SETUP lens_files)
+
+# ghostlight_settings' own tests (the target is defined with the package).
+add_test(NAME settings_tests COMMAND settings_tests)
 
 # The lenses design_tests wrote must match lenses/schema/lens.schema.json. The
 # schema is draft 2020-12, so this check is Python (tools/validate_lens.py). It

@@ -288,6 +288,21 @@ void AppWindow::registerCommands() {
                            if (title == slot.panel->title()) slot.open = true;
                    },
                    {}});
+    // Undocks a panel to a window rectangle, for screenshots of one panel:
+    // {"title": "System Properties", "x": 0, "y": 20, "w": 520, "h": 720},
+    // and "scroll": pixels down its contents (optional).
+    commands_.add({"panel.float",
+                   "Float panel",
+                   "",
+                   [this](const nlohmann::json& a) {
+                       const std::string title = a.value("title", std::string());
+                       floatPanels_[title] = {a.value("x", 40.0f), a.value("y", 40.0f),
+                                              a.value("w", 480.0f), a.value("h", 640.0f),
+                                              a.value("scroll", -1.0f)};
+                       for (auto& slot : panels_)
+                           if (title == slot.panel->title()) slot.open = true;
+                   },
+                   {}});
     commands_.add({"light.set",
                    "Move light",
                    "",
@@ -552,6 +567,15 @@ void AppWindow::drawFrame(const ScriptRunner::Hooks* scriptHooks) {
     }
     for (auto& slot : panels_) {
         if (!slot.open) continue;
+        if (const auto f = floatPanels_.find(slot.panel->title()); f != floatPanels_.end()) {
+            const auto [x, y, w, h, scroll] = f->second;
+            if (scroll >= 0.0f) ImGui::SetNextWindowScroll(ImVec2(0.0f, scroll));
+            ImGui::SetNextWindowDockID(0, ImGuiCond_Always);
+            ImGui::SetNextWindowPos(ImVec2(x, y), ImGuiCond_Always);
+            ImGui::SetNextWindowSize(ImVec2(w, h), ImGuiCond_Always);
+            ImGui::SetNextWindowFocus();
+            floatPanels_.erase(f);
+        }
         if (ImGui::Begin(slot.panel->title(), &slot.open)) {
             const ImVec2 p = ImGui::GetCursorScreenPos();
             const ImVec2 a = ImGui::GetContentRegionAvail();

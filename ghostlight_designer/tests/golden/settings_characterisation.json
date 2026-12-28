@@ -1,0 +1,5183 @@
+{
+ "cases": {
+  "display_only": {
+   "config": {
+    "adaptive_density_boost": 8.0,
+    "adaptive_min_samples": 1024,
+    "adaptive_sample_budgets": true,
+    "aov_max_pairs": -1,
+    "aov_mode": "NONE",
+    "aperture_blades": 0,
+    "aperture_rotation": 0.0,
+    "collect_stats": false,
+    "concentrate_samples": true,
+    "cull_dead_pairs": true,
+    "diffraction": {
+     "hurb": false,
+     "hurb_kick": "LORENTZIAN",
+     "hurb_max_kick_rad": 0.3499999940395355,
+     "hurb_min_sigma_rad": 9.999999747378752e-06,
+     "matte_box": {
+      "bottom": 1000000000.0,
+      "enabled": false,
+      "left": 1000000000.0,
+      "right": 1000000000.0,
+      "top": 1000000000.0,
+      "z_front_mm": 60.0
+     },
+     "pupil_fill": 0.30000001192092896,
+     "scale_trim": 1.0,
+     "spectral_samples": 0,
+     "starburst": false,
+     "starburst_engine": "SPRITE",
+     "starburst_gain": 1.0,
+     "starburst_grid": 1024,
+     "starburst_grid_cap": 8192,
+     "survivor_grid": 192,
+     "use_surface_textures": true,
+     "use_survivor_mask": true,
+     "veil": false,
+     "veil_falloff": 1.5,
+     "veil_gain": 0.029999999329447746,
+     "veil_spread": 0.11999999731779099
+    },
+    "flare_gain": 5000.0,
+    "gate": {
+     "enabled": true,
+     "gain": 1.0,
+     "groove_angle_deg": 0.0,
+     "groove_aniso": 0.11999999731779099,
+     "lobe": "GROOVED",
+     "max_kick_rad": 0.3499999940395355,
+     "offset_bottom_mm": 0.0,
+     "offset_left_mm": 0.0,
+     "offset_right_mm": 0.0,
+     "offset_top_mm": 0.0,
+     "reflectance_r0": 0.03999999910593033,
+     "roughness_rad": 0.07999999821186066,
+     "scatter_samples": 4,
+     "spectral_samples": 0,
+     "standoff_mm": 5.0,
+     "thickness_mm": 0.800000011920929
+    },
+    "ghost_filter": {
+     "mode": "ALL",
+     "pairs": []
+    },
+    "ghost_normalize": true,
+    "input_cs": "ACESCG",
+    "jitter_seed": 0,
+    "max_area_boost": 100.0,
+    "min_ghost_intensity": 1.0000000116860974e-07,
+    "output_cs": "ACESCG",
+    "pupil_jitter": 2,
+    "ray_grid": 720,
+    "sensor_half_h": 10.125,
+    "sensor_half_w": 18.0,
+    "sensor_model": "CIE_1931",
+    "source_b": 10.0,
+    "source_g": 10.0,
+    "source_r": 10.0,
+    "source_x": 0.75,
+    "source_y": 0.25,
+    "spectral_correction": true,
+    "spectral_samples": 10
+   },
+   "preview_config": {
+    "adaptive_density_boost": 8.0,
+    "adaptive_min_samples": 1024,
+    "adaptive_sample_budgets": true,
+    "aov_max_pairs": -1,
+    "aov_mode": "NONE",
+    "aperture_blades": 0,
+    "aperture_rotation": 0.0,
+    "collect_stats": false,
+    "concentrate_samples": true,
+    "cull_dead_pairs": true,
+    "diffraction": {
+     "hurb": false,
+     "hurb_kick": "LORENTZIAN",
+     "hurb_max_kick_rad": 0.3499999940395355,
+     "hurb_min_sigma_rad": 9.999999747378752e-06,
+     "matte_box": {
+      "bottom": 1000000000.0,
+      "enabled": false,
+      "left": 1000000000.0,
+      "right": 1000000000.0,
+      "top": 1000000000.0,
+      "z_front_mm": 60.0
+     },
+     "pupil_fill": 0.30000001192092896,
+     "scale_trim": 1.0,
+     "spectral_samples": 0,
+     "starburst": false,
+     "starburst_engine": "SPRITE",
+     "starburst_gain": 1.0,
+     "starburst_grid": 1024,
+     "starburst_grid_cap": 8192,
+     "survivor_grid": 192,
+     "use_surface_textures": true,
+     "use_survivor_mask": true,
+     "veil": false,
+     "veil_falloff": 1.5,
+     "veil_gain": 0.029999999329447746,
+     "veil_spread": 0.11999999731779099
+    },
+    "flare_gain": 5000.0,
+    "gate": {
+     "enabled": false,
+     "gain": 1.0,
+     "groove_angle_deg": 0.0,
+     "groove_aniso": 0.11999999731779099,
+     "lobe": "GROOVED",
+     "max_kick_rad": 0.3499999940395355,
+     "offset_bottom_mm": 0.0,
+     "offset_left_mm": 0.0,
+     "offset_right_mm": 0.0,
+     "offset_top_mm": 0.0,
+     "reflectance_r0": 0.03999999910593033,
+     "roughness_rad": 0.07999999821186066,
+     "scatter_samples": 4,
+     "spectral_samples": 0,
+     "standoff_mm": 5.0,
+     "thickness_mm": 0.800000011920929
+    },
+    "ghost_filter": {
+     "mode": "ALL",
+     "pairs": []
+    },
+    "ghost_normalize": true,
+    "input_cs": "ACESCG",
+    "jitter_seed": 0,
+    "max_area_boost": 100.0,
+    "min_ghost_intensity": 1.0000000116860974e-07,
+    "output_cs": "ACESCG",
+    "pupil_jitter": 2,
+    "ray_grid": 720,
+    "sensor_half_h": 10.125,
+    "sensor_half_w": 18.0,
+    "sensor_model": "CIE_1931",
+    "source_b": 10.0,
+    "source_g": 10.0,
+    "source_r": 10.0,
+    "source_x": 0.75,
+    "source_y": 0.25,
+    "spectral_correction": true,
+    "spectral_samples": 10
+   },
+   "rendered_part": {
+    "analysis": {
+     "fields": [
+      {
+       "x_deg": 0.0,
+       "y_deg": 0.0
+      },
+      {
+       "x_deg": 0.0,
+       "y_deg": 7.0
+      },
+      {
+       "x_deg": 0.0,
+       "y_deg": 14.0
+      }
+     ],
+     "primary": 1,
+     "wavelengths_nm": [
+      486.1300048828125,
+      587.5599975585938,
+      656.27001953125
+     ]
+    },
+    "lens": {
+     "blades": {
+      "on": false,
+      "value": 6
+     },
+     "curvature": {
+      "on": false,
+      "value": 0.0
+     },
+     "f_stop": {
+      "on": false,
+      "value": 4.0
+     },
+     "rotation_deg": {
+      "on": false,
+      "value": 0.0
+     },
+     "texture": false,
+     "texture_path": "",
+     "texture_semi_diameter_mm": 0.0
+    },
+    "render": {
+     "colour": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "edge": {
+      "gain": 1.0,
+      "on": true,
+      "solo": false
+     },
+     "gate_groove_angle_deg": 0.0,
+     "gate_groove_aniso": 0.11999999731779099,
+     "gate_lobe": "grooved",
+     "gate_roughness_rad": 0.07999999821186066,
+     "gate_standoff_mm": 5.0,
+     "ghosts": {
+      "gain": 1.0,
+      "on": true,
+      "solo": false
+     },
+     "hurb": false,
+     "hurb_kick": "lorentzian",
+     "matte_box": {
+      "bottom_mm": 20.0,
+      "depth_mm": 60.0,
+      "left_mm": 30.0,
+      "on": false,
+      "right_mm": 30.0,
+      "top_mm": 20.0
+     },
+     "quality": {
+      "preset": "mid",
+      "ray_grid": 384,
+      "spectral_samples": 10,
+      "width": 0
+     },
+     "source": {
+      "height_deg": 1.0,
+      "rotation_deg": 0.0,
+      "samples": 64,
+      "shape": "point",
+      "sides": 6,
+      "width_deg": 1.0
+     },
+     "source_stops": 0.0,
+     "starburst": {
+      "gain": 1.0,
+      "on": false,
+      "solo": false
+     },
+     "starburst_engine": "sprite",
+     "starburst_grid": 1024,
+     "starburst_scale_trim": 8.0,
+     "starburst_spectral": 24,
+     "veil": {
+      "gain": 1.0,
+      "on": false,
+      "solo": false
+     },
+     "veil_falloff": 1.5,
+     "veil_spread": 0.11999999731779099
+    },
+    "sensor": {
+     "height_mm": 20.25,
+     "preset": "Full frame 16:9",
+     "width_mm": 36.0
+    }
+   },
+   "settings": {
+    "analysis": {
+     "fields": [
+      {
+       "x_deg": 0.0,
+       "y_deg": 0.0
+      },
+      {
+       "x_deg": 0.0,
+       "y_deg": 7.0
+      },
+      {
+       "x_deg": 0.0,
+       "y_deg": 14.0
+      }
+     ],
+     "primary": 1,
+     "wavelengths_nm": [
+      486.1300048828125,
+      587.5599975585938,
+      656.27001953125
+     ]
+    },
+    "lens": {
+     "blades": {
+      "on": false,
+      "value": 6
+     },
+     "curvature": {
+      "on": false,
+      "value": 0.0
+     },
+     "f_stop": {
+      "on": false,
+      "value": 4.0
+     },
+     "rotation_deg": {
+      "on": false,
+      "value": 0.0
+     },
+     "texture": false,
+     "texture_path": "",
+     "texture_semi_diameter_mm": 0.0
+    },
+    "render": {
+     "colour": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "edge": {
+      "gain": 0.5,
+      "on": true,
+      "solo": false
+     },
+     "gate_groove_angle_deg": 0.0,
+     "gate_groove_aniso": 0.11999999731779099,
+     "gate_lobe": "grooved",
+     "gate_roughness_rad": 0.07999999821186066,
+     "gate_standoff_mm": 5.0,
+     "ghosts": {
+      "gain": 3.0,
+      "on": true,
+      "solo": false
+     },
+     "hurb": false,
+     "hurb_kick": "lorentzian",
+     "matte_box": {
+      "bottom_mm": 20.0,
+      "depth_mm": 60.0,
+      "left_mm": 30.0,
+      "on": false,
+      "right_mm": 30.0,
+      "top_mm": 20.0
+     },
+     "quality": {
+      "preset": "mid",
+      "ray_grid": 384,
+      "spectral_samples": 10,
+      "width": 0
+     },
+     "source": {
+      "height_deg": 1.0,
+      "rotation_deg": 0.0,
+      "samples": 64,
+      "shape": "point",
+      "sides": 6,
+      "width_deg": 1.0
+     },
+     "source_stops": 0.0,
+     "starburst": {
+      "gain": 1.0,
+      "on": false,
+      "solo": false
+     },
+     "starburst_engine": "sprite",
+     "starburst_grid": 1024,
+     "starburst_scale_trim": 8.0,
+     "starburst_spectral": 24,
+     "veil": {
+      "gain": 1.0,
+      "on": false,
+      "solo": true
+     },
+     "veil_falloff": 1.5,
+     "veil_spread": 0.11999999731779099
+    },
+    "sensor": {
+     "height_mm": 20.25,
+     "preset": "Full frame 16:9",
+     "width_mm": 36.0
+    }
+   }
+  },
+  "helios_colour": {
+   "config": {
+    "adaptive_density_boost": 8.0,
+    "adaptive_min_samples": 1024,
+    "adaptive_sample_budgets": true,
+    "aov_max_pairs": -1,
+    "aov_mode": "NONE",
+    "aperture_blades": 0,
+    "aperture_rotation": 0.0,
+    "collect_stats": false,
+    "concentrate_samples": true,
+    "cull_dead_pairs": true,
+    "diffraction": {
+     "hurb": false,
+     "hurb_kick": "LORENTZIAN",
+     "hurb_max_kick_rad": 0.3499999940395355,
+     "hurb_min_sigma_rad": 9.999999747378752e-06,
+     "matte_box": {
+      "bottom": 1000000000.0,
+      "enabled": false,
+      "left": 1000000000.0,
+      "right": 1000000000.0,
+      "top": 1000000000.0,
+      "z_front_mm": 60.0
+     },
+     "pupil_fill": 0.30000001192092896,
+     "scale_trim": 1.0,
+     "spectral_samples": 0,
+     "starburst": false,
+     "starburst_engine": "SPRITE",
+     "starburst_gain": 1.0,
+     "starburst_grid": 1024,
+     "starburst_grid_cap": 8192,
+     "survivor_grid": 192,
+     "use_surface_textures": true,
+     "use_survivor_mask": true,
+     "veil": false,
+     "veil_falloff": 1.5,
+     "veil_gain": 0.029999999329447746,
+     "veil_spread": 0.11999999731779099
+    },
+    "flare_gain": 5000.0,
+    "gate": {
+     "enabled": false,
+     "gain": 1.0,
+     "groove_angle_deg": 0.0,
+     "groove_aniso": 0.11999999731779099,
+     "lobe": "GROOVED",
+     "max_kick_rad": 0.3499999940395355,
+     "offset_bottom_mm": 0.0,
+     "offset_left_mm": 0.0,
+     "offset_right_mm": 0.0,
+     "offset_top_mm": 0.0,
+     "reflectance_r0": 0.03999999910593033,
+     "roughness_rad": 0.07999999821186066,
+     "scatter_samples": 4,
+     "spectral_samples": 0,
+     "standoff_mm": 5.0,
+     "thickness_mm": 0.800000011920929
+    },
+    "ghost_filter": {
+     "mode": "ALL",
+     "pairs": []
+    },
+    "ghost_normalize": true,
+    "input_cs": "ACESCG",
+    "jitter_seed": 0,
+    "max_area_boost": 100.0,
+    "min_ghost_intensity": 1.0000000116860974e-07,
+    "output_cs": "ACESCG",
+    "pupil_jitter": 2,
+    "ray_grid": 720,
+    "sensor_half_h": 10.125,
+    "sensor_half_w": 18.0,
+    "sensor_model": "CIE_1931",
+    "source_b": 2.5,
+    "source_g": 5.0,
+    "source_r": 10.0,
+    "source_x": 0.75,
+    "source_y": 0.25,
+    "spectral_correction": true,
+    "spectral_samples": 10
+   },
+   "preview_config": {
+    "adaptive_density_boost": 8.0,
+    "adaptive_min_samples": 1024,
+    "adaptive_sample_budgets": true,
+    "aov_max_pairs": -1,
+    "aov_mode": "NONE",
+    "aperture_blades": 0,
+    "aperture_rotation": 0.0,
+    "collect_stats": false,
+    "concentrate_samples": true,
+    "cull_dead_pairs": true,
+    "diffraction": {
+     "hurb": false,
+     "hurb_kick": "LORENTZIAN",
+     "hurb_max_kick_rad": 0.3499999940395355,
+     "hurb_min_sigma_rad": 9.999999747378752e-06,
+     "matte_box": {
+      "bottom": 1000000000.0,
+      "enabled": false,
+      "left": 1000000000.0,
+      "right": 1000000000.0,
+      "top": 1000000000.0,
+      "z_front_mm": 60.0
+     },
+     "pupil_fill": 0.30000001192092896,
+     "scale_trim": 1.0,
+     "spectral_samples": 0,
+     "starburst": false,
+     "starburst_engine": "SPRITE",
+     "starburst_gain": 1.0,
+     "starburst_grid": 1024,
+     "starburst_grid_cap": 8192,
+     "survivor_grid": 192,
+     "use_surface_textures": true,
+     "use_survivor_mask": true,
+     "veil": false,
+     "veil_falloff": 1.5,
+     "veil_gain": 0.029999999329447746,
+     "veil_spread": 0.11999999731779099
+    },
+    "flare_gain": 5000.0,
+    "gate": {
+     "enabled": false,
+     "gain": 1.0,
+     "groove_angle_deg": 0.0,
+     "groove_aniso": 0.11999999731779099,
+     "lobe": "GROOVED",
+     "max_kick_rad": 0.3499999940395355,
+     "offset_bottom_mm": 0.0,
+     "offset_left_mm": 0.0,
+     "offset_right_mm": 0.0,
+     "offset_top_mm": 0.0,
+     "reflectance_r0": 0.03999999910593033,
+     "roughness_rad": 0.07999999821186066,
+     "scatter_samples": 4,
+     "spectral_samples": 0,
+     "standoff_mm": 5.0,
+     "thickness_mm": 0.800000011920929
+    },
+    "ghost_filter": {
+     "mode": "ALL",
+     "pairs": []
+    },
+    "ghost_normalize": true,
+    "input_cs": "ACESCG",
+    "jitter_seed": 0,
+    "max_area_boost": 100.0,
+    "min_ghost_intensity": 1.0000000116860974e-07,
+    "output_cs": "ACESCG",
+    "pupil_jitter": 2,
+    "ray_grid": 720,
+    "sensor_half_h": 10.125,
+    "sensor_half_w": 18.0,
+    "sensor_model": "CIE_1931",
+    "source_b": 2.5,
+    "source_g": 5.0,
+    "source_r": 10.0,
+    "source_x": 0.75,
+    "source_y": 0.25,
+    "spectral_correction": true,
+    "spectral_samples": 10
+   },
+   "rendered_part": {
+    "analysis": {
+     "fields": [
+      {
+       "x_deg": 0.0,
+       "y_deg": 0.0
+      },
+      {
+       "x_deg": 0.0,
+       "y_deg": 7.0
+      },
+      {
+       "x_deg": 0.0,
+       "y_deg": 14.0
+      }
+     ],
+     "primary": 1,
+     "wavelengths_nm": [
+      486.1300048828125,
+      587.5599975585938,
+      656.27001953125
+     ]
+    },
+    "lens": {
+     "blades": {
+      "on": false,
+      "value": 6
+     },
+     "curvature": {
+      "on": false,
+      "value": 0.0
+     },
+     "f_stop": {
+      "on": false,
+      "value": 4.0
+     },
+     "rotation_deg": {
+      "on": false,
+      "value": 0.0
+     },
+     "texture": false,
+     "texture_path": "",
+     "texture_semi_diameter_mm": 0.0
+    },
+    "render": {
+     "colour": [
+      1.0,
+      0.5,
+      0.25
+     ],
+     "edge": {
+      "gain": 1.0,
+      "on": false,
+      "solo": false
+     },
+     "gate_groove_angle_deg": 0.0,
+     "gate_groove_aniso": 0.11999999731779099,
+     "gate_lobe": "grooved",
+     "gate_roughness_rad": 0.07999999821186066,
+     "gate_standoff_mm": 5.0,
+     "ghosts": {
+      "gain": 1.0,
+      "on": true,
+      "solo": false
+     },
+     "hurb": false,
+     "hurb_kick": "lorentzian",
+     "matte_box": {
+      "bottom_mm": 20.0,
+      "depth_mm": 60.0,
+      "left_mm": 30.0,
+      "on": false,
+      "right_mm": 30.0,
+      "top_mm": 20.0
+     },
+     "quality": {
+      "preset": "mid",
+      "ray_grid": 384,
+      "spectral_samples": 10,
+      "width": 0
+     },
+     "source": {
+      "height_deg": 1.0,
+      "rotation_deg": 0.0,
+      "samples": 64,
+      "shape": "point",
+      "sides": 6,
+      "width_deg": 1.0
+     },
+     "source_stops": 0.0,
+     "starburst": {
+      "gain": 1.0,
+      "on": false,
+      "solo": false
+     },
+     "starburst_engine": "sprite",
+     "starburst_grid": 1024,
+     "starburst_scale_trim": 8.0,
+     "starburst_spectral": 24,
+     "veil": {
+      "gain": 1.0,
+      "on": false,
+      "solo": false
+     },
+     "veil_falloff": 1.5,
+     "veil_spread": 0.11999999731779099
+    },
+    "sensor": {
+     "height_mm": 20.25,
+     "preset": "Full frame 16:9",
+     "width_mm": 36.0
+    }
+   },
+   "settings": {
+    "analysis": {
+     "fields": [
+      {
+       "x_deg": 0.0,
+       "y_deg": 0.0
+      },
+      {
+       "x_deg": 0.0,
+       "y_deg": 7.0
+      },
+      {
+       "x_deg": 0.0,
+       "y_deg": 14.0
+      }
+     ],
+     "primary": 1,
+     "wavelengths_nm": [
+      486.1300048828125,
+      587.5599975585938,
+      656.27001953125
+     ]
+    },
+    "lens": {
+     "blades": {
+      "on": false,
+      "value": 6
+     },
+     "curvature": {
+      "on": false,
+      "value": 0.0
+     },
+     "f_stop": {
+      "on": false,
+      "value": 4.0
+     },
+     "rotation_deg": {
+      "on": false,
+      "value": 0.0
+     },
+     "texture": false,
+     "texture_path": "",
+     "texture_semi_diameter_mm": 0.0
+    },
+    "render": {
+     "colour": [
+      1.0,
+      0.5,
+      0.25
+     ],
+     "edge": {
+      "gain": 1.0,
+      "on": false,
+      "solo": false
+     },
+     "gate_groove_angle_deg": 0.0,
+     "gate_groove_aniso": 0.11999999731779099,
+     "gate_lobe": "grooved",
+     "gate_roughness_rad": 0.07999999821186066,
+     "gate_standoff_mm": 5.0,
+     "ghosts": {
+      "gain": 1.0,
+      "on": true,
+      "solo": false
+     },
+     "hurb": false,
+     "hurb_kick": "lorentzian",
+     "matte_box": {
+      "bottom_mm": 20.0,
+      "depth_mm": 60.0,
+      "left_mm": 30.0,
+      "on": false,
+      "right_mm": 30.0,
+      "top_mm": 20.0
+     },
+     "quality": {
+      "preset": "mid",
+      "ray_grid": 384,
+      "spectral_samples": 10,
+      "width": 0
+     },
+     "source": {
+      "height_deg": 1.0,
+      "rotation_deg": 0.0,
+      "samples": 64,
+      "shape": "point",
+      "sides": 6,
+      "width_deg": 1.0
+     },
+     "source_stops": 0.0,
+     "starburst": {
+      "gain": 1.0,
+      "on": false,
+      "solo": false
+     },
+     "starburst_engine": "sprite",
+     "starburst_grid": 1024,
+     "starburst_scale_trim": 8.0,
+     "starburst_spectral": 24,
+     "veil": {
+      "gain": 1.0,
+      "on": false,
+      "solo": false
+     },
+     "veil_falloff": 1.5,
+     "veil_spread": 0.11999999731779099
+    },
+    "sensor": {
+     "height_mm": 20.25,
+     "preset": "Full frame 16:9",
+     "width_mm": 36.0
+    }
+   }
+  },
+  "helios_disk_all_passes": {
+   "config": {
+    "adaptive_density_boost": 8.0,
+    "adaptive_min_samples": 1024,
+    "adaptive_sample_budgets": true,
+    "aov_max_pairs": -1,
+    "aov_mode": "NONE",
+    "aperture_blades": 0,
+    "aperture_rotation": 0.0,
+    "collect_stats": false,
+    "concentrate_samples": true,
+    "cull_dead_pairs": true,
+    "diffraction": {
+     "hurb": false,
+     "hurb_kick": "LORENTZIAN",
+     "hurb_max_kick_rad": 0.3499999940395355,
+     "hurb_min_sigma_rad": 9.999999747378752e-06,
+     "matte_box": {
+      "bottom": 1000000000.0,
+      "enabled": false,
+      "left": 1000000000.0,
+      "right": 1000000000.0,
+      "top": 1000000000.0,
+      "z_front_mm": 60.0
+     },
+     "pupil_fill": 0.30000001192092896,
+     "scale_trim": 8.0,
+     "spectral_samples": 24,
+     "starburst": true,
+     "starburst_engine": "SPRITE",
+     "starburst_gain": 1.0,
+     "starburst_grid": 1024,
+     "starburst_grid_cap": 8192,
+     "survivor_grid": 192,
+     "use_surface_textures": true,
+     "use_survivor_mask": true,
+     "veil": true,
+     "veil_falloff": 1.5,
+     "veil_gain": 0.029999999329447746,
+     "veil_spread": 0.11999999731779099
+    },
+    "flare_gain": 5000.0,
+    "gate": {
+     "enabled": true,
+     "gain": 1.0,
+     "groove_angle_deg": 0.0,
+     "groove_aniso": 0.11999999731779099,
+     "lobe": "GROOVED",
+     "max_kick_rad": 0.3499999940395355,
+     "offset_bottom_mm": 0.0,
+     "offset_left_mm": 0.0,
+     "offset_right_mm": 0.0,
+     "offset_top_mm": 0.0,
+     "reflectance_r0": 0.03999999910593033,
+     "roughness_rad": 0.07999999821186066,
+     "scatter_samples": 4,
+     "spectral_samples": 0,
+     "standoff_mm": 5.0,
+     "thickness_mm": 0.800000011920929
+    },
+    "ghost_filter": {
+     "mode": "ALL",
+     "pairs": []
+    },
+    "ghost_normalize": true,
+    "input_cs": "ACESCG",
+    "jitter_seed": 0,
+    "max_area_boost": 100.0,
+    "min_ghost_intensity": 1.0000000116860974e-07,
+    "output_cs": "ACESCG",
+    "pupil_jitter": 2,
+    "ray_grid": 720,
+    "sensor_half_h": 10.125,
+    "sensor_half_w": 18.0,
+    "sensor_model": "CIE_1931",
+    "source_b": 10.0,
+    "source_g": 10.0,
+    "source_r": 10.0,
+    "source_x": 0.75,
+    "source_y": 0.25,
+    "spectral_correction": true,
+    "spectral_samples": 10
+   },
+   "preview_config": {
+    "adaptive_density_boost": 8.0,
+    "adaptive_min_samples": 1024,
+    "adaptive_sample_budgets": true,
+    "aov_max_pairs": -1,
+    "aov_mode": "NONE",
+    "aperture_blades": 0,
+    "aperture_rotation": 0.0,
+    "collect_stats": false,
+    "concentrate_samples": true,
+    "cull_dead_pairs": true,
+    "diffraction": {
+     "hurb": false,
+     "hurb_kick": "LORENTZIAN",
+     "hurb_max_kick_rad": 0.3499999940395355,
+     "hurb_min_sigma_rad": 9.999999747378752e-06,
+     "matte_box": {
+      "bottom": 1000000000.0,
+      "enabled": false,
+      "left": 1000000000.0,
+      "right": 1000000000.0,
+      "top": 1000000000.0,
+      "z_front_mm": 60.0
+     },
+     "pupil_fill": 0.30000001192092896,
+     "scale_trim": 1.0,
+     "spectral_samples": 0,
+     "starburst": false,
+     "starburst_engine": "SPRITE",
+     "starburst_gain": 1.0,
+     "starburst_grid": 1024,
+     "starburst_grid_cap": 8192,
+     "survivor_grid": 192,
+     "use_surface_textures": true,
+     "use_survivor_mask": true,
+     "veil": false,
+     "veil_falloff": 1.5,
+     "veil_gain": 0.029999999329447746,
+     "veil_spread": 0.11999999731779099
+    },
+    "flare_gain": 5000.0,
+    "gate": {
+     "enabled": false,
+     "gain": 1.0,
+     "groove_angle_deg": 0.0,
+     "groove_aniso": 0.11999999731779099,
+     "lobe": "GROOVED",
+     "max_kick_rad": 0.3499999940395355,
+     "offset_bottom_mm": 0.0,
+     "offset_left_mm": 0.0,
+     "offset_right_mm": 0.0,
+     "offset_top_mm": 0.0,
+     "reflectance_r0": 0.03999999910593033,
+     "roughness_rad": 0.07999999821186066,
+     "scatter_samples": 4,
+     "spectral_samples": 0,
+     "standoff_mm": 5.0,
+     "thickness_mm": 0.800000011920929
+    },
+    "ghost_filter": {
+     "mode": "ALL",
+     "pairs": []
+    },
+    "ghost_normalize": true,
+    "input_cs": "ACESCG",
+    "jitter_seed": 0,
+    "max_area_boost": 100.0,
+    "min_ghost_intensity": 1.0000000116860974e-07,
+    "output_cs": "ACESCG",
+    "pupil_jitter": 2,
+    "ray_grid": 720,
+    "sensor_half_h": 10.125,
+    "sensor_half_w": 18.0,
+    "sensor_model": "CIE_1931",
+    "source_b": 10.0,
+    "source_g": 10.0,
+    "source_r": 10.0,
+    "source_x": 0.75,
+    "source_y": 0.25,
+    "spectral_correction": true,
+    "spectral_samples": 10
+   },
+   "rendered_part": {
+    "analysis": {
+     "fields": [
+      {
+       "x_deg": 0.0,
+       "y_deg": 0.0
+      },
+      {
+       "x_deg": 0.0,
+       "y_deg": 7.0
+      },
+      {
+       "x_deg": 0.0,
+       "y_deg": 14.0
+      }
+     ],
+     "primary": 1,
+     "wavelengths_nm": [
+      486.1300048828125,
+      587.5599975585938,
+      656.27001953125
+     ]
+    },
+    "lens": {
+     "blades": {
+      "on": false,
+      "value": 6
+     },
+     "curvature": {
+      "on": false,
+      "value": 0.0
+     },
+     "f_stop": {
+      "on": false,
+      "value": 4.0
+     },
+     "rotation_deg": {
+      "on": false,
+      "value": 0.0
+     },
+     "texture": false,
+     "texture_path": "",
+     "texture_semi_diameter_mm": 0.0
+    },
+    "render": {
+     "colour": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "edge": {
+      "gain": 1.0,
+      "on": true,
+      "solo": false
+     },
+     "gate_groove_angle_deg": 0.0,
+     "gate_groove_aniso": 0.11999999731779099,
+     "gate_lobe": "grooved",
+     "gate_roughness_rad": 0.07999999821186066,
+     "gate_standoff_mm": 5.0,
+     "ghosts": {
+      "gain": 1.0,
+      "on": true,
+      "solo": false
+     },
+     "hurb": false,
+     "hurb_kick": "lorentzian",
+     "matte_box": {
+      "bottom_mm": 20.0,
+      "depth_mm": 60.0,
+      "left_mm": 30.0,
+      "on": false,
+      "right_mm": 30.0,
+      "top_mm": 20.0
+     },
+     "quality": {
+      "preset": "mid",
+      "ray_grid": 384,
+      "spectral_samples": 10,
+      "width": 0
+     },
+     "source": {
+      "height_deg": 1.0,
+      "rotation_deg": 0.0,
+      "samples": 24,
+      "shape": "circle",
+      "sides": 6,
+      "width_deg": 2.0
+     },
+     "source_stops": 0.0,
+     "starburst": {
+      "gain": 1.0,
+      "on": true,
+      "solo": false
+     },
+     "starburst_engine": "sprite",
+     "starburst_grid": 1024,
+     "starburst_scale_trim": 8.0,
+     "starburst_spectral": 24,
+     "veil": {
+      "gain": 1.0,
+      "on": true,
+      "solo": false
+     },
+     "veil_falloff": 1.5,
+     "veil_spread": 0.11999999731779099
+    },
+    "sensor": {
+     "height_mm": 20.25,
+     "preset": "Full frame 16:9",
+     "width_mm": 36.0
+    }
+   },
+   "settings": {
+    "analysis": {
+     "fields": [
+      {
+       "x_deg": 0.0,
+       "y_deg": 0.0
+      },
+      {
+       "x_deg": 0.0,
+       "y_deg": 7.0
+      },
+      {
+       "x_deg": 0.0,
+       "y_deg": 14.0
+      }
+     ],
+     "primary": 1,
+     "wavelengths_nm": [
+      486.1300048828125,
+      587.5599975585938,
+      656.27001953125
+     ]
+    },
+    "lens": {
+     "blades": {
+      "on": false,
+      "value": 6
+     },
+     "curvature": {
+      "on": false,
+      "value": 0.0
+     },
+     "f_stop": {
+      "on": false,
+      "value": 4.0
+     },
+     "rotation_deg": {
+      "on": false,
+      "value": 0.0
+     },
+     "texture": false,
+     "texture_path": "",
+     "texture_semi_diameter_mm": 0.0
+    },
+    "render": {
+     "colour": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "edge": {
+      "gain": 1.0,
+      "on": true,
+      "solo": false
+     },
+     "gate_groove_angle_deg": 0.0,
+     "gate_groove_aniso": 0.11999999731779099,
+     "gate_lobe": "grooved",
+     "gate_roughness_rad": 0.07999999821186066,
+     "gate_standoff_mm": 5.0,
+     "ghosts": {
+      "gain": 1.0,
+      "on": true,
+      "solo": false
+     },
+     "hurb": false,
+     "hurb_kick": "lorentzian",
+     "matte_box": {
+      "bottom_mm": 20.0,
+      "depth_mm": 60.0,
+      "left_mm": 30.0,
+      "on": false,
+      "right_mm": 30.0,
+      "top_mm": 20.0
+     },
+     "quality": {
+      "preset": "mid",
+      "ray_grid": 384,
+      "spectral_samples": 10,
+      "width": 0
+     },
+     "source": {
+      "height_deg": 1.0,
+      "rotation_deg": 0.0,
+      "samples": 24,
+      "shape": "circle",
+      "sides": 6,
+      "width_deg": 2.0
+     },
+     "source_stops": 0.0,
+     "starburst": {
+      "gain": 1.0,
+      "on": true,
+      "solo": false
+     },
+     "starburst_engine": "sprite",
+     "starburst_grid": 1024,
+     "starburst_scale_trim": 8.0,
+     "starburst_spectral": 24,
+     "veil": {
+      "gain": 1.0,
+      "on": true,
+      "solo": false
+     },
+     "veil_falloff": 1.5,
+     "veil_spread": 0.11999999731779099
+    },
+    "sensor": {
+     "height_mm": 20.25,
+     "preset": "Full frame 16:9",
+     "width_mm": 36.0
+    }
+   }
+  },
+  "helios_gate": {
+   "config": {
+    "adaptive_density_boost": 8.0,
+    "adaptive_min_samples": 1024,
+    "adaptive_sample_budgets": true,
+    "aov_max_pairs": -1,
+    "aov_mode": "NONE",
+    "aperture_blades": 0,
+    "aperture_rotation": 0.0,
+    "collect_stats": false,
+    "concentrate_samples": true,
+    "cull_dead_pairs": true,
+    "diffraction": {
+     "hurb": false,
+     "hurb_kick": "LORENTZIAN",
+     "hurb_max_kick_rad": 0.3499999940395355,
+     "hurb_min_sigma_rad": 9.999999747378752e-06,
+     "matte_box": {
+      "bottom": 1000000000.0,
+      "enabled": false,
+      "left": 1000000000.0,
+      "right": 1000000000.0,
+      "top": 1000000000.0,
+      "z_front_mm": 60.0
+     },
+     "pupil_fill": 0.30000001192092896,
+     "scale_trim": 1.0,
+     "spectral_samples": 0,
+     "starburst": false,
+     "starburst_engine": "SPRITE",
+     "starburst_gain": 1.0,
+     "starburst_grid": 1024,
+     "starburst_grid_cap": 8192,
+     "survivor_grid": 192,
+     "use_surface_textures": true,
+     "use_survivor_mask": true,
+     "veil": false,
+     "veil_falloff": 1.5,
+     "veil_gain": 0.029999999329447746,
+     "veil_spread": 0.11999999731779099
+    },
+    "flare_gain": 5000.0,
+    "gate": {
+     "enabled": true,
+     "gain": 1.0,
+     "groove_angle_deg": 0.0,
+     "groove_aniso": 0.11999999731779099,
+     "lobe": "CAUCHY_ISO",
+     "max_kick_rad": 0.3499999940395355,
+     "offset_bottom_mm": 0.0,
+     "offset_left_mm": 0.0,
+     "offset_right_mm": 0.0,
+     "offset_top_mm": 0.0,
+     "reflectance_r0": 0.03999999910593033,
+     "roughness_rad": 0.20000000298023224,
+     "scatter_samples": 4,
+     "spectral_samples": 0,
+     "standoff_mm": 9.0,
+     "thickness_mm": 0.800000011920929
+    },
+    "ghost_filter": {
+     "mode": "ALL",
+     "pairs": []
+    },
+    "ghost_normalize": true,
+    "input_cs": "ACESCG",
+    "jitter_seed": 0,
+    "max_area_boost": 100.0,
+    "min_ghost_intensity": 1.0000000116860974e-07,
+    "output_cs": "ACESCG",
+    "pupil_jitter": 2,
+    "ray_grid": 720,
+    "sensor_half_h": 10.125,
+    "sensor_half_w": 18.0,
+    "sensor_model": "CIE_1931",
+    "source_b": 10.0,
+    "source_g": 10.0,
+    "source_r": 10.0,
+    "source_x": 0.75,
+    "source_y": 0.25,
+    "spectral_correction": true,
+    "spectral_samples": 10
+   },
+   "preview_config": {
+    "adaptive_density_boost": 8.0,
+    "adaptive_min_samples": 1024,
+    "adaptive_sample_budgets": true,
+    "aov_max_pairs": -1,
+    "aov_mode": "NONE",
+    "aperture_blades": 0,
+    "aperture_rotation": 0.0,
+    "collect_stats": false,
+    "concentrate_samples": true,
+    "cull_dead_pairs": true,
+    "diffraction": {
+     "hurb": false,
+     "hurb_kick": "LORENTZIAN",
+     "hurb_max_kick_rad": 0.3499999940395355,
+     "hurb_min_sigma_rad": 9.999999747378752e-06,
+     "matte_box": {
+      "bottom": 1000000000.0,
+      "enabled": false,
+      "left": 1000000000.0,
+      "right": 1000000000.0,
+      "top": 1000000000.0,
+      "z_front_mm": 60.0
+     },
+     "pupil_fill": 0.30000001192092896,
+     "scale_trim": 1.0,
+     "spectral_samples": 0,
+     "starburst": false,
+     "starburst_engine": "SPRITE",
+     "starburst_gain": 1.0,
+     "starburst_grid": 1024,
+     "starburst_grid_cap": 8192,
+     "survivor_grid": 192,
+     "use_surface_textures": true,
+     "use_survivor_mask": true,
+     "veil": false,
+     "veil_falloff": 1.5,
+     "veil_gain": 0.029999999329447746,
+     "veil_spread": 0.11999999731779099
+    },
+    "flare_gain": 5000.0,
+    "gate": {
+     "enabled": false,
+     "gain": 1.0,
+     "groove_angle_deg": 0.0,
+     "groove_aniso": 0.11999999731779099,
+     "lobe": "GROOVED",
+     "max_kick_rad": 0.3499999940395355,
+     "offset_bottom_mm": 0.0,
+     "offset_left_mm": 0.0,
+     "offset_right_mm": 0.0,
+     "offset_top_mm": 0.0,
+     "reflectance_r0": 0.03999999910593033,
+     "roughness_rad": 0.07999999821186066,
+     "scatter_samples": 4,
+     "spectral_samples": 0,
+     "standoff_mm": 5.0,
+     "thickness_mm": 0.800000011920929
+    },
+    "ghost_filter": {
+     "mode": "ALL",
+     "pairs": []
+    },
+    "ghost_normalize": true,
+    "input_cs": "ACESCG",
+    "jitter_seed": 0,
+    "max_area_boost": 100.0,
+    "min_ghost_intensity": 1.0000000116860974e-07,
+    "output_cs": "ACESCG",
+    "pupil_jitter": 2,
+    "ray_grid": 720,
+    "sensor_half_h": 10.125,
+    "sensor_half_w": 18.0,
+    "sensor_model": "CIE_1931",
+    "source_b": 10.0,
+    "source_g": 10.0,
+    "source_r": 10.0,
+    "source_x": 0.75,
+    "source_y": 0.25,
+    "spectral_correction": true,
+    "spectral_samples": 10
+   },
+   "rendered_part": {
+    "analysis": {
+     "fields": [
+      {
+       "x_deg": 0.0,
+       "y_deg": 0.0
+      },
+      {
+       "x_deg": 0.0,
+       "y_deg": 7.0
+      },
+      {
+       "x_deg": 0.0,
+       "y_deg": 14.0
+      }
+     ],
+     "primary": 1,
+     "wavelengths_nm": [
+      486.1300048828125,
+      587.5599975585938,
+      656.27001953125
+     ]
+    },
+    "lens": {
+     "blades": {
+      "on": false,
+      "value": 6
+     },
+     "curvature": {
+      "on": false,
+      "value": 0.0
+     },
+     "f_stop": {
+      "on": false,
+      "value": 4.0
+     },
+     "rotation_deg": {
+      "on": false,
+      "value": 0.0
+     },
+     "texture": false,
+     "texture_path": "",
+     "texture_semi_diameter_mm": 0.0
+    },
+    "render": {
+     "colour": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "edge": {
+      "gain": 1.0,
+      "on": true,
+      "solo": false
+     },
+     "gate_groove_angle_deg": 0.0,
+     "gate_groove_aniso": 0.11999999731779099,
+     "gate_lobe": "cauchy_iso",
+     "gate_roughness_rad": 0.20000000298023224,
+     "gate_standoff_mm": 9.0,
+     "ghosts": {
+      "gain": 1.0,
+      "on": true,
+      "solo": false
+     },
+     "hurb": false,
+     "hurb_kick": "lorentzian",
+     "matte_box": {
+      "bottom_mm": 20.0,
+      "depth_mm": 60.0,
+      "left_mm": 30.0,
+      "on": false,
+      "right_mm": 30.0,
+      "top_mm": 20.0
+     },
+     "quality": {
+      "preset": "mid",
+      "ray_grid": 384,
+      "spectral_samples": 10,
+      "width": 0
+     },
+     "source": {
+      "height_deg": 1.0,
+      "rotation_deg": 0.0,
+      "samples": 64,
+      "shape": "point",
+      "sides": 6,
+      "width_deg": 1.0
+     },
+     "source_stops": 0.0,
+     "starburst": {
+      "gain": 1.0,
+      "on": false,
+      "solo": false
+     },
+     "starburst_engine": "sprite",
+     "starburst_grid": 1024,
+     "starburst_scale_trim": 8.0,
+     "starburst_spectral": 24,
+     "veil": {
+      "gain": 1.0,
+      "on": false,
+      "solo": false
+     },
+     "veil_falloff": 1.5,
+     "veil_spread": 0.11999999731779099
+    },
+    "sensor": {
+     "height_mm": 20.25,
+     "preset": "Full frame 16:9",
+     "width_mm": 36.0
+    }
+   },
+   "settings": {
+    "analysis": {
+     "fields": [
+      {
+       "x_deg": 0.0,
+       "y_deg": 0.0
+      },
+      {
+       "x_deg": 0.0,
+       "y_deg": 7.0
+      },
+      {
+       "x_deg": 0.0,
+       "y_deg": 14.0
+      }
+     ],
+     "primary": 1,
+     "wavelengths_nm": [
+      486.1300048828125,
+      587.5599975585938,
+      656.27001953125
+     ]
+    },
+    "lens": {
+     "blades": {
+      "on": false,
+      "value": 6
+     },
+     "curvature": {
+      "on": false,
+      "value": 0.0
+     },
+     "f_stop": {
+      "on": false,
+      "value": 4.0
+     },
+     "rotation_deg": {
+      "on": false,
+      "value": 0.0
+     },
+     "texture": false,
+     "texture_path": "",
+     "texture_semi_diameter_mm": 0.0
+    },
+    "render": {
+     "colour": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "edge": {
+      "gain": 1.0,
+      "on": true,
+      "solo": false
+     },
+     "gate_groove_angle_deg": 0.0,
+     "gate_groove_aniso": 0.11999999731779099,
+     "gate_lobe": "cauchy_iso",
+     "gate_roughness_rad": 0.20000000298023224,
+     "gate_standoff_mm": 9.0,
+     "ghosts": {
+      "gain": 1.0,
+      "on": true,
+      "solo": false
+     },
+     "hurb": false,
+     "hurb_kick": "lorentzian",
+     "matte_box": {
+      "bottom_mm": 20.0,
+      "depth_mm": 60.0,
+      "left_mm": 30.0,
+      "on": false,
+      "right_mm": 30.0,
+      "top_mm": 20.0
+     },
+     "quality": {
+      "preset": "mid",
+      "ray_grid": 384,
+      "spectral_samples": 10,
+      "width": 0
+     },
+     "source": {
+      "height_deg": 1.0,
+      "rotation_deg": 0.0,
+      "samples": 64,
+      "shape": "point",
+      "sides": 6,
+      "width_deg": 1.0
+     },
+     "source_stops": 0.0,
+     "starburst": {
+      "gain": 1.0,
+      "on": false,
+      "solo": false
+     },
+     "starburst_engine": "sprite",
+     "starburst_grid": 1024,
+     "starburst_scale_trim": 8.0,
+     "starburst_spectral": 24,
+     "veil": {
+      "gain": 1.0,
+      "on": false,
+      "solo": false
+     },
+     "veil_falloff": 1.5,
+     "veil_spread": 0.11999999731779099
+    },
+    "sensor": {
+     "height_mm": 20.25,
+     "preset": "Full frame 16:9",
+     "width_mm": 36.0
+    }
+   }
+  },
+  "helios_high": {
+   "config": {
+    "adaptive_density_boost": 8.0,
+    "adaptive_min_samples": 1024,
+    "adaptive_sample_budgets": true,
+    "aov_max_pairs": -1,
+    "aov_mode": "NONE",
+    "aperture_blades": 0,
+    "aperture_rotation": 0.0,
+    "collect_stats": false,
+    "concentrate_samples": true,
+    "cull_dead_pairs": true,
+    "diffraction": {
+     "hurb": false,
+     "hurb_kick": "LORENTZIAN",
+     "hurb_max_kick_rad": 0.3499999940395355,
+     "hurb_min_sigma_rad": 9.999999747378752e-06,
+     "matte_box": {
+      "bottom": 1000000000.0,
+      "enabled": false,
+      "left": 1000000000.0,
+      "right": 1000000000.0,
+      "top": 1000000000.0,
+      "z_front_mm": 60.0
+     },
+     "pupil_fill": 0.30000001192092896,
+     "scale_trim": 1.0,
+     "spectral_samples": 0,
+     "starburst": false,
+     "starburst_engine": "SPRITE",
+     "starburst_gain": 1.0,
+     "starburst_grid": 1024,
+     "starburst_grid_cap": 8192,
+     "survivor_grid": 192,
+     "use_surface_textures": true,
+     "use_survivor_mask": true,
+     "veil": false,
+     "veil_falloff": 1.5,
+     "veil_gain": 0.029999999329447746,
+     "veil_spread": 0.11999999731779099
+    },
+    "flare_gain": 5000.0,
+    "gate": {
+     "enabled": false,
+     "gain": 1.0,
+     "groove_angle_deg": 0.0,
+     "groove_aniso": 0.11999999731779099,
+     "lobe": "GROOVED",
+     "max_kick_rad": 0.3499999940395355,
+     "offset_bottom_mm": 0.0,
+     "offset_left_mm": 0.0,
+     "offset_right_mm": 0.0,
+     "offset_top_mm": 0.0,
+     "reflectance_r0": 0.03999999910593033,
+     "roughness_rad": 0.07999999821186066,
+     "scatter_samples": 4,
+     "spectral_samples": 0,
+     "standoff_mm": 5.0,
+     "thickness_mm": 0.800000011920929
+    },
+    "ghost_filter": {
+     "mode": "ALL",
+     "pairs": []
+    },
+    "ghost_normalize": true,
+    "input_cs": "ACESCG",
+    "jitter_seed": 0,
+    "max_area_boost": 100.0,
+    "min_ghost_intensity": 1.0000000116860974e-07,
+    "output_cs": "ACESCG",
+    "pupil_jitter": 2,
+    "ray_grid": 960,
+    "sensor_half_h": 10.125,
+    "sensor_half_w": 18.0,
+    "sensor_model": "CIE_1931",
+    "source_b": 10.0,
+    "source_g": 10.0,
+    "source_r": 10.0,
+    "source_x": 0.75,
+    "source_y": 0.25,
+    "spectral_correction": true,
+    "spectral_samples": 16
+   },
+   "preview_config": {
+    "adaptive_density_boost": 8.0,
+    "adaptive_min_samples": 1024,
+    "adaptive_sample_budgets": true,
+    "aov_max_pairs": -1,
+    "aov_mode": "NONE",
+    "aperture_blades": 0,
+    "aperture_rotation": 0.0,
+    "collect_stats": false,
+    "concentrate_samples": true,
+    "cull_dead_pairs": true,
+    "diffraction": {
+     "hurb": false,
+     "hurb_kick": "LORENTZIAN",
+     "hurb_max_kick_rad": 0.3499999940395355,
+     "hurb_min_sigma_rad": 9.999999747378752e-06,
+     "matte_box": {
+      "bottom": 1000000000.0,
+      "enabled": false,
+      "left": 1000000000.0,
+      "right": 1000000000.0,
+      "top": 1000000000.0,
+      "z_front_mm": 60.0
+     },
+     "pupil_fill": 0.30000001192092896,
+     "scale_trim": 1.0,
+     "spectral_samples": 0,
+     "starburst": false,
+     "starburst_engine": "SPRITE",
+     "starburst_gain": 1.0,
+     "starburst_grid": 1024,
+     "starburst_grid_cap": 8192,
+     "survivor_grid": 192,
+     "use_surface_textures": true,
+     "use_survivor_mask": true,
+     "veil": false,
+     "veil_falloff": 1.5,
+     "veil_gain": 0.029999999329447746,
+     "veil_spread": 0.11999999731779099
+    },
+    "flare_gain": 5000.0,
+    "gate": {
+     "enabled": false,
+     "gain": 1.0,
+     "groove_angle_deg": 0.0,
+     "groove_aniso": 0.11999999731779099,
+     "lobe": "GROOVED",
+     "max_kick_rad": 0.3499999940395355,
+     "offset_bottom_mm": 0.0,
+     "offset_left_mm": 0.0,
+     "offset_right_mm": 0.0,
+     "offset_top_mm": 0.0,
+     "reflectance_r0": 0.03999999910593033,
+     "roughness_rad": 0.07999999821186066,
+     "scatter_samples": 4,
+     "spectral_samples": 0,
+     "standoff_mm": 5.0,
+     "thickness_mm": 0.800000011920929
+    },
+    "ghost_filter": {
+     "mode": "ALL",
+     "pairs": []
+    },
+    "ghost_normalize": true,
+    "input_cs": "ACESCG",
+    "jitter_seed": 0,
+    "max_area_boost": 100.0,
+    "min_ghost_intensity": 1.0000000116860974e-07,
+    "output_cs": "ACESCG",
+    "pupil_jitter": 2,
+    "ray_grid": 960,
+    "sensor_half_h": 10.125,
+    "sensor_half_w": 18.0,
+    "sensor_model": "CIE_1931",
+    "source_b": 10.0,
+    "source_g": 10.0,
+    "source_r": 10.0,
+    "source_x": 0.75,
+    "source_y": 0.25,
+    "spectral_correction": true,
+    "spectral_samples": 16
+   },
+   "rendered_part": {
+    "analysis": {
+     "fields": [
+      {
+       "x_deg": 0.0,
+       "y_deg": 0.0
+      },
+      {
+       "x_deg": 0.0,
+       "y_deg": 7.0
+      },
+      {
+       "x_deg": 0.0,
+       "y_deg": 14.0
+      }
+     ],
+     "primary": 1,
+     "wavelengths_nm": [
+      486.1300048828125,
+      587.5599975585938,
+      656.27001953125
+     ]
+    },
+    "lens": {
+     "blades": {
+      "on": false,
+      "value": 6
+     },
+     "curvature": {
+      "on": false,
+      "value": 0.0
+     },
+     "f_stop": {
+      "on": false,
+      "value": 4.0
+     },
+     "rotation_deg": {
+      "on": false,
+      "value": 0.0
+     },
+     "texture": false,
+     "texture_path": "",
+     "texture_semi_diameter_mm": 0.0
+    },
+    "render": {
+     "colour": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "edge": {
+      "gain": 1.0,
+      "on": false,
+      "solo": false
+     },
+     "gate_groove_angle_deg": 0.0,
+     "gate_groove_aniso": 0.11999999731779099,
+     "gate_lobe": "grooved",
+     "gate_roughness_rad": 0.07999999821186066,
+     "gate_standoff_mm": 5.0,
+     "ghosts": {
+      "gain": 1.0,
+      "on": true,
+      "solo": false
+     },
+     "hurb": false,
+     "hurb_kick": "lorentzian",
+     "matte_box": {
+      "bottom_mm": 20.0,
+      "depth_mm": 60.0,
+      "left_mm": 30.0,
+      "on": false,
+      "right_mm": 30.0,
+      "top_mm": 20.0
+     },
+     "quality": {
+      "preset": "high",
+      "ray_grid": 384,
+      "spectral_samples": 10,
+      "width": 0
+     },
+     "source": {
+      "height_deg": 1.0,
+      "rotation_deg": 0.0,
+      "samples": 64,
+      "shape": "point",
+      "sides": 6,
+      "width_deg": 1.0
+     },
+     "source_stops": 0.0,
+     "starburst": {
+      "gain": 1.0,
+      "on": false,
+      "solo": false
+     },
+     "starburst_engine": "sprite",
+     "starburst_grid": 1024,
+     "starburst_scale_trim": 8.0,
+     "starburst_spectral": 24,
+     "veil": {
+      "gain": 1.0,
+      "on": false,
+      "solo": false
+     },
+     "veil_falloff": 1.5,
+     "veil_spread": 0.11999999731779099
+    },
+    "sensor": {
+     "height_mm": 20.25,
+     "preset": "Full frame 16:9",
+     "width_mm": 36.0
+    }
+   },
+   "settings": {
+    "analysis": {
+     "fields": [
+      {
+       "x_deg": 0.0,
+       "y_deg": 0.0
+      },
+      {
+       "x_deg": 0.0,
+       "y_deg": 7.0
+      },
+      {
+       "x_deg": 0.0,
+       "y_deg": 14.0
+      }
+     ],
+     "primary": 1,
+     "wavelengths_nm": [
+      486.1300048828125,
+      587.5599975585938,
+      656.27001953125
+     ]
+    },
+    "lens": {
+     "blades": {
+      "on": false,
+      "value": 6
+     },
+     "curvature": {
+      "on": false,
+      "value": 0.0
+     },
+     "f_stop": {
+      "on": false,
+      "value": 4.0
+     },
+     "rotation_deg": {
+      "on": false,
+      "value": 0.0
+     },
+     "texture": false,
+     "texture_path": "",
+     "texture_semi_diameter_mm": 0.0
+    },
+    "render": {
+     "colour": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "edge": {
+      "gain": 1.0,
+      "on": false,
+      "solo": false
+     },
+     "gate_groove_angle_deg": 0.0,
+     "gate_groove_aniso": 0.11999999731779099,
+     "gate_lobe": "grooved",
+     "gate_roughness_rad": 0.07999999821186066,
+     "gate_standoff_mm": 5.0,
+     "ghosts": {
+      "gain": 1.0,
+      "on": true,
+      "solo": false
+     },
+     "hurb": false,
+     "hurb_kick": "lorentzian",
+     "matte_box": {
+      "bottom_mm": 20.0,
+      "depth_mm": 60.0,
+      "left_mm": 30.0,
+      "on": false,
+      "right_mm": 30.0,
+      "top_mm": 20.0
+     },
+     "quality": {
+      "preset": "high",
+      "ray_grid": 384,
+      "spectral_samples": 10,
+      "width": 0
+     },
+     "source": {
+      "height_deg": 1.0,
+      "rotation_deg": 0.0,
+      "samples": 64,
+      "shape": "point",
+      "sides": 6,
+      "width_deg": 1.0
+     },
+     "source_stops": 0.0,
+     "starburst": {
+      "gain": 1.0,
+      "on": false,
+      "solo": false
+     },
+     "starburst_engine": "sprite",
+     "starburst_grid": 1024,
+     "starburst_scale_trim": 8.0,
+     "starburst_spectral": 24,
+     "veil": {
+      "gain": 1.0,
+      "on": false,
+      "solo": false
+     },
+     "veil_falloff": 1.5,
+     "veil_spread": 0.11999999731779099
+    },
+    "sensor": {
+     "height_mm": 20.25,
+     "preset": "Full frame 16:9",
+     "width_mm": 36.0
+    }
+   }
+  },
+  "helios_hurb": {
+   "config": {
+    "adaptive_density_boost": 8.0,
+    "adaptive_min_samples": 1024,
+    "adaptive_sample_budgets": true,
+    "aov_max_pairs": -1,
+    "aov_mode": "NONE",
+    "aperture_blades": 0,
+    "aperture_rotation": 0.0,
+    "collect_stats": false,
+    "concentrate_samples": true,
+    "cull_dead_pairs": true,
+    "diffraction": {
+     "hurb": true,
+     "hurb_kick": "GAUSSIAN",
+     "hurb_max_kick_rad": 0.3499999940395355,
+     "hurb_min_sigma_rad": 9.999999747378752e-06,
+     "matte_box": {
+      "bottom": 1000000000.0,
+      "enabled": false,
+      "left": 1000000000.0,
+      "right": 1000000000.0,
+      "top": 1000000000.0,
+      "z_front_mm": 60.0
+     },
+     "pupil_fill": 0.30000001192092896,
+     "scale_trim": 1.0,
+     "spectral_samples": 0,
+     "starburst": false,
+     "starburst_engine": "SPRITE",
+     "starburst_gain": 1.0,
+     "starburst_grid": 1024,
+     "starburst_grid_cap": 8192,
+     "survivor_grid": 192,
+     "use_surface_textures": true,
+     "use_survivor_mask": true,
+     "veil": false,
+     "veil_falloff": 1.5,
+     "veil_gain": 0.029999999329447746,
+     "veil_spread": 0.11999999731779099
+    },
+    "flare_gain": 5000.0,
+    "gate": {
+     "enabled": false,
+     "gain": 1.0,
+     "groove_angle_deg": 0.0,
+     "groove_aniso": 0.11999999731779099,
+     "lobe": "GROOVED",
+     "max_kick_rad": 0.3499999940395355,
+     "offset_bottom_mm": 0.0,
+     "offset_left_mm": 0.0,
+     "offset_right_mm": 0.0,
+     "offset_top_mm": 0.0,
+     "reflectance_r0": 0.03999999910593033,
+     "roughness_rad": 0.07999999821186066,
+     "scatter_samples": 4,
+     "spectral_samples": 0,
+     "standoff_mm": 5.0,
+     "thickness_mm": 0.800000011920929
+    },
+    "ghost_filter": {
+     "mode": "ALL",
+     "pairs": []
+    },
+    "ghost_normalize": true,
+    "input_cs": "ACESCG",
+    "jitter_seed": 0,
+    "max_area_boost": 100.0,
+    "min_ghost_intensity": 1.0000000116860974e-07,
+    "output_cs": "ACESCG",
+    "pupil_jitter": 2,
+    "ray_grid": 720,
+    "sensor_half_h": 10.125,
+    "sensor_half_w": 18.0,
+    "sensor_model": "CIE_1931",
+    "source_b": 10.0,
+    "source_g": 10.0,
+    "source_r": 10.0,
+    "source_x": 0.75,
+    "source_y": 0.25,
+    "spectral_correction": true,
+    "spectral_samples": 10
+   },
+   "preview_config": {
+    "adaptive_density_boost": 8.0,
+    "adaptive_min_samples": 1024,
+    "adaptive_sample_budgets": true,
+    "aov_max_pairs": -1,
+    "aov_mode": "NONE",
+    "aperture_blades": 0,
+    "aperture_rotation": 0.0,
+    "collect_stats": false,
+    "concentrate_samples": true,
+    "cull_dead_pairs": true,
+    "diffraction": {
+     "hurb": false,
+     "hurb_kick": "LORENTZIAN",
+     "hurb_max_kick_rad": 0.3499999940395355,
+     "hurb_min_sigma_rad": 9.999999747378752e-06,
+     "matte_box": {
+      "bottom": 1000000000.0,
+      "enabled": false,
+      "left": 1000000000.0,
+      "right": 1000000000.0,
+      "top": 1000000000.0,
+      "z_front_mm": 60.0
+     },
+     "pupil_fill": 0.30000001192092896,
+     "scale_trim": 1.0,
+     "spectral_samples": 0,
+     "starburst": false,
+     "starburst_engine": "SPRITE",
+     "starburst_gain": 1.0,
+     "starburst_grid": 1024,
+     "starburst_grid_cap": 8192,
+     "survivor_grid": 192,
+     "use_surface_textures": true,
+     "use_survivor_mask": true,
+     "veil": false,
+     "veil_falloff": 1.5,
+     "veil_gain": 0.029999999329447746,
+     "veil_spread": 0.11999999731779099
+    },
+    "flare_gain": 5000.0,
+    "gate": {
+     "enabled": false,
+     "gain": 1.0,
+     "groove_angle_deg": 0.0,
+     "groove_aniso": 0.11999999731779099,
+     "lobe": "GROOVED",
+     "max_kick_rad": 0.3499999940395355,
+     "offset_bottom_mm": 0.0,
+     "offset_left_mm": 0.0,
+     "offset_right_mm": 0.0,
+     "offset_top_mm": 0.0,
+     "reflectance_r0": 0.03999999910593033,
+     "roughness_rad": 0.07999999821186066,
+     "scatter_samples": 4,
+     "spectral_samples": 0,
+     "standoff_mm": 5.0,
+     "thickness_mm": 0.800000011920929
+    },
+    "ghost_filter": {
+     "mode": "ALL",
+     "pairs": []
+    },
+    "ghost_normalize": true,
+    "input_cs": "ACESCG",
+    "jitter_seed": 0,
+    "max_area_boost": 100.0,
+    "min_ghost_intensity": 1.0000000116860974e-07,
+    "output_cs": "ACESCG",
+    "pupil_jitter": 2,
+    "ray_grid": 720,
+    "sensor_half_h": 10.125,
+    "sensor_half_w": 18.0,
+    "sensor_model": "CIE_1931",
+    "source_b": 10.0,
+    "source_g": 10.0,
+    "source_r": 10.0,
+    "source_x": 0.75,
+    "source_y": 0.25,
+    "spectral_correction": true,
+    "spectral_samples": 10
+   },
+   "rendered_part": {
+    "analysis": {
+     "fields": [
+      {
+       "x_deg": 0.0,
+       "y_deg": 0.0
+      },
+      {
+       "x_deg": 0.0,
+       "y_deg": 7.0
+      },
+      {
+       "x_deg": 0.0,
+       "y_deg": 14.0
+      }
+     ],
+     "primary": 1,
+     "wavelengths_nm": [
+      486.1300048828125,
+      587.5599975585938,
+      656.27001953125
+     ]
+    },
+    "lens": {
+     "blades": {
+      "on": false,
+      "value": 6
+     },
+     "curvature": {
+      "on": false,
+      "value": 0.0
+     },
+     "f_stop": {
+      "on": false,
+      "value": 4.0
+     },
+     "rotation_deg": {
+      "on": false,
+      "value": 0.0
+     },
+     "texture": false,
+     "texture_path": "",
+     "texture_semi_diameter_mm": 0.0
+    },
+    "render": {
+     "colour": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "edge": {
+      "gain": 1.0,
+      "on": false,
+      "solo": false
+     },
+     "gate_groove_angle_deg": 0.0,
+     "gate_groove_aniso": 0.11999999731779099,
+     "gate_lobe": "grooved",
+     "gate_roughness_rad": 0.07999999821186066,
+     "gate_standoff_mm": 5.0,
+     "ghosts": {
+      "gain": 1.0,
+      "on": true,
+      "solo": false
+     },
+     "hurb": true,
+     "hurb_kick": "gaussian",
+     "matte_box": {
+      "bottom_mm": 20.0,
+      "depth_mm": 60.0,
+      "left_mm": 30.0,
+      "on": false,
+      "right_mm": 30.0,
+      "top_mm": 20.0
+     },
+     "quality": {
+      "preset": "mid",
+      "ray_grid": 384,
+      "spectral_samples": 10,
+      "width": 0
+     },
+     "source": {
+      "height_deg": 1.0,
+      "rotation_deg": 0.0,
+      "samples": 64,
+      "shape": "point",
+      "sides": 6,
+      "width_deg": 1.0
+     },
+     "source_stops": 0.0,
+     "starburst": {
+      "gain": 1.0,
+      "on": false,
+      "solo": false
+     },
+     "starburst_engine": "sprite",
+     "starburst_grid": 1024,
+     "starburst_scale_trim": 8.0,
+     "starburst_spectral": 24,
+     "veil": {
+      "gain": 1.0,
+      "on": false,
+      "solo": false
+     },
+     "veil_falloff": 1.5,
+     "veil_spread": 0.11999999731779099
+    },
+    "sensor": {
+     "height_mm": 20.25,
+     "preset": "Full frame 16:9",
+     "width_mm": 36.0
+    }
+   },
+   "settings": {
+    "analysis": {
+     "fields": [
+      {
+       "x_deg": 0.0,
+       "y_deg": 0.0
+      },
+      {
+       "x_deg": 0.0,
+       "y_deg": 7.0
+      },
+      {
+       "x_deg": 0.0,
+       "y_deg": 14.0
+      }
+     ],
+     "primary": 1,
+     "wavelengths_nm": [
+      486.1300048828125,
+      587.5599975585938,
+      656.27001953125
+     ]
+    },
+    "lens": {
+     "blades": {
+      "on": false,
+      "value": 6
+     },
+     "curvature": {
+      "on": false,
+      "value": 0.0
+     },
+     "f_stop": {
+      "on": false,
+      "value": 4.0
+     },
+     "rotation_deg": {
+      "on": false,
+      "value": 0.0
+     },
+     "texture": false,
+     "texture_path": "",
+     "texture_semi_diameter_mm": 0.0
+    },
+    "render": {
+     "colour": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "edge": {
+      "gain": 1.0,
+      "on": false,
+      "solo": false
+     },
+     "gate_groove_angle_deg": 0.0,
+     "gate_groove_aniso": 0.11999999731779099,
+     "gate_lobe": "grooved",
+     "gate_roughness_rad": 0.07999999821186066,
+     "gate_standoff_mm": 5.0,
+     "ghosts": {
+      "gain": 1.0,
+      "on": true,
+      "solo": false
+     },
+     "hurb": true,
+     "hurb_kick": "gaussian",
+     "matte_box": {
+      "bottom_mm": 20.0,
+      "depth_mm": 60.0,
+      "left_mm": 30.0,
+      "on": false,
+      "right_mm": 30.0,
+      "top_mm": 20.0
+     },
+     "quality": {
+      "preset": "mid",
+      "ray_grid": 384,
+      "spectral_samples": 10,
+      "width": 0
+     },
+     "source": {
+      "height_deg": 1.0,
+      "rotation_deg": 0.0,
+      "samples": 64,
+      "shape": "point",
+      "sides": 6,
+      "width_deg": 1.0
+     },
+     "source_stops": 0.0,
+     "starburst": {
+      "gain": 1.0,
+      "on": false,
+      "solo": false
+     },
+     "starburst_engine": "sprite",
+     "starburst_grid": 1024,
+     "starburst_scale_trim": 8.0,
+     "starburst_spectral": 24,
+     "veil": {
+      "gain": 1.0,
+      "on": false,
+      "solo": false
+     },
+     "veil_falloff": 1.5,
+     "veil_spread": 0.11999999731779099
+    },
+    "sensor": {
+     "height_mm": 20.25,
+     "preset": "Full frame 16:9",
+     "width_mm": 36.0
+    }
+   }
+  },
+  "helios_matte_box": {
+   "config": {
+    "adaptive_density_boost": 8.0,
+    "adaptive_min_samples": 1024,
+    "adaptive_sample_budgets": true,
+    "aov_max_pairs": -1,
+    "aov_mode": "NONE",
+    "aperture_blades": 0,
+    "aperture_rotation": 0.0,
+    "collect_stats": false,
+    "concentrate_samples": true,
+    "cull_dead_pairs": true,
+    "diffraction": {
+     "hurb": false,
+     "hurb_kick": "LORENTZIAN",
+     "hurb_max_kick_rad": 0.3499999940395355,
+     "hurb_min_sigma_rad": 9.999999747378752e-06,
+     "matte_box": {
+      "bottom": 6.0,
+      "enabled": true,
+      "left": 9.0,
+      "right": 9.0,
+      "top": 6.0,
+      "z_front_mm": 40.0
+     },
+     "pupil_fill": 0.30000001192092896,
+     "scale_trim": 1.0,
+     "spectral_samples": 0,
+     "starburst": false,
+     "starburst_engine": "SPRITE",
+     "starburst_gain": 1.0,
+     "starburst_grid": 1024,
+     "starburst_grid_cap": 8192,
+     "survivor_grid": 192,
+     "use_surface_textures": true,
+     "use_survivor_mask": true,
+     "veil": false,
+     "veil_falloff": 1.5,
+     "veil_gain": 0.029999999329447746,
+     "veil_spread": 0.11999999731779099
+    },
+    "flare_gain": 5000.0,
+    "gate": {
+     "enabled": false,
+     "gain": 1.0,
+     "groove_angle_deg": 0.0,
+     "groove_aniso": 0.11999999731779099,
+     "lobe": "GROOVED",
+     "max_kick_rad": 0.3499999940395355,
+     "offset_bottom_mm": 0.0,
+     "offset_left_mm": 0.0,
+     "offset_right_mm": 0.0,
+     "offset_top_mm": 0.0,
+     "reflectance_r0": 0.03999999910593033,
+     "roughness_rad": 0.07999999821186066,
+     "scatter_samples": 4,
+     "spectral_samples": 0,
+     "standoff_mm": 5.0,
+     "thickness_mm": 0.800000011920929
+    },
+    "ghost_filter": {
+     "mode": "ALL",
+     "pairs": []
+    },
+    "ghost_normalize": true,
+    "input_cs": "ACESCG",
+    "jitter_seed": 0,
+    "max_area_boost": 100.0,
+    "min_ghost_intensity": 1.0000000116860974e-07,
+    "output_cs": "ACESCG",
+    "pupil_jitter": 2,
+    "ray_grid": 720,
+    "sensor_half_h": 10.125,
+    "sensor_half_w": 18.0,
+    "sensor_model": "CIE_1931",
+    "source_b": 10.0,
+    "source_g": 10.0,
+    "source_r": 10.0,
+    "source_x": 0.75,
+    "source_y": 0.25,
+    "spectral_correction": true,
+    "spectral_samples": 10
+   },
+   "preview_config": {
+    "adaptive_density_boost": 8.0,
+    "adaptive_min_samples": 1024,
+    "adaptive_sample_budgets": true,
+    "aov_max_pairs": -1,
+    "aov_mode": "NONE",
+    "aperture_blades": 0,
+    "aperture_rotation": 0.0,
+    "collect_stats": false,
+    "concentrate_samples": true,
+    "cull_dead_pairs": true,
+    "diffraction": {
+     "hurb": false,
+     "hurb_kick": "LORENTZIAN",
+     "hurb_max_kick_rad": 0.3499999940395355,
+     "hurb_min_sigma_rad": 9.999999747378752e-06,
+     "matte_box": {
+      "bottom": 6.0,
+      "enabled": true,
+      "left": 9.0,
+      "right": 9.0,
+      "top": 6.0,
+      "z_front_mm": 40.0
+     },
+     "pupil_fill": 0.30000001192092896,
+     "scale_trim": 1.0,
+     "spectral_samples": 0,
+     "starburst": false,
+     "starburst_engine": "SPRITE",
+     "starburst_gain": 1.0,
+     "starburst_grid": 1024,
+     "starburst_grid_cap": 8192,
+     "survivor_grid": 192,
+     "use_surface_textures": true,
+     "use_survivor_mask": true,
+     "veil": false,
+     "veil_falloff": 1.5,
+     "veil_gain": 0.029999999329447746,
+     "veil_spread": 0.11999999731779099
+    },
+    "flare_gain": 5000.0,
+    "gate": {
+     "enabled": false,
+     "gain": 1.0,
+     "groove_angle_deg": 0.0,
+     "groove_aniso": 0.11999999731779099,
+     "lobe": "GROOVED",
+     "max_kick_rad": 0.3499999940395355,
+     "offset_bottom_mm": 0.0,
+     "offset_left_mm": 0.0,
+     "offset_right_mm": 0.0,
+     "offset_top_mm": 0.0,
+     "reflectance_r0": 0.03999999910593033,
+     "roughness_rad": 0.07999999821186066,
+     "scatter_samples": 4,
+     "spectral_samples": 0,
+     "standoff_mm": 5.0,
+     "thickness_mm": 0.800000011920929
+    },
+    "ghost_filter": {
+     "mode": "ALL",
+     "pairs": []
+    },
+    "ghost_normalize": true,
+    "input_cs": "ACESCG",
+    "jitter_seed": 0,
+    "max_area_boost": 100.0,
+    "min_ghost_intensity": 1.0000000116860974e-07,
+    "output_cs": "ACESCG",
+    "pupil_jitter": 2,
+    "ray_grid": 720,
+    "sensor_half_h": 10.125,
+    "sensor_half_w": 18.0,
+    "sensor_model": "CIE_1931",
+    "source_b": 10.0,
+    "source_g": 10.0,
+    "source_r": 10.0,
+    "source_x": 0.75,
+    "source_y": 0.25,
+    "spectral_correction": true,
+    "spectral_samples": 10
+   },
+   "rendered_part": {
+    "analysis": {
+     "fields": [
+      {
+       "x_deg": 0.0,
+       "y_deg": 0.0
+      },
+      {
+       "x_deg": 0.0,
+       "y_deg": 7.0
+      },
+      {
+       "x_deg": 0.0,
+       "y_deg": 14.0
+      }
+     ],
+     "primary": 1,
+     "wavelengths_nm": [
+      486.1300048828125,
+      587.5599975585938,
+      656.27001953125
+     ]
+    },
+    "lens": {
+     "blades": {
+      "on": false,
+      "value": 6
+     },
+     "curvature": {
+      "on": false,
+      "value": 0.0
+     },
+     "f_stop": {
+      "on": false,
+      "value": 4.0
+     },
+     "rotation_deg": {
+      "on": false,
+      "value": 0.0
+     },
+     "texture": false,
+     "texture_path": "",
+     "texture_semi_diameter_mm": 0.0
+    },
+    "render": {
+     "colour": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "edge": {
+      "gain": 1.0,
+      "on": false,
+      "solo": false
+     },
+     "gate_groove_angle_deg": 0.0,
+     "gate_groove_aniso": 0.11999999731779099,
+     "gate_lobe": "grooved",
+     "gate_roughness_rad": 0.07999999821186066,
+     "gate_standoff_mm": 5.0,
+     "ghosts": {
+      "gain": 1.0,
+      "on": true,
+      "solo": false
+     },
+     "hurb": false,
+     "hurb_kick": "lorentzian",
+     "matte_box": {
+      "bottom_mm": 6.0,
+      "depth_mm": 40.0,
+      "left_mm": 9.0,
+      "on": true,
+      "right_mm": 9.0,
+      "top_mm": 6.0
+     },
+     "quality": {
+      "preset": "mid",
+      "ray_grid": 384,
+      "spectral_samples": 10,
+      "width": 0
+     },
+     "source": {
+      "height_deg": 1.0,
+      "rotation_deg": 0.0,
+      "samples": 64,
+      "shape": "point",
+      "sides": 6,
+      "width_deg": 1.0
+     },
+     "source_stops": 0.0,
+     "starburst": {
+      "gain": 1.0,
+      "on": false,
+      "solo": false
+     },
+     "starburst_engine": "sprite",
+     "starburst_grid": 1024,
+     "starburst_scale_trim": 8.0,
+     "starburst_spectral": 24,
+     "veil": {
+      "gain": 1.0,
+      "on": false,
+      "solo": false
+     },
+     "veil_falloff": 1.5,
+     "veil_spread": 0.11999999731779099
+    },
+    "sensor": {
+     "height_mm": 20.25,
+     "preset": "Full frame 16:9",
+     "width_mm": 36.0
+    }
+   },
+   "settings": {
+    "analysis": {
+     "fields": [
+      {
+       "x_deg": 0.0,
+       "y_deg": 0.0
+      },
+      {
+       "x_deg": 0.0,
+       "y_deg": 7.0
+      },
+      {
+       "x_deg": 0.0,
+       "y_deg": 14.0
+      }
+     ],
+     "primary": 1,
+     "wavelengths_nm": [
+      486.1300048828125,
+      587.5599975585938,
+      656.27001953125
+     ]
+    },
+    "lens": {
+     "blades": {
+      "on": false,
+      "value": 6
+     },
+     "curvature": {
+      "on": false,
+      "value": 0.0
+     },
+     "f_stop": {
+      "on": false,
+      "value": 4.0
+     },
+     "rotation_deg": {
+      "on": false,
+      "value": 0.0
+     },
+     "texture": false,
+     "texture_path": "",
+     "texture_semi_diameter_mm": 0.0
+    },
+    "render": {
+     "colour": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "edge": {
+      "gain": 1.0,
+      "on": false,
+      "solo": false
+     },
+     "gate_groove_angle_deg": 0.0,
+     "gate_groove_aniso": 0.11999999731779099,
+     "gate_lobe": "grooved",
+     "gate_roughness_rad": 0.07999999821186066,
+     "gate_standoff_mm": 5.0,
+     "ghosts": {
+      "gain": 1.0,
+      "on": true,
+      "solo": false
+     },
+     "hurb": false,
+     "hurb_kick": "lorentzian",
+     "matte_box": {
+      "bottom_mm": 6.0,
+      "depth_mm": 40.0,
+      "left_mm": 9.0,
+      "on": true,
+      "right_mm": 9.0,
+      "top_mm": 6.0
+     },
+     "quality": {
+      "preset": "mid",
+      "ray_grid": 384,
+      "spectral_samples": 10,
+      "width": 0
+     },
+     "source": {
+      "height_deg": 1.0,
+      "rotation_deg": 0.0,
+      "samples": 64,
+      "shape": "point",
+      "sides": 6,
+      "width_deg": 1.0
+     },
+     "source_stops": 0.0,
+     "starburst": {
+      "gain": 1.0,
+      "on": false,
+      "solo": false
+     },
+     "starburst_engine": "sprite",
+     "starburst_grid": 1024,
+     "starburst_scale_trim": 8.0,
+     "starburst_spectral": 24,
+     "veil": {
+      "gain": 1.0,
+      "on": false,
+      "solo": false
+     },
+     "veil_falloff": 1.5,
+     "veil_spread": 0.11999999731779099
+    },
+    "sensor": {
+     "height_mm": 20.25,
+     "preset": "Full frame 16:9",
+     "width_mm": 36.0
+    }
+   }
+  },
+  "helios_mdft": {
+   "config": {
+    "adaptive_density_boost": 8.0,
+    "adaptive_min_samples": 1024,
+    "adaptive_sample_budgets": true,
+    "aov_max_pairs": -1,
+    "aov_mode": "NONE",
+    "aperture_blades": 0,
+    "aperture_rotation": 0.0,
+    "collect_stats": false,
+    "concentrate_samples": true,
+    "cull_dead_pairs": true,
+    "diffraction": {
+     "hurb": false,
+     "hurb_kick": "LORENTZIAN",
+     "hurb_max_kick_rad": 0.3499999940395355,
+     "hurb_min_sigma_rad": 9.999999747378752e-06,
+     "matte_box": {
+      "bottom": 1000000000.0,
+      "enabled": false,
+      "left": 1000000000.0,
+      "right": 1000000000.0,
+      "top": 1000000000.0,
+      "z_front_mm": 60.0
+     },
+     "pupil_fill": 0.30000001192092896,
+     "scale_trim": 4.0,
+     "spectral_samples": 24,
+     "starburst": true,
+     "starburst_engine": "MDFT",
+     "starburst_gain": 1.0,
+     "starburst_grid": 2048,
+     "starburst_grid_cap": 8192,
+     "survivor_grid": 192,
+     "use_surface_textures": true,
+     "use_survivor_mask": true,
+     "veil": false,
+     "veil_falloff": 1.5,
+     "veil_gain": 0.029999999329447746,
+     "veil_spread": 0.11999999731779099
+    },
+    "flare_gain": 5000.0,
+    "gate": {
+     "enabled": false,
+     "gain": 1.0,
+     "groove_angle_deg": 0.0,
+     "groove_aniso": 0.11999999731779099,
+     "lobe": "GROOVED",
+     "max_kick_rad": 0.3499999940395355,
+     "offset_bottom_mm": 0.0,
+     "offset_left_mm": 0.0,
+     "offset_right_mm": 0.0,
+     "offset_top_mm": 0.0,
+     "reflectance_r0": 0.03999999910593033,
+     "roughness_rad": 0.07999999821186066,
+     "scatter_samples": 4,
+     "spectral_samples": 0,
+     "standoff_mm": 5.0,
+     "thickness_mm": 0.800000011920929
+    },
+    "ghost_filter": {
+     "mode": "ALL",
+     "pairs": []
+    },
+    "ghost_normalize": true,
+    "input_cs": "ACESCG",
+    "jitter_seed": 0,
+    "max_area_boost": 100.0,
+    "min_ghost_intensity": 1.0000000116860974e-07,
+    "output_cs": "ACESCG",
+    "pupil_jitter": 2,
+    "ray_grid": 720,
+    "sensor_half_h": 10.125,
+    "sensor_half_w": 18.0,
+    "sensor_model": "CIE_1931",
+    "source_b": 10.0,
+    "source_g": 10.0,
+    "source_r": 10.0,
+    "source_x": 0.75,
+    "source_y": 0.25,
+    "spectral_correction": true,
+    "spectral_samples": 10
+   },
+   "preview_config": {
+    "adaptive_density_boost": 8.0,
+    "adaptive_min_samples": 1024,
+    "adaptive_sample_budgets": true,
+    "aov_max_pairs": -1,
+    "aov_mode": "NONE",
+    "aperture_blades": 0,
+    "aperture_rotation": 0.0,
+    "collect_stats": false,
+    "concentrate_samples": true,
+    "cull_dead_pairs": true,
+    "diffraction": {
+     "hurb": false,
+     "hurb_kick": "LORENTZIAN",
+     "hurb_max_kick_rad": 0.3499999940395355,
+     "hurb_min_sigma_rad": 9.999999747378752e-06,
+     "matte_box": {
+      "bottom": 1000000000.0,
+      "enabled": false,
+      "left": 1000000000.0,
+      "right": 1000000000.0,
+      "top": 1000000000.0,
+      "z_front_mm": 60.0
+     },
+     "pupil_fill": 0.30000001192092896,
+     "scale_trim": 1.0,
+     "spectral_samples": 0,
+     "starburst": false,
+     "starburst_engine": "SPRITE",
+     "starburst_gain": 1.0,
+     "starburst_grid": 1024,
+     "starburst_grid_cap": 8192,
+     "survivor_grid": 192,
+     "use_surface_textures": true,
+     "use_survivor_mask": true,
+     "veil": false,
+     "veil_falloff": 1.5,
+     "veil_gain": 0.029999999329447746,
+     "veil_spread": 0.11999999731779099
+    },
+    "flare_gain": 5000.0,
+    "gate": {
+     "enabled": false,
+     "gain": 1.0,
+     "groove_angle_deg": 0.0,
+     "groove_aniso": 0.11999999731779099,
+     "lobe": "GROOVED",
+     "max_kick_rad": 0.3499999940395355,
+     "offset_bottom_mm": 0.0,
+     "offset_left_mm": 0.0,
+     "offset_right_mm": 0.0,
+     "offset_top_mm": 0.0,
+     "reflectance_r0": 0.03999999910593033,
+     "roughness_rad": 0.07999999821186066,
+     "scatter_samples": 4,
+     "spectral_samples": 0,
+     "standoff_mm": 5.0,
+     "thickness_mm": 0.800000011920929
+    },
+    "ghost_filter": {
+     "mode": "ALL",
+     "pairs": []
+    },
+    "ghost_normalize": true,
+    "input_cs": "ACESCG",
+    "jitter_seed": 0,
+    "max_area_boost": 100.0,
+    "min_ghost_intensity": 1.0000000116860974e-07,
+    "output_cs": "ACESCG",
+    "pupil_jitter": 2,
+    "ray_grid": 720,
+    "sensor_half_h": 10.125,
+    "sensor_half_w": 18.0,
+    "sensor_model": "CIE_1931",
+    "source_b": 10.0,
+    "source_g": 10.0,
+    "source_r": 10.0,
+    "source_x": 0.75,
+    "source_y": 0.25,
+    "spectral_correction": true,
+    "spectral_samples": 10
+   },
+   "rendered_part": {
+    "analysis": {
+     "fields": [
+      {
+       "x_deg": 0.0,
+       "y_deg": 0.0
+      },
+      {
+       "x_deg": 0.0,
+       "y_deg": 7.0
+      },
+      {
+       "x_deg": 0.0,
+       "y_deg": 14.0
+      }
+     ],
+     "primary": 1,
+     "wavelengths_nm": [
+      486.1300048828125,
+      587.5599975585938,
+      656.27001953125
+     ]
+    },
+    "lens": {
+     "blades": {
+      "on": false,
+      "value": 6
+     },
+     "curvature": {
+      "on": false,
+      "value": 0.0
+     },
+     "f_stop": {
+      "on": false,
+      "value": 4.0
+     },
+     "rotation_deg": {
+      "on": false,
+      "value": 0.0
+     },
+     "texture": false,
+     "texture_path": "",
+     "texture_semi_diameter_mm": 0.0
+    },
+    "render": {
+     "colour": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "edge": {
+      "gain": 1.0,
+      "on": false,
+      "solo": false
+     },
+     "gate_groove_angle_deg": 0.0,
+     "gate_groove_aniso": 0.11999999731779099,
+     "gate_lobe": "grooved",
+     "gate_roughness_rad": 0.07999999821186066,
+     "gate_standoff_mm": 5.0,
+     "ghosts": {
+      "gain": 1.0,
+      "on": true,
+      "solo": false
+     },
+     "hurb": false,
+     "hurb_kick": "lorentzian",
+     "matte_box": {
+      "bottom_mm": 20.0,
+      "depth_mm": 60.0,
+      "left_mm": 30.0,
+      "on": false,
+      "right_mm": 30.0,
+      "top_mm": 20.0
+     },
+     "quality": {
+      "preset": "mid",
+      "ray_grid": 384,
+      "spectral_samples": 10,
+      "width": 0
+     },
+     "source": {
+      "height_deg": 1.0,
+      "rotation_deg": 0.0,
+      "samples": 64,
+      "shape": "point",
+      "sides": 6,
+      "width_deg": 1.0
+     },
+     "source_stops": 0.0,
+     "starburst": {
+      "gain": 1.0,
+      "on": true,
+      "solo": false
+     },
+     "starburst_engine": "mdft",
+     "starburst_grid": 2048,
+     "starburst_scale_trim": 4.0,
+     "starburst_spectral": 24,
+     "veil": {
+      "gain": 1.0,
+      "on": false,
+      "solo": false
+     },
+     "veil_falloff": 1.5,
+     "veil_spread": 0.11999999731779099
+    },
+    "sensor": {
+     "height_mm": 20.25,
+     "preset": "Full frame 16:9",
+     "width_mm": 36.0
+    }
+   },
+   "settings": {
+    "analysis": {
+     "fields": [
+      {
+       "x_deg": 0.0,
+       "y_deg": 0.0
+      },
+      {
+       "x_deg": 0.0,
+       "y_deg": 7.0
+      },
+      {
+       "x_deg": 0.0,
+       "y_deg": 14.0
+      }
+     ],
+     "primary": 1,
+     "wavelengths_nm": [
+      486.1300048828125,
+      587.5599975585938,
+      656.27001953125
+     ]
+    },
+    "lens": {
+     "blades": {
+      "on": false,
+      "value": 6
+     },
+     "curvature": {
+      "on": false,
+      "value": 0.0
+     },
+     "f_stop": {
+      "on": false,
+      "value": 4.0
+     },
+     "rotation_deg": {
+      "on": false,
+      "value": 0.0
+     },
+     "texture": false,
+     "texture_path": "",
+     "texture_semi_diameter_mm": 0.0
+    },
+    "render": {
+     "colour": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "edge": {
+      "gain": 1.0,
+      "on": false,
+      "solo": false
+     },
+     "gate_groove_angle_deg": 0.0,
+     "gate_groove_aniso": 0.11999999731779099,
+     "gate_lobe": "grooved",
+     "gate_roughness_rad": 0.07999999821186066,
+     "gate_standoff_mm": 5.0,
+     "ghosts": {
+      "gain": 1.0,
+      "on": true,
+      "solo": false
+     },
+     "hurb": false,
+     "hurb_kick": "lorentzian",
+     "matte_box": {
+      "bottom_mm": 20.0,
+      "depth_mm": 60.0,
+      "left_mm": 30.0,
+      "on": false,
+      "right_mm": 30.0,
+      "top_mm": 20.0
+     },
+     "quality": {
+      "preset": "mid",
+      "ray_grid": 384,
+      "spectral_samples": 10,
+      "width": 0
+     },
+     "source": {
+      "height_deg": 1.0,
+      "rotation_deg": 0.0,
+      "samples": 64,
+      "shape": "point",
+      "sides": 6,
+      "width_deg": 1.0
+     },
+     "source_stops": 0.0,
+     "starburst": {
+      "gain": 1.0,
+      "on": true,
+      "solo": false
+     },
+     "starburst_engine": "mdft",
+     "starburst_grid": 2048,
+     "starburst_scale_trim": 4.0,
+     "starburst_spectral": 24,
+     "veil": {
+      "gain": 1.0,
+      "on": false,
+      "solo": false
+     },
+     "veil_falloff": 1.5,
+     "veil_spread": 0.11999999731779099
+    },
+    "sensor": {
+     "height_mm": 20.25,
+     "preset": "Full frame 16:9",
+     "width_mm": 36.0
+    }
+   }
+  },
+  "helios_point": {
+   "config": {
+    "adaptive_density_boost": 8.0,
+    "adaptive_min_samples": 1024,
+    "adaptive_sample_budgets": true,
+    "aov_max_pairs": -1,
+    "aov_mode": "NONE",
+    "aperture_blades": 0,
+    "aperture_rotation": 0.0,
+    "collect_stats": false,
+    "concentrate_samples": true,
+    "cull_dead_pairs": true,
+    "diffraction": {
+     "hurb": false,
+     "hurb_kick": "LORENTZIAN",
+     "hurb_max_kick_rad": 0.3499999940395355,
+     "hurb_min_sigma_rad": 9.999999747378752e-06,
+     "matte_box": {
+      "bottom": 1000000000.0,
+      "enabled": false,
+      "left": 1000000000.0,
+      "right": 1000000000.0,
+      "top": 1000000000.0,
+      "z_front_mm": 60.0
+     },
+     "pupil_fill": 0.30000001192092896,
+     "scale_trim": 1.0,
+     "spectral_samples": 0,
+     "starburst": false,
+     "starburst_engine": "SPRITE",
+     "starburst_gain": 1.0,
+     "starburst_grid": 1024,
+     "starburst_grid_cap": 8192,
+     "survivor_grid": 192,
+     "use_surface_textures": true,
+     "use_survivor_mask": true,
+     "veil": false,
+     "veil_falloff": 1.5,
+     "veil_gain": 0.029999999329447746,
+     "veil_spread": 0.11999999731779099
+    },
+    "flare_gain": 5000.0,
+    "gate": {
+     "enabled": false,
+     "gain": 1.0,
+     "groove_angle_deg": 0.0,
+     "groove_aniso": 0.11999999731779099,
+     "lobe": "GROOVED",
+     "max_kick_rad": 0.3499999940395355,
+     "offset_bottom_mm": 0.0,
+     "offset_left_mm": 0.0,
+     "offset_right_mm": 0.0,
+     "offset_top_mm": 0.0,
+     "reflectance_r0": 0.03999999910593033,
+     "roughness_rad": 0.07999999821186066,
+     "scatter_samples": 4,
+     "spectral_samples": 0,
+     "standoff_mm": 5.0,
+     "thickness_mm": 0.800000011920929
+    },
+    "ghost_filter": {
+     "mode": "ALL",
+     "pairs": []
+    },
+    "ghost_normalize": true,
+    "input_cs": "ACESCG",
+    "jitter_seed": 0,
+    "max_area_boost": 100.0,
+    "min_ghost_intensity": 1.0000000116860974e-07,
+    "output_cs": "ACESCG",
+    "pupil_jitter": 2,
+    "ray_grid": 720,
+    "sensor_half_h": 10.125,
+    "sensor_half_w": 18.0,
+    "sensor_model": "CIE_1931",
+    "source_b": 10.0,
+    "source_g": 10.0,
+    "source_r": 10.0,
+    "source_x": 0.75,
+    "source_y": 0.25,
+    "spectral_correction": true,
+    "spectral_samples": 10
+   },
+   "preview_config": {
+    "adaptive_density_boost": 8.0,
+    "adaptive_min_samples": 1024,
+    "adaptive_sample_budgets": true,
+    "aov_max_pairs": -1,
+    "aov_mode": "NONE",
+    "aperture_blades": 0,
+    "aperture_rotation": 0.0,
+    "collect_stats": false,
+    "concentrate_samples": true,
+    "cull_dead_pairs": true,
+    "diffraction": {
+     "hurb": false,
+     "hurb_kick": "LORENTZIAN",
+     "hurb_max_kick_rad": 0.3499999940395355,
+     "hurb_min_sigma_rad": 9.999999747378752e-06,
+     "matte_box": {
+      "bottom": 1000000000.0,
+      "enabled": false,
+      "left": 1000000000.0,
+      "right": 1000000000.0,
+      "top": 1000000000.0,
+      "z_front_mm": 60.0
+     },
+     "pupil_fill": 0.30000001192092896,
+     "scale_trim": 1.0,
+     "spectral_samples": 0,
+     "starburst": false,
+     "starburst_engine": "SPRITE",
+     "starburst_gain": 1.0,
+     "starburst_grid": 1024,
+     "starburst_grid_cap": 8192,
+     "survivor_grid": 192,
+     "use_surface_textures": true,
+     "use_survivor_mask": true,
+     "veil": false,
+     "veil_falloff": 1.5,
+     "veil_gain": 0.029999999329447746,
+     "veil_spread": 0.11999999731779099
+    },
+    "flare_gain": 5000.0,
+    "gate": {
+     "enabled": false,
+     "gain": 1.0,
+     "groove_angle_deg": 0.0,
+     "groove_aniso": 0.11999999731779099,
+     "lobe": "GROOVED",
+     "max_kick_rad": 0.3499999940395355,
+     "offset_bottom_mm": 0.0,
+     "offset_left_mm": 0.0,
+     "offset_right_mm": 0.0,
+     "offset_top_mm": 0.0,
+     "reflectance_r0": 0.03999999910593033,
+     "roughness_rad": 0.07999999821186066,
+     "scatter_samples": 4,
+     "spectral_samples": 0,
+     "standoff_mm": 5.0,
+     "thickness_mm": 0.800000011920929
+    },
+    "ghost_filter": {
+     "mode": "ALL",
+     "pairs": []
+    },
+    "ghost_normalize": true,
+    "input_cs": "ACESCG",
+    "jitter_seed": 0,
+    "max_area_boost": 100.0,
+    "min_ghost_intensity": 1.0000000116860974e-07,
+    "output_cs": "ACESCG",
+    "pupil_jitter": 2,
+    "ray_grid": 720,
+    "sensor_half_h": 10.125,
+    "sensor_half_w": 18.0,
+    "sensor_model": "CIE_1931",
+    "source_b": 10.0,
+    "source_g": 10.0,
+    "source_r": 10.0,
+    "source_x": 0.75,
+    "source_y": 0.25,
+    "spectral_correction": true,
+    "spectral_samples": 10
+   },
+   "rendered_part": {
+    "analysis": {
+     "fields": [
+      {
+       "x_deg": 0.0,
+       "y_deg": 0.0
+      },
+      {
+       "x_deg": 0.0,
+       "y_deg": 7.0
+      },
+      {
+       "x_deg": 0.0,
+       "y_deg": 14.0
+      }
+     ],
+     "primary": 1,
+     "wavelengths_nm": [
+      486.1300048828125,
+      587.5599975585938,
+      656.27001953125
+     ]
+    },
+    "lens": {
+     "blades": {
+      "on": false,
+      "value": 6
+     },
+     "curvature": {
+      "on": false,
+      "value": 0.0
+     },
+     "f_stop": {
+      "on": false,
+      "value": 4.0
+     },
+     "rotation_deg": {
+      "on": false,
+      "value": 0.0
+     },
+     "texture": false,
+     "texture_path": "",
+     "texture_semi_diameter_mm": 0.0
+    },
+    "render": {
+     "colour": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "edge": {
+      "gain": 1.0,
+      "on": false,
+      "solo": false
+     },
+     "gate_groove_angle_deg": 0.0,
+     "gate_groove_aniso": 0.11999999731779099,
+     "gate_lobe": "grooved",
+     "gate_roughness_rad": 0.07999999821186066,
+     "gate_standoff_mm": 5.0,
+     "ghosts": {
+      "gain": 1.0,
+      "on": true,
+      "solo": false
+     },
+     "hurb": false,
+     "hurb_kick": "lorentzian",
+     "matte_box": {
+      "bottom_mm": 20.0,
+      "depth_mm": 60.0,
+      "left_mm": 30.0,
+      "on": false,
+      "right_mm": 30.0,
+      "top_mm": 20.0
+     },
+     "quality": {
+      "preset": "mid",
+      "ray_grid": 384,
+      "spectral_samples": 10,
+      "width": 0
+     },
+     "source": {
+      "height_deg": 1.0,
+      "rotation_deg": 0.0,
+      "samples": 64,
+      "shape": "point",
+      "sides": 6,
+      "width_deg": 1.0
+     },
+     "source_stops": 0.0,
+     "starburst": {
+      "gain": 1.0,
+      "on": false,
+      "solo": false
+     },
+     "starburst_engine": "sprite",
+     "starburst_grid": 1024,
+     "starburst_scale_trim": 8.0,
+     "starburst_spectral": 24,
+     "veil": {
+      "gain": 1.0,
+      "on": false,
+      "solo": false
+     },
+     "veil_falloff": 1.5,
+     "veil_spread": 0.11999999731779099
+    },
+    "sensor": {
+     "height_mm": 20.25,
+     "preset": "Full frame 16:9",
+     "width_mm": 36.0
+    }
+   },
+   "settings": {
+    "analysis": {
+     "fields": [
+      {
+       "x_deg": 0.0,
+       "y_deg": 0.0
+      },
+      {
+       "x_deg": 0.0,
+       "y_deg": 7.0
+      },
+      {
+       "x_deg": 0.0,
+       "y_deg": 14.0
+      }
+     ],
+     "primary": 1,
+     "wavelengths_nm": [
+      486.1300048828125,
+      587.5599975585938,
+      656.27001953125
+     ]
+    },
+    "lens": {
+     "blades": {
+      "on": false,
+      "value": 6
+     },
+     "curvature": {
+      "on": false,
+      "value": 0.0
+     },
+     "f_stop": {
+      "on": false,
+      "value": 4.0
+     },
+     "rotation_deg": {
+      "on": false,
+      "value": 0.0
+     },
+     "texture": false,
+     "texture_path": "",
+     "texture_semi_diameter_mm": 0.0
+    },
+    "render": {
+     "colour": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "edge": {
+      "gain": 1.0,
+      "on": false,
+      "solo": false
+     },
+     "gate_groove_angle_deg": 0.0,
+     "gate_groove_aniso": 0.11999999731779099,
+     "gate_lobe": "grooved",
+     "gate_roughness_rad": 0.07999999821186066,
+     "gate_standoff_mm": 5.0,
+     "ghosts": {
+      "gain": 1.0,
+      "on": true,
+      "solo": false
+     },
+     "hurb": false,
+     "hurb_kick": "lorentzian",
+     "matte_box": {
+      "bottom_mm": 20.0,
+      "depth_mm": 60.0,
+      "left_mm": 30.0,
+      "on": false,
+      "right_mm": 30.0,
+      "top_mm": 20.0
+     },
+     "quality": {
+      "preset": "mid",
+      "ray_grid": 384,
+      "spectral_samples": 10,
+      "width": 0
+     },
+     "source": {
+      "height_deg": 1.0,
+      "rotation_deg": 0.0,
+      "samples": 64,
+      "shape": "point",
+      "sides": 6,
+      "width_deg": 1.0
+     },
+     "source_stops": 0.0,
+     "starburst": {
+      "gain": 1.0,
+      "on": false,
+      "solo": false
+     },
+     "starburst_engine": "sprite",
+     "starburst_grid": 1024,
+     "starburst_scale_trim": 8.0,
+     "starburst_spectral": 24,
+     "veil": {
+      "gain": 1.0,
+      "on": false,
+      "solo": false
+     },
+     "veil_falloff": 1.5,
+     "veil_spread": 0.11999999731779099
+    },
+    "sensor": {
+     "height_mm": 20.25,
+     "preset": "Full frame 16:9",
+     "width_mm": 36.0
+    }
+   }
+  },
+  "helios_veil": {
+   "config": {
+    "adaptive_density_boost": 8.0,
+    "adaptive_min_samples": 1024,
+    "adaptive_sample_budgets": true,
+    "aov_max_pairs": -1,
+    "aov_mode": "NONE",
+    "aperture_blades": 0,
+    "aperture_rotation": 0.0,
+    "collect_stats": false,
+    "concentrate_samples": true,
+    "cull_dead_pairs": true,
+    "diffraction": {
+     "hurb": false,
+     "hurb_kick": "LORENTZIAN",
+     "hurb_max_kick_rad": 0.3499999940395355,
+     "hurb_min_sigma_rad": 9.999999747378752e-06,
+     "matte_box": {
+      "bottom": 1000000000.0,
+      "enabled": false,
+      "left": 1000000000.0,
+      "right": 1000000000.0,
+      "top": 1000000000.0,
+      "z_front_mm": 60.0
+     },
+     "pupil_fill": 0.30000001192092896,
+     "scale_trim": 1.0,
+     "spectral_samples": 0,
+     "starburst": false,
+     "starburst_engine": "SPRITE",
+     "starburst_gain": 1.0,
+     "starburst_grid": 1024,
+     "starburst_grid_cap": 8192,
+     "survivor_grid": 192,
+     "use_surface_textures": true,
+     "use_survivor_mask": true,
+     "veil": true,
+     "veil_falloff": 2.0,
+     "veil_gain": 0.029999999329447746,
+     "veil_spread": 0.30000001192092896
+    },
+    "flare_gain": 5000.0,
+    "gate": {
+     "enabled": false,
+     "gain": 1.0,
+     "groove_angle_deg": 0.0,
+     "groove_aniso": 0.11999999731779099,
+     "lobe": "GROOVED",
+     "max_kick_rad": 0.3499999940395355,
+     "offset_bottom_mm": 0.0,
+     "offset_left_mm": 0.0,
+     "offset_right_mm": 0.0,
+     "offset_top_mm": 0.0,
+     "reflectance_r0": 0.03999999910593033,
+     "roughness_rad": 0.07999999821186066,
+     "scatter_samples": 4,
+     "spectral_samples": 0,
+     "standoff_mm": 5.0,
+     "thickness_mm": 0.800000011920929
+    },
+    "ghost_filter": {
+     "mode": "ALL",
+     "pairs": []
+    },
+    "ghost_normalize": true,
+    "input_cs": "ACESCG",
+    "jitter_seed": 0,
+    "max_area_boost": 100.0,
+    "min_ghost_intensity": 1.0000000116860974e-07,
+    "output_cs": "ACESCG",
+    "pupil_jitter": 2,
+    "ray_grid": 720,
+    "sensor_half_h": 10.125,
+    "sensor_half_w": 18.0,
+    "sensor_model": "CIE_1931",
+    "source_b": 10.0,
+    "source_g": 10.0,
+    "source_r": 10.0,
+    "source_x": 0.75,
+    "source_y": 0.25,
+    "spectral_correction": true,
+    "spectral_samples": 10
+   },
+   "preview_config": {
+    "adaptive_density_boost": 8.0,
+    "adaptive_min_samples": 1024,
+    "adaptive_sample_budgets": true,
+    "aov_max_pairs": -1,
+    "aov_mode": "NONE",
+    "aperture_blades": 0,
+    "aperture_rotation": 0.0,
+    "collect_stats": false,
+    "concentrate_samples": true,
+    "cull_dead_pairs": true,
+    "diffraction": {
+     "hurb": false,
+     "hurb_kick": "LORENTZIAN",
+     "hurb_max_kick_rad": 0.3499999940395355,
+     "hurb_min_sigma_rad": 9.999999747378752e-06,
+     "matte_box": {
+      "bottom": 1000000000.0,
+      "enabled": false,
+      "left": 1000000000.0,
+      "right": 1000000000.0,
+      "top": 1000000000.0,
+      "z_front_mm": 60.0
+     },
+     "pupil_fill": 0.30000001192092896,
+     "scale_trim": 1.0,
+     "spectral_samples": 0,
+     "starburst": false,
+     "starburst_engine": "SPRITE",
+     "starburst_gain": 1.0,
+     "starburst_grid": 1024,
+     "starburst_grid_cap": 8192,
+     "survivor_grid": 192,
+     "use_surface_textures": true,
+     "use_survivor_mask": true,
+     "veil": false,
+     "veil_falloff": 1.5,
+     "veil_gain": 0.029999999329447746,
+     "veil_spread": 0.11999999731779099
+    },
+    "flare_gain": 5000.0,
+    "gate": {
+     "enabled": false,
+     "gain": 1.0,
+     "groove_angle_deg": 0.0,
+     "groove_aniso": 0.11999999731779099,
+     "lobe": "GROOVED",
+     "max_kick_rad": 0.3499999940395355,
+     "offset_bottom_mm": 0.0,
+     "offset_left_mm": 0.0,
+     "offset_right_mm": 0.0,
+     "offset_top_mm": 0.0,
+     "reflectance_r0": 0.03999999910593033,
+     "roughness_rad": 0.07999999821186066,
+     "scatter_samples": 4,
+     "spectral_samples": 0,
+     "standoff_mm": 5.0,
+     "thickness_mm": 0.800000011920929
+    },
+    "ghost_filter": {
+     "mode": "ALL",
+     "pairs": []
+    },
+    "ghost_normalize": true,
+    "input_cs": "ACESCG",
+    "jitter_seed": 0,
+    "max_area_boost": 100.0,
+    "min_ghost_intensity": 1.0000000116860974e-07,
+    "output_cs": "ACESCG",
+    "pupil_jitter": 2,
+    "ray_grid": 720,
+    "sensor_half_h": 10.125,
+    "sensor_half_w": 18.0,
+    "sensor_model": "CIE_1931",
+    "source_b": 10.0,
+    "source_g": 10.0,
+    "source_r": 10.0,
+    "source_x": 0.75,
+    "source_y": 0.25,
+    "spectral_correction": true,
+    "spectral_samples": 10
+   },
+   "rendered_part": {
+    "analysis": {
+     "fields": [
+      {
+       "x_deg": 0.0,
+       "y_deg": 0.0
+      },
+      {
+       "x_deg": 0.0,
+       "y_deg": 7.0
+      },
+      {
+       "x_deg": 0.0,
+       "y_deg": 14.0
+      }
+     ],
+     "primary": 1,
+     "wavelengths_nm": [
+      486.1300048828125,
+      587.5599975585938,
+      656.27001953125
+     ]
+    },
+    "lens": {
+     "blades": {
+      "on": false,
+      "value": 6
+     },
+     "curvature": {
+      "on": false,
+      "value": 0.0
+     },
+     "f_stop": {
+      "on": false,
+      "value": 4.0
+     },
+     "rotation_deg": {
+      "on": false,
+      "value": 0.0
+     },
+     "texture": false,
+     "texture_path": "",
+     "texture_semi_diameter_mm": 0.0
+    },
+    "render": {
+     "colour": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "edge": {
+      "gain": 1.0,
+      "on": false,
+      "solo": false
+     },
+     "gate_groove_angle_deg": 0.0,
+     "gate_groove_aniso": 0.11999999731779099,
+     "gate_lobe": "grooved",
+     "gate_roughness_rad": 0.07999999821186066,
+     "gate_standoff_mm": 5.0,
+     "ghosts": {
+      "gain": 1.0,
+      "on": true,
+      "solo": false
+     },
+     "hurb": false,
+     "hurb_kick": "lorentzian",
+     "matte_box": {
+      "bottom_mm": 20.0,
+      "depth_mm": 60.0,
+      "left_mm": 30.0,
+      "on": false,
+      "right_mm": 30.0,
+      "top_mm": 20.0
+     },
+     "quality": {
+      "preset": "mid",
+      "ray_grid": 384,
+      "spectral_samples": 10,
+      "width": 0
+     },
+     "source": {
+      "height_deg": 1.0,
+      "rotation_deg": 0.0,
+      "samples": 64,
+      "shape": "point",
+      "sides": 6,
+      "width_deg": 1.0
+     },
+     "source_stops": 0.0,
+     "starburst": {
+      "gain": 1.0,
+      "on": false,
+      "solo": false
+     },
+     "starburst_engine": "sprite",
+     "starburst_grid": 1024,
+     "starburst_scale_trim": 8.0,
+     "starburst_spectral": 24,
+     "veil": {
+      "gain": 1.0,
+      "on": true,
+      "solo": false
+     },
+     "veil_falloff": 2.0,
+     "veil_spread": 0.30000001192092896
+    },
+    "sensor": {
+     "height_mm": 20.25,
+     "preset": "Full frame 16:9",
+     "width_mm": 36.0
+    }
+   },
+   "settings": {
+    "analysis": {
+     "fields": [
+      {
+       "x_deg": 0.0,
+       "y_deg": 0.0
+      },
+      {
+       "x_deg": 0.0,
+       "y_deg": 7.0
+      },
+      {
+       "x_deg": 0.0,
+       "y_deg": 14.0
+      }
+     ],
+     "primary": 1,
+     "wavelengths_nm": [
+      486.1300048828125,
+      587.5599975585938,
+      656.27001953125
+     ]
+    },
+    "lens": {
+     "blades": {
+      "on": false,
+      "value": 6
+     },
+     "curvature": {
+      "on": false,
+      "value": 0.0
+     },
+     "f_stop": {
+      "on": false,
+      "value": 4.0
+     },
+     "rotation_deg": {
+      "on": false,
+      "value": 0.0
+     },
+     "texture": false,
+     "texture_path": "",
+     "texture_semi_diameter_mm": 0.0
+    },
+    "render": {
+     "colour": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "edge": {
+      "gain": 1.0,
+      "on": false,
+      "solo": false
+     },
+     "gate_groove_angle_deg": 0.0,
+     "gate_groove_aniso": 0.11999999731779099,
+     "gate_lobe": "grooved",
+     "gate_roughness_rad": 0.07999999821186066,
+     "gate_standoff_mm": 5.0,
+     "ghosts": {
+      "gain": 1.0,
+      "on": true,
+      "solo": false
+     },
+     "hurb": false,
+     "hurb_kick": "lorentzian",
+     "matte_box": {
+      "bottom_mm": 20.0,
+      "depth_mm": 60.0,
+      "left_mm": 30.0,
+      "on": false,
+      "right_mm": 30.0,
+      "top_mm": 20.0
+     },
+     "quality": {
+      "preset": "mid",
+      "ray_grid": 384,
+      "spectral_samples": 10,
+      "width": 0
+     },
+     "source": {
+      "height_deg": 1.0,
+      "rotation_deg": 0.0,
+      "samples": 64,
+      "shape": "point",
+      "sides": 6,
+      "width_deg": 1.0
+     },
+     "source_stops": 0.0,
+     "starburst": {
+      "gain": 1.0,
+      "on": false,
+      "solo": false
+     },
+     "starburst_engine": "sprite",
+     "starburst_grid": 1024,
+     "starburst_scale_trim": 8.0,
+     "starburst_spectral": 24,
+     "veil": {
+      "gain": 1.0,
+      "on": true,
+      "solo": false
+     },
+     "veil_falloff": 2.0,
+     "veil_spread": 0.30000001192092896
+    },
+    "sensor": {
+     "height_mm": 20.25,
+     "preset": "Full frame 16:9",
+     "width_mm": 36.0
+    }
+   }
+  },
+  "venus_polygon": {
+   "config": {
+    "adaptive_density_boost": 8.0,
+    "adaptive_min_samples": 1024,
+    "adaptive_sample_budgets": true,
+    "aov_max_pairs": -1,
+    "aov_mode": "NONE",
+    "aperture_blades": 0,
+    "aperture_rotation": 0.0,
+    "collect_stats": false,
+    "concentrate_samples": true,
+    "cull_dead_pairs": true,
+    "diffraction": {
+     "hurb": false,
+     "hurb_kick": "LORENTZIAN",
+     "hurb_max_kick_rad": 0.3499999940395355,
+     "hurb_min_sigma_rad": 9.999999747378752e-06,
+     "matte_box": {
+      "bottom": 1000000000.0,
+      "enabled": false,
+      "left": 1000000000.0,
+      "right": 1000000000.0,
+      "top": 1000000000.0,
+      "z_front_mm": 60.0
+     },
+     "pupil_fill": 0.30000001192092896,
+     "scale_trim": 8.0,
+     "spectral_samples": 24,
+     "starburst": true,
+     "starburst_engine": "SPRITE",
+     "starburst_gain": 1.0,
+     "starburst_grid": 1024,
+     "starburst_grid_cap": 8192,
+     "survivor_grid": 192,
+     "use_surface_textures": true,
+     "use_survivor_mask": true,
+     "veil": false,
+     "veil_falloff": 1.5,
+     "veil_gain": 0.029999999329447746,
+     "veil_spread": 0.11999999731779099
+    },
+    "flare_gain": 5000.0,
+    "gate": {
+     "enabled": true,
+     "gain": 1.0,
+     "groove_angle_deg": 0.0,
+     "groove_aniso": 0.11999999731779099,
+     "lobe": "GROOVED",
+     "max_kick_rad": 0.3499999940395355,
+     "offset_bottom_mm": 0.0,
+     "offset_left_mm": 0.0,
+     "offset_right_mm": 0.0,
+     "offset_top_mm": 0.0,
+     "reflectance_r0": 0.03999999910593033,
+     "roughness_rad": 0.07999999821186066,
+     "scatter_samples": 4,
+     "spectral_samples": 0,
+     "standoff_mm": 5.0,
+     "thickness_mm": 0.800000011920929
+    },
+    "ghost_filter": {
+     "mode": "ALL",
+     "pairs": []
+    },
+    "ghost_normalize": true,
+    "input_cs": "ACESCG",
+    "jitter_seed": 0,
+    "max_area_boost": 100.0,
+    "min_ghost_intensity": 1.0000000116860974e-07,
+    "output_cs": "ACESCG",
+    "pupil_jitter": 2,
+    "ray_grid": 720,
+    "sensor_half_h": 10.125,
+    "sensor_half_w": 18.0,
+    "sensor_model": "CIE_1931",
+    "source_b": 10.0,
+    "source_g": 10.0,
+    "source_r": 10.0,
+    "source_x": 0.75,
+    "source_y": 0.25,
+    "spectral_correction": true,
+    "spectral_samples": 10
+   },
+   "preview_config": {
+    "adaptive_density_boost": 8.0,
+    "adaptive_min_samples": 1024,
+    "adaptive_sample_budgets": true,
+    "aov_max_pairs": -1,
+    "aov_mode": "NONE",
+    "aperture_blades": 0,
+    "aperture_rotation": 0.0,
+    "collect_stats": false,
+    "concentrate_samples": true,
+    "cull_dead_pairs": true,
+    "diffraction": {
+     "hurb": false,
+     "hurb_kick": "LORENTZIAN",
+     "hurb_max_kick_rad": 0.3499999940395355,
+     "hurb_min_sigma_rad": 9.999999747378752e-06,
+     "matte_box": {
+      "bottom": 1000000000.0,
+      "enabled": false,
+      "left": 1000000000.0,
+      "right": 1000000000.0,
+      "top": 1000000000.0,
+      "z_front_mm": 60.0
+     },
+     "pupil_fill": 0.30000001192092896,
+     "scale_trim": 1.0,
+     "spectral_samples": 0,
+     "starburst": false,
+     "starburst_engine": "SPRITE",
+     "starburst_gain": 1.0,
+     "starburst_grid": 1024,
+     "starburst_grid_cap": 8192,
+     "survivor_grid": 192,
+     "use_surface_textures": true,
+     "use_survivor_mask": true,
+     "veil": false,
+     "veil_falloff": 1.5,
+     "veil_gain": 0.029999999329447746,
+     "veil_spread": 0.11999999731779099
+    },
+    "flare_gain": 5000.0,
+    "gate": {
+     "enabled": false,
+     "gain": 1.0,
+     "groove_angle_deg": 0.0,
+     "groove_aniso": 0.11999999731779099,
+     "lobe": "GROOVED",
+     "max_kick_rad": 0.3499999940395355,
+     "offset_bottom_mm": 0.0,
+     "offset_left_mm": 0.0,
+     "offset_right_mm": 0.0,
+     "offset_top_mm": 0.0,
+     "reflectance_r0": 0.03999999910593033,
+     "roughness_rad": 0.07999999821186066,
+     "scatter_samples": 4,
+     "spectral_samples": 0,
+     "standoff_mm": 5.0,
+     "thickness_mm": 0.800000011920929
+    },
+    "ghost_filter": {
+     "mode": "ALL",
+     "pairs": []
+    },
+    "ghost_normalize": true,
+    "input_cs": "ACESCG",
+    "jitter_seed": 0,
+    "max_area_boost": 100.0,
+    "min_ghost_intensity": 1.0000000116860974e-07,
+    "output_cs": "ACESCG",
+    "pupil_jitter": 2,
+    "ray_grid": 720,
+    "sensor_half_h": 10.125,
+    "sensor_half_w": 18.0,
+    "sensor_model": "CIE_1931",
+    "source_b": 10.0,
+    "source_g": 10.0,
+    "source_r": 10.0,
+    "source_x": 0.75,
+    "source_y": 0.25,
+    "spectral_correction": true,
+    "spectral_samples": 10
+   },
+   "rendered_part": {
+    "analysis": {
+     "fields": [
+      {
+       "x_deg": 0.0,
+       "y_deg": 0.0
+      },
+      {
+       "x_deg": 0.0,
+       "y_deg": 7.0
+      },
+      {
+       "x_deg": 0.0,
+       "y_deg": 14.0
+      }
+     ],
+     "primary": 1,
+     "wavelengths_nm": [
+      486.1300048828125,
+      587.5599975585938,
+      656.27001953125
+     ]
+    },
+    "lens": {
+     "blades": {
+      "on": false,
+      "value": 6
+     },
+     "curvature": {
+      "on": false,
+      "value": 0.0
+     },
+     "f_stop": {
+      "on": false,
+      "value": 4.0
+     },
+     "rotation_deg": {
+      "on": false,
+      "value": 0.0
+     },
+     "texture": false,
+     "texture_path": "",
+     "texture_semi_diameter_mm": 0.0
+    },
+    "render": {
+     "colour": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "edge": {
+      "gain": 1.0,
+      "on": true,
+      "solo": false
+     },
+     "gate_groove_angle_deg": 0.0,
+     "gate_groove_aniso": 0.11999999731779099,
+     "gate_lobe": "grooved",
+     "gate_roughness_rad": 0.07999999821186066,
+     "gate_standoff_mm": 5.0,
+     "ghosts": {
+      "gain": 1.0,
+      "on": true,
+      "solo": false
+     },
+     "hurb": false,
+     "hurb_kick": "lorentzian",
+     "matte_box": {
+      "bottom_mm": 20.0,
+      "depth_mm": 60.0,
+      "left_mm": 30.0,
+      "on": false,
+      "right_mm": 30.0,
+      "top_mm": 20.0
+     },
+     "quality": {
+      "preset": "mid",
+      "ray_grid": 384,
+      "spectral_samples": 10,
+      "width": 0
+     },
+     "source": {
+      "height_deg": 1.0,
+      "rotation_deg": 20.0,
+      "samples": 16,
+      "shape": "polygon",
+      "sides": 5,
+      "width_deg": 3.0
+     },
+     "source_stops": 0.0,
+     "starburst": {
+      "gain": 1.0,
+      "on": true,
+      "solo": false
+     },
+     "starburst_engine": "sprite",
+     "starburst_grid": 1024,
+     "starburst_scale_trim": 8.0,
+     "starburst_spectral": 24,
+     "veil": {
+      "gain": 1.0,
+      "on": false,
+      "solo": false
+     },
+     "veil_falloff": 1.5,
+     "veil_spread": 0.11999999731779099
+    },
+    "sensor": {
+     "height_mm": 20.25,
+     "preset": "Full frame 16:9",
+     "width_mm": 36.0
+    }
+   },
+   "settings": {
+    "analysis": {
+     "fields": [
+      {
+       "x_deg": 0.0,
+       "y_deg": 0.0
+      },
+      {
+       "x_deg": 0.0,
+       "y_deg": 7.0
+      },
+      {
+       "x_deg": 0.0,
+       "y_deg": 14.0
+      }
+     ],
+     "primary": 1,
+     "wavelengths_nm": [
+      486.1300048828125,
+      587.5599975585938,
+      656.27001953125
+     ]
+    },
+    "lens": {
+     "blades": {
+      "on": false,
+      "value": 6
+     },
+     "curvature": {
+      "on": false,
+      "value": 0.0
+     },
+     "f_stop": {
+      "on": false,
+      "value": 4.0
+     },
+     "rotation_deg": {
+      "on": false,
+      "value": 0.0
+     },
+     "texture": false,
+     "texture_path": "",
+     "texture_semi_diameter_mm": 0.0
+    },
+    "render": {
+     "colour": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "edge": {
+      "gain": 1.0,
+      "on": true,
+      "solo": false
+     },
+     "gate_groove_angle_deg": 0.0,
+     "gate_groove_aniso": 0.11999999731779099,
+     "gate_lobe": "grooved",
+     "gate_roughness_rad": 0.07999999821186066,
+     "gate_standoff_mm": 5.0,
+     "ghosts": {
+      "gain": 1.0,
+      "on": true,
+      "solo": false
+     },
+     "hurb": false,
+     "hurb_kick": "lorentzian",
+     "matte_box": {
+      "bottom_mm": 20.0,
+      "depth_mm": 60.0,
+      "left_mm": 30.0,
+      "on": false,
+      "right_mm": 30.0,
+      "top_mm": 20.0
+     },
+     "quality": {
+      "preset": "mid",
+      "ray_grid": 384,
+      "spectral_samples": 10,
+      "width": 0
+     },
+     "source": {
+      "height_deg": 1.0,
+      "rotation_deg": 20.0,
+      "samples": 16,
+      "shape": "polygon",
+      "sides": 5,
+      "width_deg": 3.0
+     },
+     "source_stops": 0.0,
+     "starburst": {
+      "gain": 1.0,
+      "on": true,
+      "solo": false
+     },
+     "starburst_engine": "sprite",
+     "starburst_grid": 1024,
+     "starburst_scale_trim": 8.0,
+     "starburst_spectral": 24,
+     "veil": {
+      "gain": 1.0,
+      "on": false,
+      "solo": false
+     },
+     "veil_falloff": 1.5,
+     "veil_spread": 0.11999999731779099
+    },
+    "sensor": {
+     "height_mm": 20.25,
+     "preset": "Full frame 16:9",
+     "width_mm": 36.0
+    }
+   }
+  }
+ },
+ "clamp": {
+  "lens.blades.value": [
+   0,
+   0,
+   0,
+   0,
+   3,
+   3,
+   3,
+   3,
+   16,
+   16,
+   16
+  ],
+  "lens.curvature.value": [
+   -1.0,
+   -1.0,
+   0.0,
+   0.25,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "lens.f_stop.value": [
+   0.5,
+   0.5,
+   0.5,
+   0.5,
+   1.0,
+   2.0,
+   2.5,
+   3.0,
+   64.0,
+   64.0,
+   64.0
+  ],
+  "lens.rotation_deg.value": [
+   -360.0,
+   -1.0,
+   0.0,
+   0.25,
+   1.0,
+   2.0,
+   2.5,
+   3.0,
+   360.0,
+   360.0,
+   360.0
+  ],
+  "lens.texture_semi_diameter_mm": [
+   0.0,
+   0.0,
+   0.0,
+   0.25,
+   1.0,
+   2.0,
+   2.5,
+   3.0,
+   700.0,
+   1000.0,
+   1000.0
+  ],
+  "nan": {
+   "analysis": {
+    "fields": [
+     {
+      "x_deg": 0.0,
+      "y_deg": 0.0
+     },
+     {
+      "x_deg": 0.0,
+      "y_deg": 7.0
+     },
+     {
+      "x_deg": 0.0,
+      "y_deg": 14.0
+     }
+    ],
+    "primary": 1,
+    "wavelengths_nm": [
+     486.1300048828125,
+     587.5599975585938,
+     656.27001953125
+    ]
+   },
+   "lens": {
+    "blades": {
+     "on": false,
+     "value": 6
+    },
+    "curvature": {
+     "on": false,
+     "value": -1.0
+    },
+    "f_stop": {
+     "on": false,
+     "value": 0.5
+    },
+    "rotation_deg": {
+     "on": false,
+     "value": -360.0
+    },
+    "texture": false,
+    "texture_path": "",
+    "texture_semi_diameter_mm": 0.0
+   },
+   "render": {
+    "colour": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "edge": {
+     "gain": 0.0,
+     "on": false,
+     "solo": false
+    },
+    "gate_groove_angle_deg": -180.0,
+    "gate_groove_aniso": 0.0,
+    "gate_lobe": "grooved",
+    "gate_roughness_rad": 0.0,
+    "gate_standoff_mm": 0.0,
+    "ghosts": {
+     "gain": 0.0,
+     "on": true,
+     "solo": false
+    },
+    "hurb": false,
+    "hurb_kick": "lorentzian",
+    "matte_box": {
+     "bottom_mm": 0.5,
+     "depth_mm": 1.0,
+     "left_mm": 0.5,
+     "on": false,
+     "right_mm": 0.5,
+     "top_mm": 0.5
+    },
+    "quality": {
+     "preset": "mid",
+     "ray_grid": 384,
+     "spectral_samples": 10,
+     "width": 0
+    },
+    "source": {
+     "height_deg": 0.009999999776482582,
+     "rotation_deg": -360.0,
+     "samples": 64,
+     "shape": "point",
+     "sides": 6,
+     "width_deg": 0.009999999776482582
+    },
+    "source_stops": -20.0,
+    "starburst": {
+     "gain": 0.0,
+     "on": false,
+     "solo": false
+    },
+    "starburst_engine": "sprite",
+    "starburst_grid": 1024,
+    "starburst_scale_trim": 1.0,
+    "starburst_spectral": 24,
+    "veil": {
+     "gain": 0.0,
+     "on": false,
+     "solo": false
+    },
+    "veil_falloff": 1.0,
+    "veil_spread": 0.0010000000474974513
+   },
+   "sensor": {
+    "height_mm": 1.0,
+    "preset": "Full frame 16:9",
+    "width_mm": 1.0
+   }
+  },
+  "render.edge.gain": [
+   0.0,
+   0.0,
+   0.0,
+   0.25,
+   1.0,
+   2.0,
+   2.5,
+   3.0,
+   100.0,
+   100.0,
+   100.0
+  ],
+  "render.gate_groove_angle_deg": [
+   -180.0,
+   -1.0,
+   0.0,
+   0.25,
+   1.0,
+   2.0,
+   2.5,
+   3.0,
+   180.0,
+   180.0,
+   180.0
+  ],
+  "render.gate_groove_aniso": [
+   0.0,
+   0.0,
+   0.0,
+   0.25,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "render.gate_roughness_rad": [
+   0.0,
+   0.0,
+   0.0,
+   0.25,
+   0.5,
+   0.5,
+   0.5,
+   0.5,
+   0.5,
+   0.5,
+   0.5
+  ],
+  "render.gate_standoff_mm": [
+   0.0,
+   0.0,
+   0.0,
+   0.25,
+   1.0,
+   2.0,
+   2.5,
+   3.0,
+   100.0,
+   100.0,
+   100.0
+  ],
+  "render.ghosts.gain": [
+   0.0,
+   0.0,
+   0.0,
+   0.25,
+   1.0,
+   2.0,
+   2.5,
+   3.0,
+   100.0,
+   100.0,
+   100.0
+  ],
+  "render.matte_box.bottom_mm": [
+   0.5,
+   0.5,
+   0.5,
+   0.5,
+   1.0,
+   2.0,
+   2.5,
+   3.0,
+   300.0,
+   300.0,
+   300.0
+  ],
+  "render.matte_box.depth_mm": [
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   2.0,
+   2.5,
+   3.0,
+   700.0,
+   1000.0,
+   1000.0
+  ],
+  "render.matte_box.left_mm": [
+   0.5,
+   0.5,
+   0.5,
+   0.5,
+   1.0,
+   2.0,
+   2.5,
+   3.0,
+   300.0,
+   300.0,
+   300.0
+  ],
+  "render.matte_box.right_mm": [
+   0.5,
+   0.5,
+   0.5,
+   0.5,
+   1.0,
+   2.0,
+   2.5,
+   3.0,
+   300.0,
+   300.0,
+   300.0
+  ],
+  "render.matte_box.top_mm": [
+   0.5,
+   0.5,
+   0.5,
+   0.5,
+   1.0,
+   2.0,
+   2.5,
+   3.0,
+   300.0,
+   300.0,
+   300.0
+  ],
+  "render.quality.ray_grid": [
+   16,
+   16,
+   16,
+   16,
+   16,
+   16,
+   16,
+   16,
+   700,
+   1500,
+   2048
+  ],
+  "render.quality.spectral_samples": [
+   1,
+   1,
+   1,
+   1,
+   1,
+   2,
+   2,
+   3,
+   32,
+   32,
+   32
+  ],
+  "render.quality.width": [
+   0,
+   0,
+   0,
+   0,
+   64,
+   64,
+   64,
+   64,
+   700,
+   1500,
+   1920
+  ],
+  "render.source.height_deg": [
+   0.009999999776482582,
+   0.009999999776482582,
+   0.009999999776482582,
+   0.25,
+   1.0,
+   2.0,
+   2.5,
+   3.0,
+   45.0,
+   45.0,
+   45.0
+  ],
+  "render.source.rotation_deg": [
+   -360.0,
+   -1.0,
+   0.0,
+   0.25,
+   1.0,
+   2.0,
+   2.5,
+   3.0,
+   360.0,
+   360.0,
+   360.0
+  ],
+  "render.source.samples": [
+   1,
+   1,
+   1,
+   1,
+   1,
+   2,
+   2,
+   3,
+   700,
+   1024,
+   1024
+  ],
+  "render.source.sides": [
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   12,
+   12,
+   12
+  ],
+  "render.source.width_deg": [
+   0.009999999776482582,
+   0.009999999776482582,
+   0.009999999776482582,
+   0.25,
+   1.0,
+   2.0,
+   2.5,
+   3.0,
+   45.0,
+   45.0,
+   45.0
+  ],
+  "render.source_stops": [
+   -20.0,
+   -1.0,
+   0.0,
+   0.25,
+   1.0,
+   2.0,
+   2.5,
+   3.0,
+   20.0,
+   20.0,
+   20.0
+  ],
+  "render.starburst.gain": [
+   0.0,
+   0.0,
+   0.0,
+   0.25,
+   1.0,
+   2.0,
+   2.5,
+   3.0,
+   100.0,
+   100.0,
+   100.0
+  ],
+  "render.starburst_grid": [
+   512,
+   512,
+   512,
+   512,
+   512,
+   512,
+   512,
+   512,
+   512,
+   1024,
+   4096
+  ],
+  "render.starburst_scale_trim": [
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   2.0,
+   2.5,
+   3.0,
+   200.0,
+   200.0,
+   200.0
+  ],
+  "render.starburst_spectral": [
+   0,
+   0,
+   0,
+   0,
+   1,
+   2,
+   2,
+   3,
+   64,
+   64,
+   64
+  ],
+  "render.veil.gain": [
+   0.0,
+   0.0,
+   0.0,
+   0.25,
+   1.0,
+   2.0,
+   2.5,
+   3.0,
+   100.0,
+   100.0,
+   100.0
+  ],
+  "render.veil_falloff": [
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   2.0,
+   2.5,
+   3.0,
+   3.0,
+   3.0,
+   3.0
+  ],
+  "render.veil_spread": [
+   0.0010000000474974513,
+   0.0010000000474974513,
+   0.0010000000474974513,
+   0.25,
+   1.0,
+   2.0,
+   2.5,
+   3.0,
+   4.0,
+   4.0,
+   4.0
+  ],
+  "sensor.height_mm": [
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   2.0,
+   2.5,
+   3.0,
+   200.0,
+   200.0,
+   200.0
+  ],
+  "sensor.width_mm": [
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   2.0,
+   2.5,
+   3.0,
+   200.0,
+   200.0,
+   200.0
+  ]
+ },
+ "defaults": {
+  "analysis": {
+   "fields": [
+    {
+     "x_deg": 0.0,
+     "y_deg": 0.0
+    },
+    {
+     "x_deg": 0.0,
+     "y_deg": 7.0
+    },
+    {
+     "x_deg": 0.0,
+     "y_deg": 14.0
+    }
+   ],
+   "primary": 1,
+   "wavelengths_nm": [
+    486.1300048828125,
+    587.5599975585938,
+    656.27001953125
+   ]
+  },
+  "lens": {
+   "blades": {
+    "on": false,
+    "value": 6
+   },
+   "curvature": {
+    "on": false,
+    "value": 0.0
+   },
+   "f_stop": {
+    "on": false,
+    "value": 4.0
+   },
+   "rotation_deg": {
+    "on": false,
+    "value": 0.0
+   },
+   "texture": false,
+   "texture_path": "",
+   "texture_semi_diameter_mm": 0.0
+  },
+  "render": {
+   "colour": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "edge": {
+    "gain": 1.0,
+    "on": false,
+    "solo": false
+   },
+   "gate_groove_angle_deg": 0.0,
+   "gate_groove_aniso": 0.11999999731779099,
+   "gate_lobe": "grooved",
+   "gate_roughness_rad": 0.07999999821186066,
+   "gate_standoff_mm": 5.0,
+   "ghosts": {
+    "gain": 1.0,
+    "on": true,
+    "solo": false
+   },
+   "hurb": false,
+   "hurb_kick": "lorentzian",
+   "matte_box": {
+    "bottom_mm": 20.0,
+    "depth_mm": 60.0,
+    "left_mm": 30.0,
+    "on": false,
+    "right_mm": 30.0,
+    "top_mm": 20.0
+   },
+   "quality": {
+    "preset": "mid",
+    "ray_grid": 384,
+    "spectral_samples": 10,
+    "width": 0
+   },
+   "source": {
+    "height_deg": 1.0,
+    "rotation_deg": 0.0,
+    "samples": 64,
+    "shape": "point",
+    "sides": 6,
+    "width_deg": 1.0
+   },
+   "source_stops": 0.0,
+   "starburst": {
+    "gain": 1.0,
+    "on": false,
+    "solo": false
+   },
+   "starburst_engine": "sprite",
+   "starburst_grid": 1024,
+   "starburst_scale_trim": 8.0,
+   "starburst_spectral": 24,
+   "veil": {
+    "gain": 1.0,
+    "on": false,
+    "solo": false
+   },
+   "veil_falloff": 1.5,
+   "veil_spread": 0.11999999731779099
+  },
+  "sensor": {
+   "height_mm": 20.25,
+   "preset": "Full frame 16:9",
+   "width_mm": 36.0
+  }
+ },
+ "enums": {
+  "render.gate_lobe": [
+   "grooved",
+   "cauchy_iso"
+  ],
+  "render.hurb_kick": [
+   "lorentzian",
+   "gaussian"
+  ],
+  "render.quality.preset": [
+   "draft",
+   "mid",
+   "high",
+   "custom"
+  ],
+  "render.source.shape": [
+   "point",
+   "circle",
+   "rect",
+   "square",
+   "polygon"
+  ],
+  "render.starburst_engine": [
+   "sprite",
+   "mdft"
+  ]
+ },
+ "quality": {
+  "custom": [
+   [
+    64,
+    384,
+    10
+   ],
+   [
+    320,
+    384,
+    10
+   ],
+   [
+    960,
+    384,
+    10
+   ],
+   [
+    1920,
+    384,
+    10
+   ],
+   [
+    1920,
+    384,
+    10
+   ]
+  ],
+  "draft": [
+   [
+    64,
+    192,
+    4
+   ],
+   [
+    320,
+    192,
+    4
+   ],
+   [
+    960,
+    360,
+    4
+   ],
+   [
+    1920,
+    720,
+    4
+   ],
+   [
+    1920,
+    720,
+    4
+   ]
+  ],
+  "high": [
+   [
+    64,
+    512,
+    16
+   ],
+   [
+    320,
+    512,
+    16
+   ],
+   [
+    960,
+    960,
+    16
+   ],
+   [
+    1920,
+    1920,
+    16
+   ],
+   [
+    1920,
+    1920,
+    16
+   ]
+  ],
+  "mid": [
+   [
+    64,
+    384,
+    10
+   ],
+   [
+    320,
+    384,
+    10
+   ],
+   [
+    960,
+    720,
+    10
+   ],
+   [
+    1920,
+    1440,
+    10
+   ],
+   [
+    1920,
+    1440,
+    10
+   ]
+  ]
+ },
+ "sensor_presets": [
+  [
+   "Full frame 16:9",
+   36.0,
+   20.25
+  ],
+  [
+   "Super 35",
+   24.889999389648438,
+   18.65999984741211
+  ],
+  [
+   "Alexa LF",
+   36.70000076293945,
+   25.540000915527344
+  ],
+  [
+   "Alexa 65",
+   54.119998931884766,
+   25.579999923706055
+  ],
+  [
+   "IMAX 15/70",
+   70.0,
+   48.5
+  ],
+  [
+   "Full frame",
+   35.599998474121094,
+   23.799999237060547
+  ],
+  [
+   "VistaVision",
+   37.720001220703125,
+   24.920000076293945
+  ],
+  [
+   "APS-C",
+   23.600000381469727,
+   15.600000381469727
+  ],
+  [
+   "Micro 4/3",
+   17.299999237060547,
+   13.0
+  ],
+  [
+   "Canon 5D IV",
+   36.0,
+   24.0
+  ]
+ ],
+ "source_limits": [
+  0.009999999776482582,
+  45.0,
+  1,
+  1024,
+  3,
+  12
+ ]
+}

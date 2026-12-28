@@ -17,6 +17,7 @@
 #include "script_runner.h"
 
 #include <any>
+#include <array>
 #include <filesystem>
 #include <functional>
 #include <map>
@@ -202,6 +203,7 @@ private:
     // docked beside a panel of the same area once their windows exist.
     std::vector<std::string> newPanels_;
     std::vector<std::string> focusPanels_;  // brought to the front on the next frame (panel.show)
+    std::map<std::string, std::array<float, 5>> floatPanels_;  // panel.float: x, y, w, h, scroll
     int focusWaitFrames_ = 0;               // frames to hold focusPanels_ back
     int newPanelsFrame_ = 0;
 
