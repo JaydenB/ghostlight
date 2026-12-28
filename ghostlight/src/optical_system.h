@@ -414,3 +414,12 @@ struct OpticalSystem
 private:
     bool load_in_place(const char *filename);
 };
+
+// The lens as its surfaces alone, for measuring it: calibration, the light-
+// position solve, and the spawn and pupil probes. Textures are not geometry,
+// so every APERTURE_IMAGE surface (front-glass dirt, a picture-drawn iris)
+// counts as its plain clear circle; a speck on the axis can't zero the
+// measurements. Returns `lens` itself when no surface carries an image (no
+// copy: the same path as before); otherwise fills `scratch` and returns it.
+// Renders keep the real lens, so rays are still blocked by the image.
+const OpticalSystem& surfaces_only(const OpticalSystem& lens, OpticalSystem& scratch);

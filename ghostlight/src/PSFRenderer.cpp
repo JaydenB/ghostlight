@@ -341,7 +341,11 @@ bool render_psf(const OpticalSystem&         lens,
     // the deep-stop aim and by the centroid path below —
     // both of which otherwise sample the whole front disc and starve on a lens
     // whose stop is much smaller than its front element.
-    const AxialPupil axial = measure_axial_pupil(lens, front_R);
+    // The aim and pupil probes measure the surfaces alone (image masks as
+    // their clear circles); the render below keeps the real lens.
+    OpticalSystem probe_scratch;
+    const OpticalSystem& probe_lens = surfaces_only(lens, probe_scratch);
+    const AxialPupil axial = measure_axial_pupil(probe_lens, front_R);
     next.chief_x_mm.assign(n_sources, 0.0f);
     next.chief_y_mm.assign(n_sources, 0.0f);
     next.status.assign(n_sources, PSF_CELL_OK);
@@ -363,7 +367,7 @@ bool render_psf(const OpticalSystem&         lens,
         {
             // Aim refines the field direction so the chief lands on the cell
             // target; the kernel must trace the pupil cloud at that aimed angle.
-            aim_chief_ray(lens, start_z, front_R, axial,
+            aim_chief_ray(probe_lens, start_z, front_R, axial,
                           s.angle_x, s.angle_y,        // aim seed
                           s.target_x_mm, s.target_y_mm,
                           beam_ax, beam_ay,            // aimed direction (out)
@@ -373,7 +377,7 @@ bool render_psf(const OpticalSystem&         lens,
         {
             // Pupil-mean landing (0,0 when nothing transmits). Reuse the
             // probe to report a coarse status/fraction; residual is meaningless.
-            const PupilProbe p = pupil_probe(lens, start_z, front_R,
+            const PupilProbe p = pupil_probe(probe_lens, start_z, front_R,
                                              s.angle_x, s.angle_y, kCentroidProbeN);
             chief_x = p.mean_x;
             chief_y = p.mean_y;
@@ -392,12 +396,12 @@ bool render_psf(const OpticalSystem&         lens,
                                           (int)std::ceil(mag / 0.10f)));
                     for (int k = 1; k <= steps; ++k) {
                         const float f = (float)k / (float)steps;
-                        probe_disc(lens, axial.mask, front_R,
+                        probe_disc(probe_lens, axial.mask, front_R,
                                    s.angle_x * f, s.angle_y * f,
                                    kChiefRayLambdaNm, &w);
                     }
                 }
-                const DiscArea d = probe_disc(lens, axial.mask, front_R,
+                const DiscArea d = probe_disc(probe_lens, axial.mask, front_R,
                                               s.angle_x, s.angle_y,
                                               kChiefRayLambdaNm, &w);
                 if (d.area > 0.0f
