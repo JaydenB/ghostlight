@@ -27,9 +27,9 @@ namespace {
 // range, plus values that land inside it or on a snap rule.
 const char* const kNumberPaths[] = {
     "lens.f_stop.value",
-    "lens.blades.value",
-    "lens.rotation_deg.value",
-    "lens.curvature.value",
+    "lens.shape.blades",
+    "lens.shape.rotation_deg",
+    "lens.shape.curvature",
     "lens.texture_semi_diameter_mm",
     "sensor.width_mm",
     "sensor.height_mm",
@@ -86,7 +86,7 @@ Json clampTable() {
     // A setter can't send NaN through JSON; the struct can hold one.
     SystemSettings s;
     const float nan = std::numeric_limits<float>::quiet_NaN();
-    s.lens.fStop.value = s.lens.rotationDeg.value = s.lens.curvature.value = nan;
+    s.lens.fStop.value = s.lens.shape.rotationDeg = s.lens.shape.curvature = nan;
     s.lens.textureSemiDiameterMm = s.sensor.widthMm = s.sensor.heightMm = nan;
     auto& r = s.render;
     r.source.widthDeg = r.source.heightDeg = r.source.rotationDeg = r.sourceStops = nan;

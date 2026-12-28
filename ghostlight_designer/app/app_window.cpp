@@ -132,7 +132,7 @@ LensPtr AppWindow::lens() const {
     if (!doc_) return nullptr;
     const LensPtr doc = doc_->snapshot();
     const auto& o = session_.system.lens;
-    const auto tex = o.texture ? frontTexture() : nullptr;
+    const auto tex = o.texturePath.empty() ? nullptr : frontTexture();
     if (doc != effectiveFrom_ || !(o == effectiveOverrides_) || tex != effectiveTexture_) {
         effective_ = design::withOverrides(doc, o, tex);
         effectiveFrom_ = doc;

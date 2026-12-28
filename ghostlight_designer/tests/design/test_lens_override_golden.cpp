@@ -48,18 +48,9 @@ LensOverrides overridesFor(Case c, double widest) {
     const bool all = c == Case::Everything;
     if (c == Case::StopDown || all) o.fStop = {true, static_cast<float>(widest * 2.0)};
     if (c == Case::TooWide) o.fStop = {true, static_cast<float>(widest * 0.5)};
-    if (c == Case::Shape7 || all) {
-        o.blades = {true, 7};
-        o.rotationDeg = {true, 20.0f};
-        o.curvature = {true, 0.3f};
-    }
-    if (c == Case::ShapeRound) {
-        o.blades = {true, 0};
-        o.rotationDeg = {true, 0.0f};
-        o.curvature = {true, 0.0f};
-    }
+    if (c == Case::Shape7 || all) o.shape = {true, 7, 20.0f, 0.3f};
+    if (c == Case::ShapeRound) o.shape = {true, 0, 0.0f, 0.0f};
     if (c == Case::Texture || all) {
-        o.texture = true;
         o.texturePath = "front_dust.png";
         o.textureSemiDiameterMm = all ? 9.0f : 0.0f;
     }

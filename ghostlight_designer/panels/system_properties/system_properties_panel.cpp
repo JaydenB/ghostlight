@@ -412,6 +412,13 @@ void SystemPropertiesPanel::settingRow(PanelContext& cx, const gls::Param& p) {
             break;
         }
         case gls::ParamType::Bool:
+            if (!p.lensValue.empty()) {
+                // A tick that overrides the lens: the lens's own value beside it.
+                const std::string own = lensValueText(cx, p.lensValue);
+                changed = overrideRow(label, tip, *p.ref<bool>(set), own.c_str(),
+                                      [](float) { return false; });
+                break;
+            }
             rowLabel(label, tip);
             changed = ImGui::Checkbox("##v", p.ref<bool>(set));
             break;
@@ -480,14 +487,14 @@ std::string SystemPropertiesPanel::lensValueText(PanelContext& cx, const std::st
     char buf[48] = "";
     if (what == "f_number")
         std::snprintf(buf, sizeof(buf), "f/%.2g", ownFNumber_);
-    else if (what == "blades")
-        std::snprintf(buf, sizeof(buf), "%d",
-                      stop && stop->aperture_shape == APERTURE_POLYGON ? stop->aperture_blades : 0);
-    else if (what == "rotation_deg")
-        std::snprintf(buf, sizeof(buf), "%.1f deg",
-                      stop ? stop->aperture_rotation_rad * 180.0 / 3.14159265358979 : 0.0);
-    else if (what == "curvature")
-        std::snprintf(buf, sizeof(buf), "%.2f", stop ? stop->aperture_curvature : 0.0f);
+    else if (what == "shape" && stop) {
+        const int blades = stop->aperture_shape == APERTURE_POLYGON ? stop->aperture_blades : 0;
+        char count[16] = "round";
+        if (blades > 0) std::snprintf(count, sizeof(count), "%d blades", blades);
+        std::snprintf(buf, sizeof(buf), "%s, %.1f deg, %.2f", count,
+                      stop->aperture_rotation_rad * 180.0 / 3.14159265358979,
+                      stop->aperture_curvature);
+    }
     return buf;
 }
 
@@ -550,14 +557,22 @@ void SystemPropertiesPanel::widgetRow(PanelContext& cx, const gls::Row& row) {
             ImGui::EndCombo();
         }
     } else if (row.widget == "front_texture") {
+        // No tick: a file overrides the lens's front glass, Clear goes back to it.
         auto& o = s.system.lens;
-        const std::string types = row.params.size() > 1 ? row.params[1]->fileTypes : std::string();
+        const std::string types = row.params.empty() ? std::string() : row.params[0]->fileTypes;
         rowLabel(label, tip);
-        if (ImGui::Checkbox("##tex", &o.texture) && o.texture && o.texturePath.empty())
-            o.texture = false;  // nothing to show without a file
-        ImGui::SameLine();
-        if (pathControl(o.texturePath, types)) o.texture = true;
-        if (o.texture) {
+        if (o.texturePath.empty()) {
+            ImGui::TextDisabled("lens's own");
+            ImGui::SameLine();
+            if (ImGui::SmallButton("Choose...")) {
+                if (const auto chosen = ui::openFileDialog("Image", types.c_str()))
+                    o.texturePath = chosen->string();
+            }
+        } else {
+            pathControl(o.texturePath, types);
+            ImGui::SameLine();
+            if (ImGui::SmallButton("Clear")) o.texturePath.clear();
+            ImGui::SetItemTooltip("Back to the lens's own front glass");
             ImGui::SameLine();
             ImGui::TextColored(ImGui::ColorConvertU32ToFloat4(kOverrideTag), "overrides lens");
         }

@@ -79,8 +79,8 @@ TEST_CASE("Settings read and write by path, enums by name") {
     REQUIRE(setSetting(s, "lens.f_stop", {{"on", true}, {"value", 5.6}}, &error));
     CHECK(s.lens.fStop.on);
     CHECK(s.lens.fStop.value == doctest::Approx(5.6f));
-    REQUIRE(setSetting(s, "lens.blades.value", 9, &error));
-    CHECK(s.lens.blades.value == 9);
+    REQUIRE(setSetting(s, "lens.shape.blades", 9, &error));
+    CHECK(s.lens.shape.blades == 9);
 
     REQUIRE(setSetting(s, "analysis.fields", nlohmann::json::array({{{"x_deg", 0}, {"y_deg", 20}}}),
                        &error));
@@ -119,7 +119,7 @@ TEST_CASE("Out-of-range values are clamped, and lists stay usable") {
 
 TEST_CASE("JSON round-trips the whole set") {
     SystemSettings s;
-    s.lens.blades = {true, 7};
+    s.lens.shape = {true, 7, 15.0f, 0.2f};
     s.sensor = {"Custom", 30.0f, 15.0f};
     s.analysis.fields.push_back({3.0f, 4.0f});
     s.render.source.shape = SourceShape::Polygon;

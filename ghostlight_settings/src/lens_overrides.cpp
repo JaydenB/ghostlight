@@ -25,18 +25,17 @@ OpticalSystem applyLensOverrides(const OpticalSystem& system, const LensOverride
                 stop->aperture_semi_diameter *= k;
             }
         }
-        if (o.blades.on) {
-            stop->aperture_shape = o.blades.value >= 3 ? APERTURE_POLYGON : APERTURE_CIRCLE;
-            stop->aperture_blades = o.blades.value >= 3 ? o.blades.value : 0;
+        if (o.shape.on) {
+            stop->aperture_shape = o.shape.blades >= 3 ? APERTURE_POLYGON : APERTURE_CIRCLE;
+            stop->aperture_blades = o.shape.blades >= 3 ? o.shape.blades : 0;
+            stop->aperture_rotation_rad = static_cast<float>(o.shape.rotationDeg * kPi / 180.0);
+            stop->aperture_curvature = o.shape.curvature;
         }
-        if (o.rotationDeg.on)
-            stop->aperture_rotation_rad = static_cast<float>(o.rotationDeg.value * kPi / 180.0);
-        if (o.curvature.on) stop->aperture_curvature = o.curvature.value;
         stop->refresh_aperture_profile();
     }
     // A texture on the front glass: the core masks the trace with it and
     // folds it into the starburst's pupil.
-    if (o.texture && texture && !texture->pixels.empty() && !out.surfaces.empty()) {
+    if (!o.texturePath.empty() && texture && !texture->pixels.empty() && !out.surfaces.empty()) {
         Surface& front = out.surfaces.front();
         out.aperture_images.resize(out.surfaces.size());
         ApertureImage img = *texture;

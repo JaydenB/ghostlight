@@ -23,10 +23,10 @@ const std::vector<std::pair<const char*, Ref>>& bindings() {
     static const std::vector<std::pair<const char*, Ref>> table = {
         // Lens overrides
         {"lens.f_stop", GLS_FIELD(lens.fStop)},
-        {"lens.blades", GLS_FIELD(lens.blades)},
-        {"lens.rotation_deg", GLS_FIELD(lens.rotationDeg)},
-        {"lens.curvature", GLS_FIELD(lens.curvature)},
-        {"lens.texture", GLS_FIELD(lens.texture)},
+        {"lens.shape.on", GLS_FIELD(lens.shape.on)},
+        {"lens.shape.blades", GLS_FIELD(lens.shape.blades)},
+        {"lens.shape.rotation_deg", GLS_FIELD(lens.shape.rotationDeg)},
+        {"lens.shape.curvature", GLS_FIELD(lens.shape.curvature)},
         {"lens.texture_path", GLS_FIELD(lens.texturePath)},
         {"lens.texture_semi_diameter_mm", GLS_FIELD(lens.textureSemiDiameterMm)},
         // Sensor

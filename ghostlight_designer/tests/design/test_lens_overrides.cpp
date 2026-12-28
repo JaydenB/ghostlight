@@ -54,19 +54,17 @@ TEST_CASE("The f-stop override reaches the asked f-number and never opens up") {
     }
 }
 
-TEST_CASE("Blades, rotation and curvature set the stop's shape") {
+TEST_CASE("The shape override sets blades, rotation and curvature together") {
     const LensPtr lens = open(gl::test::helios());
     LensOverrides o;
-    o.blades = {true, 7};
-    o.rotationDeg = {true, 30.0f};
-    o.curvature = {true, 0.4f};
+    o.shape = {true, 7, 30.0f, 0.4f};
     const Surface& stop = stopOf(applyLensOverrides(*lens->system, o));
     CHECK(stop.aperture_shape == APERTURE_POLYGON);
     CHECK(stop.aperture_blades == 7);
     CHECK(stop.aperture_rotation_rad == doctest::Approx(30.0 * 3.14159265358979 / 180.0));
     CHECK(stop.aperture_curvature == doctest::Approx(0.4f));
 
-    o.blades = {true, 0};  // round
+    o.shape.blades = 0;  // round
     CHECK(stopOf(applyLensOverrides(*lens->system, o)).aperture_shape == APERTURE_CIRCLE);
 }
 

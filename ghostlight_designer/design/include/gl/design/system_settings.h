@@ -24,6 +24,7 @@ namespace gl::design {
 // and the System Properties layout) and shared with the plugins. The
 // analysis lists are the Designer's own, below.
 
+using ghostlight::settings::ApertureShape;
 using ghostlight::settings::FlareType;
 using ghostlight::settings::GateLobeChoice;
 using ghostlight::settings::HurbKickChoice;

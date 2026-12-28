@@ -36,8 +36,9 @@
 //      choices       for a choice: [{ "name": saved name, "label": shown }]
 //                    in the order the drop-down lists them. Names are saved,
 //                    so never rename one; labels can change freely.
-//      lens_value    for an override: which of the lens's own values to show
-//                    beside it (f_number, blades, rotation_deg, curvature)
+//      lens_value    for an override (or a bool drawn as an override tick):
+//                    which of the lens's own values to show beside it
+//                    (f_number, shape)
 //      file_types    for a path: the file dialog's filter ("png,jpg")
 //      set_on_change { "other.id": value } set when this one is changed
 //      when_disabled_show  "settled": while greyed out, show the numbers the
@@ -262,32 +263,7 @@
               "format": "f/%.2g",
               "lens_value": "f_number"
             },
-            { "label": "focus distance (m)", "placeholder": "infinity  (milestone M7)" },
-            {
-              "id": "lens.blades",
-              "label": "blades",
-              "tip": "0 = round",
-              "type": "override",
-              "value_type": "int",
-              "default": { "on": false, "value": 6 },
-              "limits": [0, 16],
-              "zero_or_at_least": 3,
-              "step": 0.05,
-              "format": "%.0f",
-              "lens_value": "blades"
-            },
-            {
-              "id": "lens.rotation_deg",
-              "label": "rotation",
-              "type": "override",
-              "value_type": "float",
-              "default": { "on": false, "value": 0.0 },
-              "limits": [-360.0, 360.0],
-              "step": 0.5,
-              "format": "%.1f deg",
-              "lens_value": "rotation_deg"
-            },
-            { "label": "blades close into the round stop", "placeholder": "on" }
+            { "label": "focus distance (m)", "placeholder": "infinity  (milestone M7)" }
           ]
         },
         {
@@ -324,17 +300,44 @@
           "title": "Iris",
           "rows": [
             {
-              "id": "lens.curvature",
+              "id": "lens.shape.on",
+              "label": "shape",
+              "tip": "Override the iris's shape: blades, rotation and curvature together",
+              "type": "bool",
+              "default": false,
+              "lens_value": "shape"
+            },
+            {
+              "id": "lens.shape.blades",
+              "label": "blades",
+              "tip": "0 = round",
+              "enabled_when": "lens.shape.on",
+              "type": "int",
+              "default": 6,
+              "limits": [0, 16],
+              "zero_or_at_least": 3
+            },
+            {
+              "id": "lens.shape.rotation_deg",
+              "label": "rotation (deg)",
+              "enabled_when": "lens.shape.on",
+              "type": "float",
+              "default": 0.0,
+              "limits": [-360.0, 360.0],
+              "slider": [0.0, 360.0],
+              "format": "%.1f"
+            },
+            {
+              "id": "lens.shape.curvature",
               "label": "blade curvature",
               "tip": "Bows the blades in (-) or out (+)",
-              "type": "override",
-              "value_type": "float",
-              "default": { "on": false, "value": 0.0 },
+              "enabled_when": "lens.shape.on",
+              "type": "float",
+              "default": 0.0,
               "limits": [-1.0, 1.0],
-              "step": 0.01,
-              "format": "%.2f",
-              "lens_value": "curvature"
+              "format": "%.2f"
             },
+            { "label": "blades close into the round stop", "placeholder": "on" },
             { "label": "uneven blades", "placeholder": "0" }
           ]
         },
@@ -351,17 +354,12 @@
             {
               "widget": "front_texture",
               "label": "front texture",
-              "tip": "A greyscale image on the front glass: dust, marks, smears",
+              "tip": "A greyscale image on the front glass: dust, marks, smears. Empty: the lens's own.",
               "settings": [
                 {
-                  "id": "lens.texture",
-                  "label": "front texture",
-                  "type": "bool",
-                  "default": false
-                },
-                {
                   "id": "lens.texture_path",
-                  "label": "image",
+                  "label": "front texture",
+                  "tip": "Empty: the lens's own front glass. A file overrides it.",
                   "type": "path",
                   "default": "",
                   "file_types": "png,jpg,jpeg,tga,bmp"

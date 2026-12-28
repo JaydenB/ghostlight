@@ -25,22 +25,31 @@ struct Override {
     bool operator!=(const Override& o) const { return !(*this == o); }
 };
 
+// The iris's shape, overridden as one: blades, rotation and curvature.
+struct ApertureShape {
+    bool on = dflt::lens_shape_on;
+    int blades = dflt::lens_shape_blades;  // 0 = round, otherwise 3 or more
+    float rotationDeg = dflt::lens_shape_rotation_deg;
+    float curvature = dflt::lens_shape_curvature;  // -1..1 (the core's stop field)
+    bool operator==(const ApertureShape& o) const {
+        return on == o.on && blades == o.blades && rotationDeg == o.rotationDeg &&
+               curvature == o.curvature;
+    }
+    bool operator!=(const ApertureShape& o) const { return !(*this == o); }
+};
+
 struct LensOverrides {
-    // Stops down only, never opens past the lens's widest.
+    // The aperture's size: stops down only, never opens past the lens's widest.
     Override<float> fStop{dflt::lens_f_stop_on, dflt::lens_f_stop_value};
-    Override<int> blades{dflt::lens_blades_on, dflt::lens_blades_value};  // 0 = round
-    Override<float> rotationDeg{dflt::lens_rotation_deg_on, dflt::lens_rotation_deg_value};
-    // Blade curvature, -1..1 (the core's stop field).
-    Override<float> curvature{dflt::lens_curvature_on, dflt::lens_curvature_value};
+    ApertureShape shape;
     // A greyscale image on the front glass (dust, marks): a matte in the trace
     // and a graded mask in the starburst's pupil, as the core folds it in.
-    bool texture = dflt::lens_texture;
+    // Empty = the lens's own front glass.
     std::string texturePath = dflt::lens_texture_path;
     float textureSemiDiameterMm = dflt::lens_texture_semi_diameter_mm;  // 0 = front clear radius
-    bool any() const { return fStop.on || blades.on || rotationDeg.on || curvature.on || texture; }
+    bool any() const { return fStop.on || shape.on || !texturePath.empty(); }
     bool operator==(const LensOverrides& o) const {
-        return fStop == o.fStop && blades == o.blades && rotationDeg == o.rotationDeg &&
-               curvature == o.curvature && texture == o.texture && texturePath == o.texturePath &&
+        return fStop == o.fStop && shape == o.shape && texturePath == o.texturePath &&
                textureSemiDiameterMm == o.textureSemiDiameterMm;
     }
     bool operator!=(const LensOverrides& o) const { return !(*this == o); }

@@ -16,10 +16,11 @@ namespace ghostlight::settings {
 //   stops down, never past the lens's widest. `widestFNumber` is the lens's
 //   own, set by its iris alone (paraxial); the host works it out, as this
 //   package does no optics. 0 or less leaves the size alone.
-// - blades (3 or more = polygon, 0 = round), rotation and blade curvature
-//   set the stop's shape.
-// - `texture`, if given, goes on the front surface as an image aperture; the
-//   host loads the image from the texture path its own way.
+// - shape, when on, sets the stop's blades (3 or more = polygon, 0 = round),
+//   rotation and blade curvature together.
+// - with a texture path set, `texture` (the host loads the image from that
+//   path its own way) goes on the front surface as an image aperture. No path
+//   leaves the lens's own front glass.
 OpticalSystem applyLensOverrides(const OpticalSystem& system, const LensOverrides& overrides,
                                  double widestFNumber, const ApertureImage* texture = nullptr);
 

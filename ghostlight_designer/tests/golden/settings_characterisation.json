@@ -189,23 +189,16 @@
      ]
     },
     "lens": {
-     "blades": {
-      "on": false,
-      "value": 6
-     },
-     "curvature": {
-      "on": false,
-      "value": 0.0
-     },
      "f_stop": {
       "on": false,
       "value": 4.0
      },
-     "rotation_deg": {
+     "shape": {
+      "blades": 6,
+      "curvature": 0.0,
       "on": false,
-      "value": 0.0
+      "rotation_deg": 0.0
      },
-     "texture": false,
      "texture_path": "",
      "texture_semi_diameter_mm": 0.0
     },
@@ -302,23 +295,16 @@
      ]
     },
     "lens": {
-     "blades": {
-      "on": false,
-      "value": 6
-     },
-     "curvature": {
-      "on": false,
-      "value": 0.0
-     },
      "f_stop": {
       "on": false,
       "value": 4.0
      },
-     "rotation_deg": {
+     "shape": {
+      "blades": 6,
+      "curvature": 0.0,
       "on": false,
-      "value": 0.0
+      "rotation_deg": 0.0
      },
-     "texture": false,
      "texture_path": "",
      "texture_semi_diameter_mm": 0.0
     },
@@ -581,23 +567,16 @@
      ]
     },
     "lens": {
-     "blades": {
-      "on": false,
-      "value": 6
-     },
-     "curvature": {
-      "on": false,
-      "value": 0.0
-     },
      "f_stop": {
       "on": false,
       "value": 4.0
      },
-     "rotation_deg": {
+     "shape": {
+      "blades": 6,
+      "curvature": 0.0,
       "on": false,
-      "value": 0.0
+      "rotation_deg": 0.0
      },
-     "texture": false,
      "texture_path": "",
      "texture_semi_diameter_mm": 0.0
     },
@@ -694,23 +673,16 @@
      ]
     },
     "lens": {
-     "blades": {
-      "on": false,
-      "value": 6
-     },
-     "curvature": {
-      "on": false,
-      "value": 0.0
-     },
      "f_stop": {
       "on": false,
       "value": 4.0
      },
-     "rotation_deg": {
+     "shape": {
+      "blades": 6,
+      "curvature": 0.0,
       "on": false,
-      "value": 0.0
+      "rotation_deg": 0.0
      },
-     "texture": false,
      "texture_path": "",
      "texture_semi_diameter_mm": 0.0
     },
@@ -973,23 +945,16 @@
      ]
     },
     "lens": {
-     "blades": {
-      "on": false,
-      "value": 6
-     },
-     "curvature": {
-      "on": false,
-      "value": 0.0
-     },
      "f_stop": {
       "on": false,
       "value": 4.0
      },
-     "rotation_deg": {
+     "shape": {
+      "blades": 6,
+      "curvature": 0.0,
       "on": false,
-      "value": 0.0
+      "rotation_deg": 0.0
      },
-     "texture": false,
      "texture_path": "",
      "texture_semi_diameter_mm": 0.0
     },
@@ -1086,23 +1051,16 @@
      ]
     },
     "lens": {
-     "blades": {
-      "on": false,
-      "value": 6
-     },
-     "curvature": {
-      "on": false,
-      "value": 0.0
-     },
      "f_stop": {
       "on": false,
       "value": 4.0
      },
-     "rotation_deg": {
+     "shape": {
+      "blades": 6,
+      "curvature": 0.0,
       "on": false,
-      "value": 0.0
+      "rotation_deg": 0.0
      },
-     "texture": false,
      "texture_path": "",
      "texture_semi_diameter_mm": 0.0
     },
@@ -1365,23 +1323,16 @@
      ]
     },
     "lens": {
-     "blades": {
-      "on": false,
-      "value": 6
-     },
-     "curvature": {
-      "on": false,
-      "value": 0.0
-     },
      "f_stop": {
       "on": false,
       "value": 4.0
      },
-     "rotation_deg": {
+     "shape": {
+      "blades": 6,
+      "curvature": 0.0,
       "on": false,
-      "value": 0.0
+      "rotation_deg": 0.0
      },
-     "texture": false,
      "texture_path": "",
      "texture_semi_diameter_mm": 0.0
     },
@@ -1478,23 +1429,16 @@
      ]
     },
     "lens": {
-     "blades": {
-      "on": false,
-      "value": 6
-     },
-     "curvature": {
-      "on": false,
-      "value": 0.0
-     },
      "f_stop": {
       "on": false,
       "value": 4.0
      },
-     "rotation_deg": {
+     "shape": {
+      "blades": 6,
+      "curvature": 0.0,
       "on": false,
-      "value": 0.0
+      "rotation_deg": 0.0
      },
-     "texture": false,
      "texture_path": "",
      "texture_semi_diameter_mm": 0.0
     },
@@ -1757,23 +1701,16 @@
      ]
     },
     "lens": {
-     "blades": {
-      "on": false,
-      "value": 6
-     },
-     "curvature": {
-      "on": false,
-      "value": 0.0
-     },
      "f_stop": {
       "on": false,
       "value": 4.0
      },
-     "rotation_deg": {
+     "shape": {
+      "blades": 6,
+      "curvature": 0.0,
       "on": false,
-      "value": 0.0
+      "rotation_deg": 0.0
      },
-     "texture": false,
      "texture_path": "",
      "texture_semi_diameter_mm": 0.0
     },
@@ -1870,23 +1807,16 @@
      ]
     },
     "lens": {
-     "blades": {
-      "on": false,
-      "value": 6
-     },
-     "curvature": {
-      "on": false,
-      "value": 0.0
-     },
      "f_stop": {
       "on": false,
       "value": 4.0
      },
-     "rotation_deg": {
+     "shape": {
+      "blades": 6,
+      "curvature": 0.0,
       "on": false,
-      "value": 0.0
+      "rotation_deg": 0.0
      },
-     "texture": false,
      "texture_path": "",
      "texture_semi_diameter_mm": 0.0
     },
@@ -2149,23 +2079,16 @@
      ]
     },
     "lens": {
-     "blades": {
-      "on": false,
-      "value": 6
-     },
-     "curvature": {
-      "on": false,
-      "value": 0.0
-     },
      "f_stop": {
       "on": false,
       "value": 4.0
      },
-     "rotation_deg": {
+     "shape": {
+      "blades": 6,
+      "curvature": 0.0,
       "on": false,
-      "value": 0.0
+      "rotation_deg": 0.0
      },
-     "texture": false,
      "texture_path": "",
      "texture_semi_diameter_mm": 0.0
     },
@@ -2262,23 +2185,16 @@
      ]
     },
     "lens": {
-     "blades": {
-      "on": false,
-      "value": 6
-     },
-     "curvature": {
-      "on": false,
-      "value": 0.0
-     },
      "f_stop": {
       "on": false,
       "value": 4.0
      },
-     "rotation_deg": {
+     "shape": {
+      "blades": 6,
+      "curvature": 0.0,
       "on": false,
-      "value": 0.0
+      "rotation_deg": 0.0
      },
-     "texture": false,
      "texture_path": "",
      "texture_semi_diameter_mm": 0.0
     },
@@ -2541,23 +2457,16 @@
      ]
     },
     "lens": {
-     "blades": {
-      "on": false,
-      "value": 6
-     },
-     "curvature": {
-      "on": false,
-      "value": 0.0
-     },
      "f_stop": {
       "on": false,
       "value": 4.0
      },
-     "rotation_deg": {
+     "shape": {
+      "blades": 6,
+      "curvature": 0.0,
       "on": false,
-      "value": 0.0
+      "rotation_deg": 0.0
      },
-     "texture": false,
      "texture_path": "",
      "texture_semi_diameter_mm": 0.0
     },
@@ -2654,23 +2563,16 @@
      ]
     },
     "lens": {
-     "blades": {
-      "on": false,
-      "value": 6
-     },
-     "curvature": {
-      "on": false,
-      "value": 0.0
-     },
      "f_stop": {
       "on": false,
       "value": 4.0
      },
-     "rotation_deg": {
+     "shape": {
+      "blades": 6,
+      "curvature": 0.0,
       "on": false,
-      "value": 0.0
+      "rotation_deg": 0.0
      },
-     "texture": false,
      "texture_path": "",
      "texture_semi_diameter_mm": 0.0
     },
@@ -2933,23 +2835,16 @@
      ]
     },
     "lens": {
-     "blades": {
-      "on": false,
-      "value": 6
-     },
-     "curvature": {
-      "on": false,
-      "value": 0.0
-     },
      "f_stop": {
       "on": false,
       "value": 4.0
      },
-     "rotation_deg": {
+     "shape": {
+      "blades": 6,
+      "curvature": 0.0,
       "on": false,
-      "value": 0.0
+      "rotation_deg": 0.0
      },
-     "texture": false,
      "texture_path": "",
      "texture_semi_diameter_mm": 0.0
     },
@@ -3046,23 +2941,16 @@
      ]
     },
     "lens": {
-     "blades": {
-      "on": false,
-      "value": 6
-     },
-     "curvature": {
-      "on": false,
-      "value": 0.0
-     },
      "f_stop": {
       "on": false,
       "value": 4.0
      },
-     "rotation_deg": {
+     "shape": {
+      "blades": 6,
+      "curvature": 0.0,
       "on": false,
-      "value": 0.0
+      "rotation_deg": 0.0
      },
-     "texture": false,
      "texture_path": "",
      "texture_semi_diameter_mm": 0.0
     },
@@ -3325,23 +3213,16 @@
      ]
     },
     "lens": {
-     "blades": {
-      "on": false,
-      "value": 6
-     },
-     "curvature": {
-      "on": false,
-      "value": 0.0
-     },
      "f_stop": {
       "on": false,
       "value": 4.0
      },
-     "rotation_deg": {
+     "shape": {
+      "blades": 6,
+      "curvature": 0.0,
       "on": false,
-      "value": 0.0
+      "rotation_deg": 0.0
      },
-     "texture": false,
      "texture_path": "",
      "texture_semi_diameter_mm": 0.0
     },
@@ -3438,23 +3319,16 @@
      ]
     },
     "lens": {
-     "blades": {
-      "on": false,
-      "value": 6
-     },
-     "curvature": {
-      "on": false,
-      "value": 0.0
-     },
      "f_stop": {
       "on": false,
       "value": 4.0
      },
-     "rotation_deg": {
+     "shape": {
+      "blades": 6,
+      "curvature": 0.0,
       "on": false,
-      "value": 0.0
+      "rotation_deg": 0.0
      },
-     "texture": false,
      "texture_path": "",
      "texture_semi_diameter_mm": 0.0
     },
@@ -3717,23 +3591,16 @@
      ]
     },
     "lens": {
-     "blades": {
-      "on": false,
-      "value": 6
-     },
-     "curvature": {
-      "on": false,
-      "value": 0.0
-     },
      "f_stop": {
       "on": false,
       "value": 4.0
      },
-     "rotation_deg": {
+     "shape": {
+      "blades": 6,
+      "curvature": 0.0,
       "on": false,
-      "value": 0.0
+      "rotation_deg": 0.0
      },
-     "texture": false,
      "texture_path": "",
      "texture_semi_diameter_mm": 0.0
     },
@@ -3830,23 +3697,16 @@
      ]
     },
     "lens": {
-     "blades": {
-      "on": false,
-      "value": 6
-     },
-     "curvature": {
-      "on": false,
-      "value": 0.0
-     },
      "f_stop": {
       "on": false,
       "value": 4.0
      },
-     "rotation_deg": {
+     "shape": {
+      "blades": 6,
+      "curvature": 0.0,
       "on": false,
-      "value": 0.0
+      "rotation_deg": 0.0
      },
-     "texture": false,
      "texture_path": "",
      "texture_semi_diameter_mm": 0.0
     },
@@ -4109,23 +3969,16 @@
      ]
     },
     "lens": {
-     "blades": {
-      "on": false,
-      "value": 6
-     },
-     "curvature": {
-      "on": false,
-      "value": 0.0
-     },
      "f_stop": {
       "on": false,
       "value": 4.0
      },
-     "rotation_deg": {
+     "shape": {
+      "blades": 6,
+      "curvature": 0.0,
       "on": false,
-      "value": 0.0
+      "rotation_deg": 0.0
      },
-     "texture": false,
      "texture_path": "",
      "texture_semi_diameter_mm": 0.0
     },
@@ -4222,23 +4075,16 @@
      ]
     },
     "lens": {
-     "blades": {
-      "on": false,
-      "value": 6
-     },
-     "curvature": {
-      "on": false,
-      "value": 0.0
-     },
      "f_stop": {
       "on": false,
       "value": 4.0
      },
-     "rotation_deg": {
+     "shape": {
+      "blades": 6,
+      "curvature": 0.0,
       "on": false,
-      "value": 0.0
+      "rotation_deg": 0.0
      },
-     "texture": false,
      "texture_path": "",
      "texture_semi_diameter_mm": 0.0
     },
@@ -4314,32 +4160,6 @@
   }
  },
  "clamp": {
-  "lens.blades.value": [
-   0,
-   0,
-   0,
-   0,
-   3,
-   3,
-   3,
-   3,
-   16,
-   16,
-   16
-  ],
-  "lens.curvature.value": [
-   -1.0,
-   -1.0,
-   0.0,
-   0.25,
-   1.0,
-   1.0,
-   1.0,
-   1.0,
-   1.0,
-   1.0,
-   1.0
-  ],
   "lens.f_stop.value": [
    0.5,
    0.5,
@@ -4353,7 +4173,33 @@
    64.0,
    64.0
   ],
-  "lens.rotation_deg.value": [
+  "lens.shape.blades": [
+   0,
+   0,
+   0,
+   0,
+   3,
+   3,
+   3,
+   3,
+   16,
+   16,
+   16
+  ],
+  "lens.shape.curvature": [
+   -1.0,
+   -1.0,
+   0.0,
+   0.25,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "lens.shape.rotation_deg": [
    -360.0,
    -1.0,
    0.0,
@@ -4403,23 +4249,16 @@
     ]
    },
    "lens": {
-    "blades": {
-     "on": false,
-     "value": 6
-    },
-    "curvature": {
-     "on": false,
-     "value": -1.0
-    },
     "f_stop": {
      "on": false,
      "value": 0.5
     },
-    "rotation_deg": {
+    "shape": {
+     "blades": 6,
+     "curvature": -1.0,
      "on": false,
-     "value": -360.0
+     "rotation_deg": -360.0
     },
-    "texture": false,
     "texture_path": "",
     "texture_semi_diameter_mm": 0.0
    },
@@ -4894,23 +4733,16 @@
    ]
   },
   "lens": {
-   "blades": {
-    "on": false,
-    "value": 6
-   },
-   "curvature": {
-    "on": false,
-    "value": 0.0
-   },
    "f_stop": {
     "on": false,
     "value": 4.0
    },
-   "rotation_deg": {
+   "shape": {
+    "blades": 6,
+    "curvature": 0.0,
     "on": false,
-    "value": 0.0
+    "rotation_deg": 0.0
    },
-   "texture": false,
    "texture_path": "",
    "texture_semi_diameter_mm": 0.0
   },

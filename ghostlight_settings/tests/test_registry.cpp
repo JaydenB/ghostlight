@@ -73,10 +73,10 @@ TEST_CASE("The structs start at parameters.jsonc's defaults") {
 
 TEST_CASE("Range rules: limits, zero-or-at-least, options") {
     Settings s;
-    REQUIRE(setSetting(s, "lens.blades.value", 1));
-    CHECK(s.lens.blades.value == 3);
-    REQUIRE(setSetting(s, "lens.blades.value", 0));
-    CHECK(s.lens.blades.value == 0);
+    REQUIRE(setSetting(s, "lens.shape.blades", 1));
+    CHECK(s.lens.shape.blades == 3);
+    REQUIRE(setSetting(s, "lens.shape.blades", 0));
+    CHECK(s.lens.shape.blades == 0);
     REQUIRE(setSetting(s, "render.starburst_grid", 3000));
     CHECK(s.render.starburstGrid == 2048);
     REQUIRE(setSetting(s, "render.quality.width", 10));
@@ -118,7 +118,8 @@ TEST_CASE("Choices are listed in the file's order and set by index") {
 
 TEST_CASE("JSON round-trips, and bad values change nothing") {
     Settings s;
-    s.lens.blades = {true, 7};
+    s.lens.shape = {true, 7, 15.0f, 0.2f};
+    s.lens.texturePath = "dust.png";
     s.sensor = {"Custom", 30.0f, 15.0f};
     s.render.source.shape = SourceShape::Polygon;
     s.render.colour = {1.0f, 0.5f, 0.25f};
