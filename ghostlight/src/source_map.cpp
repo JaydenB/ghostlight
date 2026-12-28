@@ -189,11 +189,15 @@ bool           g_warned_fallback = false;
 } // namespace
 
 // ---------------------------------------------------------------------------
-SourceMapSolve solve_source_angle(const OpticalSystem&   lens,
+SourceMapSolve solve_source_angle(const OpticalSystem&   lens_in,
                                   const LensCalibration& calib,
                                   float ndc_x, float ndc_y,
                                   float eff_half_w, float eff_half_h)
 {
+    // Solved on the surfaces alone: image masks count as their clear circles.
+    OpticalSystem scratch;
+    const OpticalSystem& lens = surfaces_only(lens_in, scratch);
+
     uint64_t key = 0;
     if (!lens.surfaces.empty())
         key = fnv1a(lens.surfaces.data(), lens.surfaces.size() * sizeof(Surface));
@@ -521,11 +525,14 @@ void source_map_screen(const SourceMapSolve& base,
 }
 
 // ---------------------------------------------------------------------------
-bool source_map_landing(const OpticalSystem&   lens,
+bool source_map_landing(const OpticalSystem&   lens_in,
                         const LensCalibration& calib,
                         float angle_x, float angle_y,
                         float* out_x_mm, float* out_y_mm)
 {
+    OpticalSystem scratch;
+    const OpticalSystem& lens = surfaces_only(lens_in, scratch);
+
     if (lens.surfaces.empty()) return false;
 
     const float front_R = lens.surfaces[0].semi_aperture;

@@ -102,13 +102,18 @@ static float estimate_ghost_spread(const OpticalSystem &lens,
 }
 
 // ---------------------------------------------------------------------------
-void filter_ghost_pairs(const OpticalSystem&       lens,
+void filter_ghost_pairs(const OpticalSystem&       lens_in,
                         float                   sensor_half_w,
                         float                   sensor_half_h,
                         const FlareConfig&      config,
                         std::vector<GhostPair>& active_pairs_out,
                         std::vector<float>&     area_boosts_out)
 {
+    // The intensity and spread probes measure the surfaces alone: an image
+    // mask (dirt on the axis) would otherwise cull every ghost.
+    OpticalSystem scratch;
+    const OpticalSystem& lens = surfaces_only(lens_in, scratch);
+
     auto pairs = enumerate_ghost_pairs(lens);
     active_pairs_out.clear();
     area_boosts_out.clear();

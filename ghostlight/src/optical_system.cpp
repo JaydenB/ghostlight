@@ -1728,3 +1728,20 @@ void OpticalSystem::print_summary() const
         }
     }
 }
+
+const OpticalSystem& surfaces_only(const OpticalSystem& lens, OpticalSystem& scratch)
+{
+    bool any = false;
+    for (const auto& s : lens.surfaces)
+        any = any || s.aperture_shape == APERTURE_IMAGE;
+    if (!any) return lens;
+
+    scratch = lens;
+    for (auto& s : scratch.surfaces)
+    {
+        if (s.aperture_shape != APERTURE_IMAGE) continue;
+        s.aperture_shape = APERTURE_CIRCLE;  // its clear radius, semi_aperture
+        s.refresh_aperture_profile();
+    }
+    return scratch;
+}

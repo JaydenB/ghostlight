@@ -341,9 +341,14 @@ static bool axes_are_symmetric(const OpticalSystem& lens)
 }
 
 // ---------------------------------------------------------------------------
-LensCalibration calibrate_lens(const OpticalSystem&         lens,
+LensCalibration calibrate_lens(const OpticalSystem&         lens_in,
                                 float                     d_line_nm)
 {
+    // Measured from the surfaces alone: an image mask (dirt, a drawn iris)
+    // counts as its clear circle, so it can't block the probes.
+    OpticalSystem scratch;
+    const OpticalSystem& lens = surfaces_only(lens_in, scratch);
+
     LensCalibration calib{};
 
     if (lens.surfaces.empty())
