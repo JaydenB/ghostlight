@@ -1,6 +1,6 @@
 # Source scatter tab
 
-[GhostLight for Nuke](../README.md) | [GhostLight](ghostlight.md) | [Aperture](aperture.md) | **Source scatter** | [Edge flare](edge_flare.md) | [Barrel](barrel.md) | [Matte box](matte_box.md) | [Quality](quality.md)
+[GhostLight for Nuke](../README.md) | [GhostLight](ghostlight.md) | [Aperture](aperture.md) | **Source scatter** | [Scratches](scratches.md) | [Edge flare](edge_flare.md) | [Barrel](barrel.md) | [Matte box](matte_box.md) | [Quality](quality.md)
 
 ## Veil
 
@@ -37,26 +37,6 @@
 <tr>
 <td width="50%"><img src="gif/sb_seed.gif" alt="seed"></td>
 <td width="50%"><img src="gif/sb_rotate.gif" alt="rotate"></td>
-</tr>
-</table>
-
-## Glass marks
-
-<table>
-<tr>
-<td width="50%"><img src="gif/marks_count.gif" alt="marks"></td>
-<td width="50%"><img src="gif/marks_length.gif" alt="streak length (%)"></td>
-</tr>
-<tr>
-<td width="50%"><img src="gif/marks_width.gif" alt="mark width (um)"></td>
-<td width="50%"><img src="gif/marks_curve.gif" alt="bent marks"></td>
-</tr>
-<tr>
-<td width="50%"><img src="gif/marks_wipe.gif" alt="lined up"></td>
-<td width="50%"><img src="gif/marks_rotate.gif" alt="rotate"></td>
-</tr>
-<tr>
-<td width="50%"><img src="gif/marks_seed.gif" alt="seed"></td>
 </tr>
 </table>
 

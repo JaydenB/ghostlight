@@ -15,6 +15,10 @@
 // Like the starburst it is ITS OWN LENS, whatever prescription is loaded: a 17 mm wide angle on a 36 x 24 frame, its front glass a
 // gentle dome 24.8 mm in front of the entrance pupil. (On a normal lens the discs are larger than the frame, and marks look like
 // a plain star.) The frame's f-stop and blades shape its iris, open fully at the starburst's f/2.
+// REAR marks are the same hairlines on the back of its last glass, 37.4 mm in front of the sensor (a retrofocus wide angle's). Nothing
+// sits behind them, so no iris cuts their streaks: each is one unbroken ray right through the light. The beam on its way to the light's
+// image covers only its iris-shaped footprint there, so a few dozen are lit at a time, and as the light moves rays go out and others
+// come on. Stopping down shrinks the footprint: fewer rays, not shorter ones. Their rainbows are 2.2 x as long as the front's.
 // Units are GhostLight's: relative to the light the open lens focuses. ASSUMED: how many marks, how wide and how strong.
 #pragma once
 #include <algorithm>
@@ -34,6 +38,7 @@
 namespace glg {
 
 static const double kF = 17.0, kDepth = 24.8, kDome = 62.0, kGlass = 28.0;   // mm: focal length, glass to pupil, the dome's radius, the marked radius
+static const double kBack = 37.4, kBackGlass = 12.0, kExit = 60.0;             // mm: the back glass to the sensor, its marked radius, the exit pupil to the sensor (ASSUMED)
 static const double kStrength = 6.0;                                        // how strongly a mark turns light, next to an opaque line its width
 static const int kLut = 512; static const double kQMax = 1.6;
 
@@ -48,6 +53,7 @@ struct Settings {
   float width = 2.0f;                             // um, the marks' middle width
   float curve = 1.0f, wipe = 0.5f, rotDeg = 0.0f; // how bent they are; how much they line up; the glass turned
   int seed = 0, threads = 0;
+  bool rear = false;                              // on the back glass (length has no say there)
 };
 
 struct Mark { double x, y, th, len, cu, amp; };
@@ -69,7 +75,7 @@ template <class F> inline void each(int n, int threads, const F& f) {        // 
 // the marks and their colours: kept while the knobs that shape them stay
 inline std::shared_ptr<const Set> marks(const Settings& S, int threads) {
   const int n = std::max(0, std::min(S.count, 20000));
-  static std::mutex lock; static std::vector<double> key; static std::shared_ptr<const Set> kept;
+  static std::mutex locks[2]; static std::vector<double> keys[2]; static std::shared_ptr<const Set> sets[2]; std::mutex& lock = locks[S.rear]; std::vector<double>& key = keys[S.rear]; std::shared_ptr<const Set>& kept = sets[S.rear];
   const std::vector<double> k{double(n), double(S.width), double(S.curve), double(S.wipe), double(S.seed), double(S.g.space)};
   std::lock_guard<std::mutex> lk(lock);
   if (kept && k == key) return kept;
@@ -78,9 +84,9 @@ inline std::shared_ptr<const Set> marks(const Settings& S, int threads) {
   double yw = 0; for (int l = 0; l < sp.n; ++l) yw += sp.cmf[l * 3 + 1];
   const double wipe = std::max(0.0, std::min(1.0, double(S.wipe))), share = std::min(1.0, 1.1 * wipe), apart = std::min(1.0, 2 * (1 - wipe)), loose = 0.42 - 0.34 * wipe;
   each(n, threads, [&](int i, int) {
-    Rng r{uint64_t(S.seed + 1) * 0xD1342543DE82EF95ull + uint64_t(i) * 0xA24BAED4963EE407ull}; r.u();
+    Rng r{uint64_t(S.seed + 1) * 0xD1342543DE82EF95ull + uint64_t(i) * 0xA24BAED4963EE407ull + (S.rear ? 0x7F4A7C159E3779B9ull : 0)}; r.u();
     Mark& m = o->m[size_t(i)];
-    const double rad = kGlass * std::sqrt(r.u()), a = 2 * M_PI * r.u(); m.x = rad * std::cos(a); m.y = rad * std::sin(a);
+    const double rad = (S.rear ? kBackGlass : kGlass) * std::sqrt(r.u()), a = 2 * M_PI * r.u(); m.x = rad * std::cos(a); m.y = rad * std::sin(a);
     // the wipes: most along one direction, others across it. wipe 0: every way; 1: all along it
     const double pick = r.u(), free = M_PI * r.u(), jit = r.n(), in = r.u();
     const double off = pick < 0.35 ? 0.0 : pick < 0.60 ? 15.0 : pick < 0.85 ? -55.0 : -106.0;
@@ -127,6 +133,30 @@ inline bool render(const Settings& S, std::vector<float>& out, const std::functi
     if (stop || ((i / threads) % 32 == 0 && aborted && aborted())) { stop = true; return; }
     std::vector<float>& I = img[size_t(th)]; if (I.empty()) I.assign(size_t(W) * H * 3, 0.0f);
     const Mark& m = M->m[size_t(i)]; const float* lut = &M->lut[size_t(i) * kLut * 3];
+    if (S.rear) {                                                            // flat glass, straight on to the sensor
+      const int K = std::max(1, int(std::ceil(m.len / std::min(0.25, 1.0 / (std::fabs(m.cu) * 0.5 * W + 1e-9))))); const double ds = m.len / K, open = kBack / (2 * std::max(0.5, double(S.star.fnoOpen)));
+      for (int j = 0; j < K; ++j) {
+        const double s = (j + 0.5) * ds - 0.5 * m.len, t0 = m.th + m.cu * s, bend = 0.5 * m.cu * s * s, lx = m.x + s * std::cos(m.th) - bend * std::sin(m.th), ly = m.y + s * std::sin(m.th) + bend * std::cos(m.th);
+        const double px = cr * lx - sr * ly, py = sr * lx + cr * ly, ct = cr * std::cos(t0) - sr * std::sin(t0), st = sr * std::cos(t0) + cr * std::sin(t0), ease = std::pow(std::sin(M_PI * (j + 0.5) / K), 0.4);
+        for (const auto& L : at) {
+          const double ix = (L[0] - cx) * mm, iy = (L[1] - cy) * mm, ax = px - ix * (1 - kBack / kExit), ay = py - iy * (1 - kBack / kExit);      // the light's image; from the middle of its footprint
+          double an = std::atan2(ay, ax) * NA / (2 * M_PI); if (an < 0) an += NA; const double lim = open * ir[size_t(std::min(NA - 1, int(an)))], lit = 0.5 + (lim - std::hypot(ax, ay)) / 0.3; if (lit <= 0) continue;
+          const double X = ix - px, Y = iy - py, dn = 1 / std::sqrt(X * X + Y * Y + kBack * kBack), dx = X * dn, dy = Y * dn, dz = kBack * dn, dg = dx * ct + dy * st, dh = -dx * st + dy * ct;
+          const double step = 0.5 * mm / kBack * dz * dz * dz, w0 = m.amp * ease * ds * step * scale * dz * L[2] * std::min(1.0, lit) * (kF / kBack) * (kF / kBack); const int far = int(std::ceil(1.7 * std::hypot(double(W), double(H)) / 0.5));
+          for (int dir = -1; dir <= 1; dir += 2) for (int k = dir > 0 ? 0 : 1; k < far; ++k) {
+            const double q = dir * k * step, b = dh + q, c2 = 1 - dg * dg - b * b; if (c2 <= 0.02) break;
+            const double cn = std::sqrt(c2), sx = (dg * ct - b * st) / cn, sy = (dg * st + b * ct) / cn, Xp = cx + (px + sx * kBack) / mm - 0.5, Yp = cy + (py + sy * kBack) / mm - 0.5;
+            if ((dir * -st > 0 ? Xp >= W : dir * -st < 0 && Xp < -1) || (dir * ct > 0 ? Yp >= H : dir * ct < 0 && Yp < -1)) break;     // past the frame for good
+            const int xi = int(std::floor(Xp)), yi = int(std::floor(Yp)); if (xi < -1 || yi < -1 || xi >= W || yi >= H) continue;
+            const double lq = std::min(std::fabs(q) / kQMax, 0.99999) * (kLut - 1); const int il = int(lq); const float fl = float(lq - il), fx = float(Xp - xi), fy = float(Yp - yi); const float* c0 = lut + il * 3; float col[3];
+            for (int c = 0; c < 3; ++c) col[c] = float(w0) * ((1 - fl) * c0[c] + fl * c0[c + 3]);
+            for (int c4 = 0; c4 < 4; ++c4) { const int x2 = xi + (c4 & 1), y2 = yi + (c4 >> 1); if (x2 < 0 || y2 < 0 || x2 >= W || y2 >= H) continue;
+              const float u = ((c4 & 1) ? fx : 1 - fx) * ((c4 >> 1) ? fy : 1 - fy); float* p = &I[(size_t(y2) * W + x2) * 3]; p[0] += u * col[0]; p[1] += u * col[1]; p[2] += u * col[2]; }
+          }
+        }
+      }
+      return;
+    }
     // along the mark: close enough that neither its discs nor its fan show as steps
     const int K = std::max(1, int(std::ceil(m.len / std::min(1.5 / mag, 1.0 / (std::fabs(m.cu) * 0.4 * W + 1e-9))))); const double ds = m.len / K;
     for (int j = 0; j < K; ++j) {

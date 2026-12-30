@@ -1,6 +1,6 @@
 # Aperture tab
 
-[GhostLight for Nuke](../README.md) | [GhostLight](ghostlight.md) | **Aperture** | [Source scatter](source_scatter.md) | [Edge flare](edge_flare.md) | [Barrel](barrel.md) | [Matte box](matte_box.md) | [Quality](quality.md)
+[GhostLight for Nuke](../README.md) | [GhostLight](ghostlight.md) | **Aperture** | [Source scatter](source_scatter.md) | [Scratches](scratches.md) | [Edge flare](edge_flare.md) | [Barrel](barrel.md) | [Matte box](matte_box.md) | [Quality](quality.md)
 
 <table>
 <tr>

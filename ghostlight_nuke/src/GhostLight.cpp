@@ -15,6 +15,7 @@
 #include "bf_core.h"                   // BodyFlare's renderer: the light the lens lets into the camera body
 #include "gl_loops.h"                  // metal loops: light off the lens's own barrel metal
 #include "gl_walls.h"                  // the matte box flare: light off walls in front of the lens
+#include "gl_scratches.h"              // the bokeh scratches: pinned out-of-focus discs with rainbows inside, off damage on the front glass
 #include "gl_marks.h"                  // the glass marks: streaks off hairline marks on the front glass
 
 #include <mutex>
@@ -33,10 +34,10 @@ static const char* const HELP =
     "Source 'xy position': put 'light position' on the light (link it to a track).\n"
     "Source 'per pixel': every bright pixel of the source flares, masked by a channel (alpha by default). The source is "
     "the second input, or the plate when nothing is connected there.\n\n"
-    "Every flare type is listed on the GhostLight tab with its own on / off, solo and gain (while any solo is on, only the soloed ones "
+    "Every flare type has its own on / off, solo and gain, on the GhostLight tab or the Scratches tab (while any solo is on, only the soloed ones "
     "show); each has its details on its own tab, and the list follows the tabs' order. Besides the lens's ghosts, the iris's own metal "
     "(aperture reflection) and the light's own scatter (veil, starburst, pixel diffraction), "
-    "xy position only: the glass marks (Source scatter tab: a burst of short rainbow streaks off hairline marks on the front glass); the edge flare (Edge flare tab: the light the lens lets into the camera body, off the body's walls -- the flare a "
+    "xy position only: marks and scratches on the glass (Scratches tab: rainbow streaks off hairline marks on the front or the back glass, out-of-focus discs with rainbows off scratches on the front one); the edge flare (Edge flare tab: the light the lens lets into the camera body, off the body's walls -- the flare a "
     "light just outside the frame throws in at the frame's edge); three of the lens's own barrel (Barrel tab): barrel loops (rainbow "
     "loops with the light on their edge), the Lip Ring (a rainbow ring centred on the lens, off a lip in front of an element) and the "
     "Soviet ring (a large rainbow ring centred on the light, off the ground bevel at the front glass's edge), the loops and the ring each "
@@ -62,22 +63,21 @@ static const char* const kBodyFinish[] = {"satin black", "matte black paint", "f
 static const char* const kBodyIR[] = {"dichroic (cyan at an angle)", "absorbing + dichroic (muted)", "none", nullptr};
 static const char* const kRingMetal[] = {"black paint", "blackened steel", "worn blades", "blued steel", "bare steel", nullptr};   // glc::kRingFinishes
 static const char* const kLayer[] = {"ghosts", "spikes", "diffraction", "veil", "source", "edge_flare", "aperture_rings", "soviet_ring", "soviet_soft",
-                                     "barrel_loops", "loops_soft", "lip_ring", "matte_box", "glass_marks"};
-static const int kLayers = 14;           // (from body on: only while those are on)
+                                     "barrel_loops", "loops_soft", "lip_ring", "matte_box", "glass_marks", "bokeh_scratches", "rear_marks"};
+static const int kLayers = 16;           // (from body on: only while those are on)
 // The flare's elements. Each has a checkbox (on / off) and a solo; while any solo is on only the soloed ones are shown.
 // An element renders while its checkbox or its solo is on, so soloing one that is on renders nothing new.
-enum Element { eGhosts, eStarburst, eDots, eVeil, eRings, eBody, eBevel, eBevelSoft, eLoops, eLoopsSoft, eLip, eBox, eMarks, kElements };
+enum Element { eGhosts, eStarburst, eDots, eVeil, eRings, eBody, eBevel, eBevelSoft, eLoops, eLoopsSoft, eLip, eBox, eMarks, eScratches, eMarksRear, kElements };
 static const char* const kElementName[kElements] = {"ghosts", "starburst", "pixel diffraction", "veil", "aperture reflection", "edge flare",
                                                     "Soviet ring", "Soviet ring soft white", "barrel loops", "barrel loops soft white", "Lip Ring",
-                                                    "matte box / barn door flare", "glass marks"};
+                                                    "matte box / barn door flare", "front glass marks", "front glass scratches", "rear glass marks"};
 static const char* const kElementOn[kElements] = {"ghosts_on", "spikes", "dots", "veil", "aperture_rings", "body_flare", "bevel_ring", "bevel_soft",
-                                                  "metal_loops", "loops_soft", "lip_ring", "box_flare", "glass_marks"};
-// the order the GhostLight tab lists them in: the tabs' order (Source scatter, Edge flare, Barrel, Matte box) and each
-// tab's own, with the aperture reflection below the glass marks
-static const Element kPanelOrder[kElements] = {eGhosts, eVeil, eStarburst, eMarks, eRings, eDots, eBody, eLoops, eLoopsSoft, eLip, eBevel,
-                                               eBevelSoft, eBox};
+                                                  "metal_loops", "loops_soft", "lip_ring", "box_flare", "glass_marks", "bokeh_scratches", "rear_marks"};
+// the order the panel lists them in: the GhostLight tab's (Source scatter, Edge flare, Barrel, Matte box), then the Scratches tab's
+static const Element kPanelOrder[kElements] = {eGhosts, eVeil, eStarburst, eRings, eDots, eBody, eLoops, eLoopsSoft, eLip, eBevel, eBevelSoft, eBox,
+                                               eMarks, eMarksRear, eScratches};
 static const char* const kElementSolo[kElements] = {"ghosts_solo", "spikes_solo", "dots_solo", "veil_solo", "rings_solo", "body_solo", "bevel_solo",
-                                                    "bevel_soft_solo", "loops_solo", "loops_soft_solo", "lip_solo", "box_solo", "marks_solo"};
+                                                    "bevel_soft_solo", "loops_solo", "loops_soft_solo", "lip_solo", "box_solo", "marks_solo", "bokeh_solo", "rear_marks_solo"};
 // each element's own knobs: greyed while it is off (and not soloed)
 static const char* const kKnobsGhosts[] = {"ghost_gain", "ghosts", nullptr};
 static const char* const kKnobsStarburst[] = {"spike_gain", "spike_size", "sb_dust", "sb_scratches", "sb_smear",
@@ -94,13 +94,16 @@ static const char* const kKnobsBevelSoft[] = {"bevel_soft_gain", "bevel_soft_mar
 static const char* const kKnobsLoops[] = {"loops_gain", nullptr};
 static const char* const kKnobsLoopsSoft[] = {"loops_soft_gain", "loops_soft_marks", nullptr};
 static const char* const kKnobsLip[] = {"lip_gain", "lip_size", nullptr};
-static const char* const kKnobsBox[] = {"box_gain", "box_preset", "box_kind", "box_reach", "box_depth", "box_open", "box_flags", "box_finish", "box_rays",
-                                        "box_denoise", nullptr};
+static const char* const kKnobsBox[] = {"box_gain", "box_preset", "box_kind", "box_reach", "box_depth", "box_open", "box_flags", "box_finish", "box_streaks", "box_marks", "box_seed",
+                                        "box_rays", "box_denoise", nullptr};
 static const char* const kKnobsMarks[] = {"marks_gain", "marks_count", "marks_length", "marks_width", "marks_curve", "marks_wipe", "marks_rotate",
                                           "marks_seed", nullptr};
+static const char* const kKnobsScratches[] = {"bokeh_gain", "bokeh_amount", "bokeh_cluster", "bokeh_size", "bokeh_irregular", "bokeh_depth", "bokeh_seed", nullptr};
+static const char* const kKnobsMarksRear[] = {"rear_marks_gain", "rear_marks_count", "rear_marks_width", "rear_marks_curve", "rear_marks_wipe", "rear_marks_rotate",
+                                              "rear_marks_seed", nullptr};
 static const char* const* const kElementKnobs[kElements] = {kKnobsGhosts, kKnobsStarburst, kKnobsDots, kKnobsVeil, kKnobsRings, kKnobsBody,
                                                             kKnobsBevel, kKnobsBevelSoft, kKnobsLoops, kKnobsLoopsSoft, kKnobsLip,
-                                                            kKnobsBox, kKnobsMarks};
+                                                            kKnobsBox, kKnobsMarks, kKnobsScratches, kKnobsMarksRear};
 // knobs two elements share: live while either is (the bevel's two renders; the loops' two; all of the barrel's)
 static const char* const kSharedBevel[] = {"bevel_marks", "bevel_angle", nullptr};
 static const char* const kSharedLoops[] = {"loops_metal", "loops_satin", "loops_marks", "loops_streaks", "loops_seed", nullptr};
@@ -186,12 +189,13 @@ class GhostLight : public Iop {
   // the matte box flare (gl_walls.h): walls in front of the lens, from a preset (glw::kPresets; 0 custom); on the CPU, its own cache
   bool _box = false; float _boxGain = 1.0f; int _boxPreset = 2;
   int _boxKind = glw::kMatteBox; float _boxReach = 0.3f, _boxDepth = 150.0f, _boxFlags = 100.0f, _boxOpen = 8.0f; int _boxFinish = glw::kFlocked;
+  float _boxStreaks = 0.0f, _boxMarks = 0.0f; int _boxSeed = 0;   // the walls' soft light: ruled with rainbows, gathered into dots (0, 0: smooth, as released; 2026-12-30)
   float _boxRays = 16.0f, _boxSmooth = 2.5f;
   Hash _boxHash;
   // the glass marks (gl_marks.h): their own lens, as the starburst; worked out on the CPU in a fraction of a second, its own cache
-  bool _gm = false; float _gmGain = 1.0f;
-  int _gmCount = 1500; float _gmLength = 7.5f, _gmWidth = 2.0f, _gmCurve = 1.0f, _gmWipe = 0.5f, _gmRot = 0.0f; int _gmSeed = 0;
-  Hash _gmHash;
+  // on the front glass [0] and on the back of the last [1]: hairline marks (gl_marks.h); on the front, scratches (gl_scratches.h)
+  struct GlassMarks { bool on = false; float gain = 1.0f; int count = 1500; float length = 7.5f, width = 2.0f, curve = 1.0f, wipe = 0.5f, rot = 0.0f; int seed = 0; Hash hash; } _gm[2];
+  struct GlassScratches { bool on = false; float gain = 1.0f, amount = 60.0f, cluster = 0.5f, size = 1.0f, irregular = 0.5f, depth = 0.5f; int seed = 0; Hash hash; } _bs;
   // the barrel's three renders: 0 the bevel's (Soviet ring), 1 the metal's (loops), 2 the lip's
   Hash& barrelHash(int i) { return i == 0 ? _bevelHash : i == 1 ? _loopHash : _lipHash; }
   const Hash& barrelHash(int i) const { return i == 0 ? _bevelHash : i == 1 ? _loopHash : _lipHash; }
@@ -218,6 +222,8 @@ class GhostLight : public Iop {
     std::mutex boxRender;               // the matte box flare: the same way
     std::vector<std::pair<Hash, std::shared_ptr<const std::vector<float>>>> boxDone;
     std::mutex marksRender;             // the glass marks: the same way
+    std::mutex scratchesRender;         // the bokeh scratches: the same way
+    std::vector<std::pair<Hash, std::shared_ptr<const std::vector<float>>>> scratchesDone;
     std::vector<std::pair<Hash, std::shared_ptr<const std::vector<float>>>> marksDone;
   };
   std::shared_ptr<Shared> _own = std::make_shared<Shared>();
@@ -243,7 +249,7 @@ class GhostLight : public Iop {
 
  public:
   explicit GhostLight(Node* n) : Iop(n) {
-    std::fill(_pair, _pair + kPairs, true);
+    std::fill(_pair, _pair + kPairs, true); _gm[1].count = 100;      // (the back glass is smaller)
     for (int i = 0; i < kLayers; ++i) {
       static const char* const c[] = {".red", ".green", ".blue"};
       for (int k = 0; k < 3; ++k) _layerCh[i][k] = getChannel((std::string(kLayer[i]) + c[k]).c_str());
@@ -380,20 +386,6 @@ class GhostLight : public Iop {
     ClearFlags(f, Knob::STARTLINE);
     SetRange(f, 0, 10);
     Tooltip(f, "Brightness of the starburst. 1 = physical: the pattern holds the light the lens focuses (its core is the light's own glow).");
-    Bool_knob(f, &_gm, "glass_marks", "glass marks");
-    SetFlags(f, Knob::STARTLINE);
-    Tooltip(f, "Glass marks: a burst of short rainbow streaks round the light. As the light moves, each streak slides through it and out the "
-               "other side, like looking through a scratched window.\n"
-               "How: hairline marks on the front glass (cleaning marks, fine hairs, wipes) each spread the light at right angles to "
-               "themselves, and the iris cuts each streak off inside a disc that stays put in the frame. Like the starburst it is its own lens (a "
-               "wide angle), the same whatever lens is chosen. For the xy position source. Details: the Source scatter tab.");
-    Bool_knob(f, &_solo[eMarks], "marks_solo", "solo");
-    ClearFlags(f, Knob::STARTLINE);
-    Tooltip(f, kSoloTip);
-    Float_knob(f, &_gmGain, "marks_gain", "gain");
-    ClearFlags(f, Knob::STARTLINE);
-    SetRange(f, 0, 10);
-    Tooltip(f, "Brightness of the glass marks. It renders nothing new.");
     Bool_knob(f, &_ring.on, "aperture_rings", "aperture reflection");
     SetFlags(f, Knob::STARTLINE);
     Tooltip(f, "Aperture reflection: the iris blades themselves in the flare, blurred or nearly sharp, their scratches running through the ghosts, "
@@ -526,6 +518,7 @@ class GhostLight : public Iop {
                "above (the walls are placed from whatever lens is loaded). Everything stays editable on the Matte box tab; editing it "
                "sets this to custom.");
 
+    Named_Text_knob(f, "glass_note", "", "Glass marks and scratches: the Scratches tab.");
     Divider(f, "Camera and aperture");
     Float_knob(f, &_backW, "film_back", "film back width (mm)");
     SetRange(f, 8, 70);
@@ -547,7 +540,7 @@ class GhostLight : public Iop {
                "own shape -- desqueezed, an upright oval for a front anamorphic. The starburst keeps its own lens and is not changed.");
     Int_knob(f, &_blades, "blades");
     SetRange(f, 0, 16);
-    Tooltip(f, "Iris blades, for the ghosts and the arm spikes. 0 = round.");
+    Tooltip(f, "Iris blades, for the ghosts, the arm spikes and the discs of the glass scratches. 0 = round.");
     Float_knob(f, &_rot, "rotation");
     SetRange(f, 0, 360);
     ClearFlags(f, Knob::STARTLINE);
@@ -699,32 +692,6 @@ class GhostLight : public Iop {
     SetRange(f, -180, 180);
     ClearFlags(f, Knob::STARTLINE);
     Tooltip(f, "Turns the marks on the glass (degrees), and their streaks with them. The blades stay where they are.");
-    Divider(f, "Glass marks");
-    Named_Text_knob(f, "marks_note", "", "Hairline marks on the front glass. The f-stop and blades shape<br>the streaks, as they do the starburst.");
-    Int_knob(f, &_gmCount, "marks_count", "marks");
-    SetRange(f, 0, 5000);
-    Tooltip(f, "How many marks are on the glass. More adds to the ones already there. About one in ten shows a streak at any one light position.");
-    Float_knob(f, &_gmLength, "marks_length", "streak length (%)");
-    SetRange(f, 2, 20);
-    Tooltip(f, "The longest streak at f/2 or wider, as a share of the frame's width. Stopping down shortens them all.");
-    Float_knob(f, &_gmWidth, "marks_width", "mark width (um)");
-    SetRange(f, 0.5, 6);
-    Tooltip(f, "How wide the marks are, in thousandths of a millimetre. Fine marks throw their light far out over the frame, nearly white; wide ones "
-               "keep it close to the light, in tighter rainbows.");
-    Float_knob(f, &_gmCurve, "marks_curve", "bent marks");
-    SetRange(f, 0, 3);
-    Tooltip(f, "A straight mark throws one thin line, a bent one a fan. 0 = every mark straight, 1 = slightly bent, as hand wiping leaves them.");
-    Float_knob(f, &_gmWipe, "marks_wipe", "lined up");
-    SetRange(f, 0, 1);
-    Tooltip(f, "How much the marks follow the way the glass was wiped. 0 = every direction, an even burst. 1 = all one way: the streaks "
-               "gather into a band across the light.");
-    Float_knob(f, &_gmRot, "marks_rotate", "rotate");
-    SetRange(f, -180, 180);
-    Tooltip(f, "Turns the glass, and its marks with it (degrees). The iris blades stay where they are.");
-    Int_knob(f, &_gmSeed, "marks_seed", "seed");
-    SetRange(f, 0, 10);
-    ClearFlags(f, Knob::STARTLINE);
-    Tooltip(f, "0 to 10: another set of marks.");
     Divider(f, "Pixel diffraction (grid flare)");
     Float_knob(f, &_sc.pitchUm, "pitch", "pixel pitch (um)");
     SetRange(f, 1, 12);
@@ -756,6 +723,126 @@ class GhostLight : public Iop {
     Float_knob(f, &_sc.oval, "oval", "cat's eye toward the edge");
     SetRange(f, 0, 1);
     Tooltip(f, "Dots further from the frame centre are clipped into cat's eyes (the lens's rims).");
+
+    Tab_knob(f, "Scratches");
+    Named_Text_knob(f, "scratches_note", "", "Marks and scratches on the glass. Off by default; for the xy position source.");
+    Divider(f, "Front glass marks");
+    Bool_knob(f, &_gm[0].on, "glass_marks", "front glass marks");
+    SetFlags(f, Knob::STARTLINE);
+    Tooltip(f, "Front glass marks: a burst of short rainbow streaks round the light. As the light moves, each streak slides through "
+               "it and out the other side, like looking through a scratched window.\nHow: hairline marks on the front glass (cleaning "
+               "marks, fine hairs, wipes) each spread the light at right angles to themselves, and the iris cuts each streak off "
+               "inside a disc that stays put in the frame. Like the starburst it is its own lens (a wide angle), the same whatever "
+               "lens is chosen.");
+    Bool_knob(f, &_solo[eMarks], "marks_solo", "solo");
+    ClearFlags(f, Knob::STARTLINE);
+    Tooltip(f, kSoloTip);
+    Float_knob(f, &_gm[0].gain, "marks_gain", "gain");
+    ClearFlags(f, Knob::STARTLINE);
+    SetRange(f, 0, 10);
+    Tooltip(f, "Brightness. It renders nothing new.");
+    Int_knob(f, &_gm[0].count, "marks_count", "marks");
+    SetRange(f, 0, 5000);
+    Tooltip(f, "How many marks are on the glass. More adds to the ones already there. About one in ten shows a streak at any one "
+               "light position.");
+    Float_knob(f, &_gm[0].length, "marks_length", "streak length (%)");
+    SetRange(f, 2, 20);
+    Tooltip(f, "The longest streak at f/2 or wider, as a share of the frame's width. Stopping down shortens them all.");
+    Float_knob(f, &_gm[0].width, "marks_width", "mark width (um)");
+    SetRange(f, 0.5, 6);
+    Tooltip(f, "How wide the marks are, in thousandths of a millimetre. Fine marks throw their light far out over the frame, nearly "
+               "white; wide ones keep it close to the light, in tighter rainbows.");
+    Float_knob(f, &_gm[0].curve, "marks_curve", "bent marks");
+    SetRange(f, 0, 3);
+    Tooltip(f, "A straight mark throws one thin line, a bent one a fan. 0 = every mark straight, 1 = slightly bent, as hand wiping "
+               "leaves them.");
+    Float_knob(f, &_gm[0].wipe, "marks_wipe", "lined up");
+    SetRange(f, 0, 1);
+    Tooltip(f, "How much the marks follow the way the glass was wiped. 0 = every direction, an even burst. 1 = all one way: the "
+               "streaks gather into a band across the light.");
+    Float_knob(f, &_gm[0].rot, "marks_rotate", "rotate");
+    SetRange(f, -180, 180);
+    Tooltip(f, "Turns the glass, and its marks with it (degrees). The iris blades stay where they are.");
+    Int_knob(f, &_gm[0].seed, "marks_seed", "seed");
+    SetRange(f, 0, 10);
+    ClearFlags(f, Knob::STARTLINE);
+    Tooltip(f, "0 to 10: another set of marks.");
+    Divider(f, "Rear glass marks");
+    Bool_knob(f, &_gm[1].on, "rear_marks", "rear glass marks");
+    SetFlags(f, Knob::STARTLINE);
+    Tooltip(f, "Rear glass marks: long, thin rainbow rays right through the light and across the frame. As the light moves, rays go "
+               "out and others come on.\nHow: hairline marks on the back of the last glass each spread the light at right angles to "
+               "themselves. Nothing sits behind them but the sensor, so no iris cuts the rays short. The light passes through only a "
+               "small patch of that glass, so few marks are lit at a time; stopping down makes the patch smaller: fewer rays, not "
+               "shorter ones. Like the starburst it is its own lens (a wide angle), the same whatever lens is chosen.");
+    Bool_knob(f, &_solo[eMarksRear], "rear_marks_solo", "solo");
+    ClearFlags(f, Knob::STARTLINE);
+    Tooltip(f, kSoloTip);
+    Float_knob(f, &_gm[1].gain, "rear_marks_gain", "gain");
+    ClearFlags(f, Knob::STARTLINE);
+    SetRange(f, 0, 10);
+    Tooltip(f, "Brightness. It renders nothing new.");
+    Int_knob(f, &_gm[1].count, "rear_marks_count", "marks");
+    SetRange(f, 0, 500);
+    Tooltip(f, "How many marks are on the back glass. More adds to the ones already there. The light's own patch of glass holds a "
+               "good part of them wide open, a few stopped down.");
+    Float_knob(f, &_gm[1].width, "rear_marks_width", "mark width (um)");
+    SetRange(f, 0.5, 6);
+    Tooltip(f, "How wide the marks are, in thousandths of a millimetre. Fine marks throw their light far out over the frame, nearly "
+               "white; wide ones keep it close to the light, in tighter rainbows.");
+    Float_knob(f, &_gm[1].curve, "rear_marks_curve", "bent marks");
+    SetRange(f, 0, 3);
+    Tooltip(f, "A straight mark throws one thin line, a bent one a fan. 0 = every mark straight, 1 = slightly bent, as hand wiping "
+               "leaves them.");
+    Float_knob(f, &_gm[1].wipe, "rear_marks_wipe", "lined up");
+    SetRange(f, 0, 1);
+    Tooltip(f, "How much the marks follow the way the glass was wiped. 0 = every direction, an even burst. 1 = all one way: the "
+               "streaks gather into a band across the light.");
+    Float_knob(f, &_gm[1].rot, "rear_marks_rotate", "rotate");
+    SetRange(f, -180, 180);
+    Tooltip(f, "Turns the glass, and its marks with it (degrees). The iris blades stay where they are.");
+    Int_knob(f, &_gm[1].seed, "rear_marks_seed", "seed");
+    SetRange(f, 0, 10);
+    ClearFlags(f, Knob::STARTLINE);
+    Tooltip(f, "0 to 10: another set of marks.");
+    Divider(f, "Front glass scratches (bokeh)");
+    Bool_knob(f, &_bs.on, "bokeh_scratches", "front glass scratches");
+    SetFlags(f, Knob::STARTLINE);
+    Tooltip(f, "Front glass scratches: small discs of out-of-focus light with rainbows inside (bokeh scratches). Each disc stays put "
+               "in the frame and lights up as the light comes near it, its colours sliding through.\nHow: chips and scratches on the "
+               "front glass. The lens is focused far past them, so each one shows as the shape of the iris (its blades, their "
+               "rotation and curvature, once they close into the round stop); its cuts, a few hundredths of a millimetre apart, split "
+               "the light into colours. Traced through the chosen lens: small discs on a lens with a large front glass (most "
+               "anamorphics), large ones that run together on a short prime until it is stopped down.");
+    Bool_knob(f, &_solo[eScratches], "bokeh_solo", "solo");
+    ClearFlags(f, Knob::STARTLINE);
+    Tooltip(f, kSoloTip);
+    Float_knob(f, &_bs.gain, "bokeh_gain", "gain");
+    ClearFlags(f, Knob::STARTLINE);
+    SetRange(f, 0, 10);
+    Tooltip(f, "Brightness. It renders nothing new.");
+    Float_knob(f, &_bs.amount, "bokeh_amount", "amount");
+    SetRange(f, 0, 300);
+    Tooltip(f, "How many scratches are on the whole glass. More adds to the ones already there.");
+    Float_knob(f, &_bs.cluster, "bokeh_cluster", "cluster strength");
+    SetRange(f, 0, 1);
+    Tooltip(f, "0 = scattered evenly over the glass. 1 = all gathered in a few small patches, their discs overlapping.");
+    Float_knob(f, &_bs.size, "bokeh_size", "scratch size");
+    SetRange(f, 0.25, 4);
+    Tooltip(f, "How large the scratches on the glass are: small ones hold a few broad colours, large ones many fine rainbow lines, and more light. "
+               "The size of the discs in the picture comes from the lens and its f-stop.");
+    Float_knob(f, &_bs.irregular, "bokeh_irregular", "irregularity");
+    SetRange(f, 0, 1);
+    Tooltip(f, "0 = scratches all alike, along one wipe. Turning it up varies their size, direction, depth and strength, bends them, "
+               "lets their cuts cross, and adds long scratches that smear into odd shapes.");
+    Float_knob(f, &_bs.depth, "bokeh_depth", "scratch depth");
+    SetRange(f, 0, 1);
+    Tooltip(f, "How deep the glass is cut. 0 = faint polishing marks, in broad soft colours. 1 = deep cuts: much brighter, with finer "
+               "rainbows.");
+    Int_knob(f, &_bs.seed, "bokeh_seed", "seed");
+    SetRange(f, 0, 50);
+    ClearFlags(f, Knob::STARTLINE);
+    Tooltip(f, "Another set of scratches.");
 
     Tab_knob(f, "Edge flare");
     Named_Text_knob(f, "body_note", "", "The camera body's walls: the edge flare.<br>On / off and gain: the GhostLight tab.");
@@ -908,6 +995,21 @@ class GhostLight : public Iop {
                "gloss black: sharper copies of the light.\n"
                "machined, marks along the walls: milled marks split the walls' sheen into rainbows that move with the light.\n"
                "machined, marks across the walls (a fly cutter): rainbow copies of the light.");
+    Float_knob(f, &_boxStreaks, "box_streaks", "rainbow streaks");
+    SetRange(f, 0, 1);
+    Tooltip(f, "Rainbows that run right across the walls: bright lines at the light's own height (at its place across, on the top and bottom "
+               "walls), and coloured rays fanning out from there over the whole band. They slide as the light moves. 0 = the plain glow.\n"
+               "How: long grooves from the cutter split the light by direction. The walls are far out of focus, but the lens still turns each "
+               "direction into one place, so the colours stay sharp. The light is only moved about: the band is as bright as before.");
+    Float_knob(f, &_boxMarks, "box_marks", "rainbow dots");
+    SetRange(f, 0, 1);
+    Tooltip(f, "Gathers the walls' soft light into separate marks: out-of-focus discs that stay put, rainbows sliding through each as the light "
+               "moves. 0 = the plain glow (or the streaks), 1 = only dots. The nearer the walls are to the lens (a short depth), the "
+               "larger and rounder the discs.");
+    Int_knob(f, &_boxSeed, "box_seed", "seed");
+    SetRange(f, 0, 10);
+    ClearFlags(f, Knob::STARTLINE);
+    Tooltip(f, "Another set of streaks and dots.");
 
     Tab_knob(f, "Pairs");
     PyScript_knob(f, kPairsOnPy, "pairs_on", "all on");
@@ -1073,9 +1175,9 @@ class GhostLight : public Iop {
     const bool grid = px && val("per_pixel", _perPixel) == 1;
     en("max_sources", px && !grid); en("anchors", grid);
     {                                   // each element: checkbox + solo live where it can render; its own knobs while it is on or soloed
-      const bool mode[kElements] = {true, true, true, true, !grid, !px, !px, !px, !px, !px, !px, !px, !px};
+      const bool mode[kElements] = {true, true, true, true, !grid, !px, !px, !px, !px, !px, !px, !px, !px, !px, !px};
       const double dflt[kElements] = {double(_ghostsOn), double(_sc.spikes), double(_sc.dots), double(_sc.veil), double(_ring.on), double(_body),
-                                      double(_bevel), double(_bevelSoft), double(_loops), double(_loopsSoft), double(_lip), double(_box), double(_gm)};
+                                      double(_bevel), double(_bevelSoft), double(_loops), double(_loopsSoft), double(_lip), double(_box), double(_gm[0].on), double(_bs.on), double(_gm[1].on)};
       bool live[kElements];
       for (int e = 0; e < kElements; ++e) {
         en(kElementOn[e], mode[e]); en(kElementSolo[e], mode[e]);
@@ -1089,12 +1191,13 @@ class GhostLight : public Iop {
       for (const char* const* k = kSharedBevel; *k; ++k) en(*k, bev);
       for (const char* const* k = kSharedLoops; *k; ++k) en(*k, loo);
       for (const char* const* k = kSharedBarrel; *k; ++k) en(*k, bev || loo || live[eLip]);
-      en("ir_cut", live[eBody] || bev || loo || live[eLip] || live[eBox]);    // (one filter for all)
+      en("ir_cut", live[eBody] || bev || loo || live[eLip] || live[eBox] || live[eScratches]);    // (one filter for all)
       const bool fin = live[eBody] && val("finish", _finish) != bf::kFlocked;  // inside the body's section: as the finish allows
       const bool satin = live[eBody] && val("finish", _finish) == bf::kSatin, marks = satin && val("tool_marks", _marks) > 0;
       for (const char* k : {"texture", "cool_warm"}) en(k, fin);
       for (const char* k : {"roughness", "tool_marks"}) en(k, satin);
       for (const char* k : {"mark_pitch", "mark_angle", "mark_irregularity"}) en(k, marks);
+      en("box_seed", live[eBox] && (val("box_streaks", _boxStreaks) > 0 || val("box_marks", _boxMarks) > 0));
       en("box_open", live[eBox] && int(val("box_kind", _boxKind)) == glw::kMatteBox);   // (doors and flags are swung in by the cut-in)
     }
     std::string g, c;
@@ -1135,7 +1238,7 @@ class GhostLight : public Iop {
     ChannelSet c = info_.channels();
     c += Mask_RGB;
     static const int part[5] = {eBevel, eBevelSoft, eLoops, eLoopsSoft, eLip};      // layers 7-11
-    if (_layers) for (int i = 0; i < kLayers; ++i) if (i < 5 || (i == 5 ? bodyOn() : i == 6 ? ringsOn() : i == 12 ? boxOn() : i == 13 ? marksOn() : partOn(part[i - 7]))) for (Channel z : _layerCh[i]) if (z != Chan_Black) c += z;
+    if (_layers) for (int i = 0; i < kLayers; ++i) if (i < 5 || (i == 5 ? bodyOn() : i == 6 ? ringsOn() : i == 12 ? boxOn() : i == 13 || i == 15 ? marksOn(i == 15) : i == 14 ? scratchesOn() : partOn(part[i - 7]))) for (Channel z : _layerCh[i]) if (z != Chan_Black) c += z;
     info_.channels(c);
     const Format& f = info_.format();
     Box b(info_.x(), info_.y(), info_.r(), info_.t());
@@ -1208,27 +1311,39 @@ class GhostLight : public Iop {
       xh.append(_motionBlur); for (const auto& p : _mbPath) { xh.append(p[0]); xh.append(p[1]); }
       xh.append(_light[0]); xh.append(_light[1]); xh.append(_tint[0]); xh.append(_tint[1]); xh.append(_tint[2]); xh.append(_lightSize);
       xh.append(_fstop); xh.append(_focus); xh.append(_blades); xh.append(_rot); xh.append(_clear); xh.append(_backW); xh.append(_curve); xh.append(_wear); xh.append(_bladeSeed);
-      xh.append(_ir); xh.append(_boxKind); xh.append(_boxReach); xh.append(_boxDepth); xh.append(_boxOpen); xh.append(_boxFlags); xh.append(_boxFinish);
+      xh.append(_ir); xh.append(_boxKind); xh.append(_boxReach); xh.append(_boxDepth); xh.append(_boxOpen); xh.append(_boxFlags); xh.append(_boxFinish); xh.append(_boxStreaks); xh.append(_boxMarks); if (_boxStreaks > 0 || _boxMarks > 0) xh.append(_boxSeed);
       xh.append(_boxRays); xh.append(_boxSmooth); xh.append(_preview); xh.append(_wave); xh.append(_space);
     }
     _boxHash = xh;
-    Hash mh;                             // ... and the glass marks' (nothing of the lens but how large the light looks)
-    if (marksOn()) {
-      mh.append(f.width()); mh.append(f.height());
+    for (int i = 0; i < 2; ++i) {         // ... and the glass marks' (nothing of the lens but how large the light looks), front and rear
+    Hash mh; const GlassMarks& m = _gm[i];
+    if (marksOn(i)) {
+      mh.append(i); mh.append(f.width()); mh.append(f.height());
       mh.append(_motionBlur); for (const auto& p : _mbPath) { mh.append(p[0]); mh.append(p[1]); }
       mh.append(_light[0]); mh.append(_light[1]); mh.append(_tint[0]); mh.append(_tint[1]); mh.append(_tint[2]);
       mh.append(_lightSize); if (_lightSize > 0) { mh.append(_lens); mh.append(_data ? _data : ""); mh.append(_backW); }
       mh.append(_fstop); mh.append(_blades); mh.append(_rot); mh.append(_clear); mh.append(_curve); mh.append(_wear); mh.append(_bladeSeed); mh.append(_st.fnoOpen);
-      mh.append(_gmCount); mh.append(_gmLength); mh.append(_gmWidth); mh.append(_gmCurve); mh.append(_gmWipe); mh.append(_gmRot); mh.append(_gmSeed); mh.append(_space);
+      mh.append(m.count); if (!i) mh.append(m.length); mh.append(m.width); mh.append(m.curve); mh.append(m.wipe); mh.append(m.rot); mh.append(m.seed); mh.append(_space);
     }
-    _gmHash = mh;
+    _gm[i].hash = mh;
+    }
+    Hash ch; const GlassScratches& q = _bs;         // ... and the scratches'
+    if (scratchesOn()) {
+      ch.append(f.width()); ch.append(f.height());
+      ch.append(_lens); ch.append(_data ? _data : ""); ch.append(_coatPreset); ch.append(_coatSeed);
+      ch.append(_motionBlur); for (const auto& p : _mbPath) { ch.append(p[0]); ch.append(p[1]); }
+      ch.append(_light[0]); ch.append(_light[1]); ch.append(_tint[0]); ch.append(_tint[1]); ch.append(_tint[2]); ch.append(_lightSize);
+      ch.append(_fstop); ch.append(_focus); ch.append(_blades); ch.append(_rot); ch.append(_clear); ch.append(_backW); ch.append(_curve); ch.append(_wear); ch.append(_bladeSeed);
+      ch.append(_ir); ch.append(q.amount); ch.append(q.cluster); ch.append(q.size); ch.append(q.irregular); ch.append(q.depth); ch.append(q.seed); ch.append(_wave); ch.append(_space);
+    }
+    _bs.hash = ch;
   }
   // an element's checkbox; rendered while it or its solo is on; shown: the soloed ones while any is, else the checked ones
   bool checked(int e) const {
     switch (e) {
       case eGhosts: return _ghostsOn; case eStarburst: return _sc.spikes; case eDots: return _sc.dots; case eVeil: return _sc.veil;
       case eRings: return _ring.on; case eBody: return _body; case eBevel: return _bevel; case eBevelSoft: return _bevelSoft;
-      case eLoops: return _loops; case eLoopsSoft: return _loopsSoft; case eLip: return _lip; case eBox: return _box; case eMarks: return _gm; default: return false;
+      case eLoops: return _loops; case eLoopsSoft: return _loopsSoft; case eLip: return _lip; case eBox: return _box; case eMarks: return _gm[0].on; case eScratches: return _bs.on; case eMarksRear: return _gm[1].on; default: return false;
     }
   }
   bool anySolo() const { for (bool s : _solo) if (s) return true; return false; }
@@ -1243,7 +1358,8 @@ class GhostLight : public Iop {
   bool barrelOn(int i) const { return i == 0 ? bevelOn() : i == 1 ? loopsOn() : lipOn(); }
   bool bodyOn() const { return _source == 0 && want(eBody) && _bodyGain > 0; }
   bool boxOn() const { return _source == 0 && want(eBox) && _boxGain > 0; }
-  bool marksOn() const { return _source == 0 && want(eMarks) && _gmGain > 0; }
+  bool marksOn(int i) const { return _source == 0 && want(i ? eMarksRear : eMarks) && _gm[i].gain > 0; }
+  bool scratchesOn() const { return _source == 0 && want(eScratches) && _bs.gain > 0 && _bs.amount >= 0.5f; }
   bool ringsOn() const { return want(eRings) && _ring.gain > 0 && !(_source == 1 && _perPixel == 1); }
 
   // motion blur: the light's position over the shutter (half a frame, centred on this frame), sampled so the ghosts
@@ -1536,6 +1652,7 @@ class GhostLight : public Iop {
     S.shape.finish = std::max(0, std::min(4, _boxFinish)); S.shape.open = std::max(-20.0f, std::min(45.0f, _boxOpen));
     const float pr = _preview == 2 ? 0.15f : _preview == 1 ? 0.35f : 1.0f;
     S.raysM = std::max(0.25f, std::min(256.0f, _boxRays * pr)); S.smoothPx = std::max(0.0f, _boxSmooth) / std::sqrt(std::sqrt(pr));
+    S.streaks = std::max(0.0f, std::min(1.0f, _boxStreaks)); S.marks = std::max(0.0f, std::min(1.0f, _boxMarks)); S.markSeed = _boxSeed;
     return S;
   }
   std::shared_ptr<const std::vector<float>> findBox() const {
@@ -1577,13 +1694,13 @@ class GhostLight : public Iop {
   }
 
   // the glass marks' settings (gl_marks.h): the frame's light, f-stop, blades and colour space; open at the starburst's f/2
-  glg::Settings marksSettings() const {
-    glg::Settings S; const glc::FrameSettings F = frameSettings(); const Format& fm = info_.format();
+  glg::Settings marksSettings(int side) const {
+    glg::Settings S; const GlassMarks& m = _gm[side]; S.rear = side == 1; const glc::FrameSettings F = frameSettings(); const Format& fm = info_.format();
     S.g = F.S; S.star = F.star;
     for (int c = 0; c < 3; ++c) S.light[c] = 1e5f * _tint[c];
     S.lightPx = float(std::tan(0.5 * std::max(0.0f, _lightSize) * M_PI / 180) * _lensData.efl * S.g.W / std::max(1.0f, _backW));   // (as wide as the other types see it)
-    S.count = std::max(0, std::min(20000, _gmCount)); S.length = std::max(0.2f, std::min(60.0f, _gmLength)); S.width = std::max(0.1f, std::min(50.0f, _gmWidth));
-    S.curve = std::max(0.0f, std::min(10.0f, _gmCurve)); S.wipe = _gmWipe; S.rotDeg = _gmRot; S.seed = std::max(0, std::min(10, _gmSeed));
+    S.count = std::max(0, std::min(20000, m.count)); S.length = std::max(0.2f, std::min(60.0f, m.length)); S.width = std::max(0.1f, std::min(50.0f, m.width));
+    S.curve = std::max(0.0f, std::min(10.0f, m.curve)); S.wipe = m.wipe; S.rotDeg = m.rot; S.seed = std::max(0, std::min(10, m.seed));
     // motion blur: along the light's path, closer together than the streaks are soft; each slice of the shutter counts the same
     if (_mbPath.size() > 1 || (_mbPath.size() == 1 && _mbSub[0].size() > 1)) for (const auto& sub : _mbSub) {
       const int n = std::max(1, int(std::ceil(sub.size() * 0.5 / (1.3 * glg::softness(S.g.W)))));
@@ -1591,23 +1708,59 @@ class GhostLight : public Iop {
     }
     return S;
   }
-  std::shared_ptr<const std::vector<float>> findMarks() const {
+  std::shared_ptr<const std::vector<float>> findMarks(int side) const {
     Shared& sh = shared();
     std::lock_guard<std::mutex> lk(sh.lock);
-    for (auto& d : sh.marksDone) if (d.first == _gmHash) return d.second;
+    for (auto& d : sh.marksDone) if (d.first == _gm[side].hash) return d.second;
     return nullptr;
   }
-  std::shared_ptr<const std::vector<float>> marks() {
+  std::shared_ptr<const std::vector<float>> marks(int side) {
     Shared& sh = shared();
-    if (auto r = findMarks()) return r;
+    if (auto r = findMarks(side)) return r;
     std::lock_guard<std::mutex> rl(sh.marksRender);
-    if (auto r = findMarks()) return r;
+    if (auto r = findMarks(side)) return r;
     if (!_lensError.empty() || aborted()) return nullptr;
     auto out = std::make_shared<std::vector<float>>();
-    if (!glg::render(marksSettings(), *out, [this]() { return aborted(); })) return nullptr;
+    if (!glg::render(marksSettings(side), *out, [this]() { return aborted(); })) return nullptr;
     std::lock_guard<std::mutex> lk(sh.lock);
-    sh.marksDone.insert(sh.marksDone.begin(), {_gmHash, out});
-    if (sh.marksDone.size() > 2) sh.marksDone.resize(2);
+    sh.marksDone.insert(sh.marksDone.begin(), {_gm[side].hash, out});
+    if (sh.marksDone.size() > 4) sh.marksDone.resize(4);
+    return out;
+  }
+
+  // the bokeh scratches (gl_scratches.h): as box() (one render a frame, its own cache; motion blur: the average along the path)
+  gls::Settings scratchesSettings() const {
+    gls::Settings S; const GlassScratches& s = _bs; S.w.b = bodySettings(); S.w.focusMm = 1000.0f * std::max(0.0f, _focus);
+    S.amount = std::max(0.0f, std::min(2000.0f, s.amount)); S.cluster = std::max(0.0f, std::min(1.0f, s.cluster)); S.size = std::max(0.1f, std::min(8.0f, s.size)); S.irregular = std::max(0.0f, std::min(1.0f, s.irregular));
+    S.depth = std::max(0.0f, std::min(1.0f, s.depth)); S.seed = s.seed;
+    return S;
+  }
+  std::shared_ptr<const std::vector<float>> findScratches() const {
+    Shared& sh = shared();
+    std::lock_guard<std::mutex> lk(sh.lock);
+    for (auto& d : sh.scratchesDone) if (d.first == _bs.hash) return d.second;
+    return nullptr;
+  }
+  std::shared_ptr<const std::vector<float>> scratches() {
+    Shared& sh = shared();
+    if (auto r = findScratches()) return r;
+    std::lock_guard<std::mutex> rl(sh.scratchesRender);
+    if (auto r = findScratches()) return r;
+    if (!_lensError.empty() || aborted()) return nullptr;
+    gls::Settings S = scratchesSettings(); const Format& fm = info_.format();
+    std::vector<std::array<double, 2>> at;
+    if (_mbPath.size() > 1) for (const auto& q : _mbPath) at.push_back({q[0] - fm.x(), q[1] - fm.y()});
+    else at.push_back({S.w.b.lightX, S.w.b.lightY});
+    auto out = std::make_shared<std::vector<float>>(size_t(S.w.b.W) * S.w.b.H * 3, 0.0f);
+    const float w = 1.0f / float(at.size());
+    for (const auto& q : at) {
+      S.w.b.lightX = float(q[0]); S.w.b.lightY = float(q[1]); gls::Result R; std::string err;
+      if (!gls::render(_lensData, S, R, err, [this]() { return aborted(); })) { if (!aborted()) error("GhostLight glass scratches: %s", err.c_str()); return nullptr; }
+      if (R.rgb.size() == out->size()) for (size_t k = 0; k < out->size(); ++k) (*out)[k] += w * R.rgb[k];
+    }
+    std::lock_guard<std::mutex> lk(sh.lock);
+    sh.scratchesDone.insert(sh.scratchesDone.begin(), {_bs.hash, out});
+    if (sh.scratchesDone.size() > 2) sh.scratchesDone.resize(2);
     return out;
   }
 
@@ -1679,9 +1832,11 @@ class GhostLight : public Iop {
     std::shared_ptr<const std::vector<float>> bx;                   // ... and the matte box flare
     std::future<std::shared_ptr<const std::vector<float>>> boxJob;
     if (boxOn() && !(bx = findBox())) boxJob = std::async(std::launch::async, [this]() { return box(); });
-    std::shared_ptr<const std::vector<float>> gm;                   // ... and the glass marks
-    std::future<std::shared_ptr<const std::vector<float>>> marksJob;
-    if (marksOn() && !(gm = findMarks())) marksJob = std::async(std::launch::async, [this]() { return marks(); });
+    std::shared_ptr<const std::vector<float>> gm[2], bs;            // ... and the glass marks (front, rear) and scratches
+    std::future<std::shared_ptr<const std::vector<float>>> marksJob, scratchesJob;
+    for (int i = 0; i < 2; ++i) if (marksOn(i)) gm[i] = findMarks(i);
+    if (scratchesOn() && !(bs = findScratches())) scratchesJob = std::async(std::launch::async, [this]() { return scratches(); });
+    if ((marksOn(0) && !gm[0]) || (marksOn(1) && !gm[1])) marksJob = std::async(std::launch::async, [this, &gm]() { for (int i = 0; i < 2; ++i) if (marksOn(i) && !gm[i]) gm[i] = marks(i); return gm[0]; });
     std::shared_ptr<const LoopImages> lp[3];                        // ... and so do the bevel's ring, the metal's loops and the Lip Ring
     std::future<void> loopJob;
     const bool need[3] = {bevelOn(), loopsOn(), lipOn()};
@@ -1691,7 +1846,8 @@ class GhostLight : public Iop {
     const std::shared_ptr<const glc::FrameLayers> fl = flare();     // before this row is fetched: it may read the whole source
     if (bodyJob.valid()) bd = bodyJob.get();
     if (boxJob.valid()) bx = boxJob.get();
-    if (marksJob.valid()) gm = marksJob.get();
+    if (marksJob.valid()) marksJob.wait();
+    if (scratchesJob.valid()) bs = scratchesJob.get();
     if (loopJob.valid()) loopJob.get();
     const bool ok = bool(fl);
     row.get(input0(), y, x, r, in);
@@ -1703,12 +1859,14 @@ class GhostLight : public Iop {
     static const std::vector<float> noBody;
     const std::vector<float>* L[kLayers] = {&O.ghosts, &O.spikes, &O.dots, &O.veil, &O.source, bd ? bd.get() : &noBody, &O.rings,
                                             lp[0] ? &lp[0]->loops : &noBody, lp[0] ? &lp[0]->glow : &noBody, lp[1] ? &lp[1]->loops : &noBody, lp[1] ? &lp[1]->glow : &noBody,
-                                            lp[2] ? &lp[2]->loops : &noBody, bx ? bx.get() : &noBody, gm ? gm.get() : &noBody};
+                                            lp[2] ? &lp[2]->loops : &noBody, bx ? bx.get() : &noBody, gm[0] ? gm[0].get() : &noBody, bs ? bs.get() : &noBody,
+                                            gm[1] ? gm[1].get() : &noBody};
     const float ex = float(std::pow(2.0, double(_exposure)));
     auto sg = [&](int e, float g) { return shown(e) ? ex * g : 0.0f; };          // the soloed elements, or else the checked ones
     const float gain[kLayers] = {sg(eGhosts, _ghostGain), sg(eStarburst, _sc.spikeGain), sg(eDots, _sc.dotGain), sg(eVeil, _sc.veilGain), ex,
                                  sg(eBody, _bodyGain), sg(eRings, _ring.gain), sg(eBevel, _bevelGain), sg(eBevelSoft, _bevelSoftGain),
-                                 sg(eLoops, _loopGain), sg(eLoopsSoft, _loopsSoftGain), sg(eLip, _lipGain), sg(eBox, _boxGain), sg(eMarks, _gmGain)};
+                                 sg(eLoops, _loopGain), sg(eLoopsSoft, _loopsSoftGain), sg(eLip, _lipGain), sg(eBox, _boxGain), sg(eMarks, _gm[0].gain), sg(eScratches, _bs.gain),
+                                 sg(eMarksRear, _gm[1].gain)};
     // the soft whites' tool marks, dissolved in (glow + m x marks): a change of m renders nothing
     const std::vector<float>* Mk[kLayers] = {}; float mk[kLayers] = {};
     if (lp[0]) { Mk[8] = &lp[0]->marks; mk[8] = std::min(1.0f, std::max(0.0f, _bevelSoftMarks)); }
@@ -1749,6 +1907,20 @@ class GhostLight : public Iop {
 
 #ifdef GL_TEST
   // tests/ndk_test.cpp only (a test build): without a Nuke node there are no knob objects
+  bool setGlass(const std::string& n, double v) {        // the Scratches tab's knobs
+    const float x = float(v);
+    for (int i = 0; i < 2; ++i) {
+      GlassMarks& m = _gm[i]; GlassScratches& s = _bs; const std::string a = i ? "rear_marks" : "marks", b = "bokeh";
+      if (n == (i ? "rear_marks" : "glass_marks")) { m.on = v != 0; return true; }
+      if (n == "bokeh_scratches") { s.on = v != 0; return true; }
+      const std::pair<std::string, float*> F[] = {{a + "_gain", &m.gain}, {a + "_length", &m.length}, {a + "_width", &m.width}, {a + "_curve", &m.curve}, {a + "_wipe", &m.wipe}, {a + "_rotate", &m.rot},
+                                                  {b + "_gain", &s.gain}, {b + "_amount", &s.amount}, {b + "_cluster", &s.cluster}, {b + "_size", &s.size}, {b + "_irregular", &s.irregular}, {b + "_depth", &s.depth}};
+      for (const auto& q : F) if (n == q.first) { *q.second = x; return true; }
+      const std::pair<std::string, int*> I[] = {{a + "_count", &m.count}, {a + "_seed", &m.seed}, {b + "_seed", &s.seed}};
+      for (const auto& q : I) if (n == q.first) { *q.second = int(v); return true; }
+    }
+    return false;
+  }
   void setForTest(const char* k, double v) {
     const std::string n = k;
     for (int i = 0; i < 3 * kLayers; ++i) _layerCh[i / 3][i % 3] = Channel(20 + i);      // no layer names outside Nuke
@@ -1784,8 +1956,8 @@ class GhostLight : public Iop {
     else if (n == "box_flare") _box = v != 0; else if (n == "box_gain") _boxGain = float(v); else if (n == "box_kind") _boxKind = int(v);
     else if (n == "box_reach") _boxReach = float(v); else if (n == "box_depth") _boxDepth = float(v); else if (n == "box_flags") _boxFlags = float(v); else if (n == "box_open") _boxOpen = float(v);
     else if (n == "box_finish") _boxFinish = int(v); else if (n == "box_rays") _boxRays = float(v); else if (n == "box_denoise") _boxSmooth = float(v);
-    else if (n == "glass_marks") _gm = v != 0; else if (n == "marks_gain") _gmGain = float(v); else if (n == "marks_count") _gmCount = int(v); else if (n == "marks_length") _gmLength = float(v);
-    else if (n == "marks_width") _gmWidth = float(v); else if (n == "marks_curve") _gmCurve = float(v); else if (n == "marks_wipe") _gmWipe = float(v); else if (n == "marks_rotate") _gmRot = float(v); else if (n == "marks_seed") _gmSeed = int(v);
+    else if (n == "box_marks") _boxMarks = float(v); else if (n == "box_streaks") _boxStreaks = float(v); else if (n == "box_seed") _boxSeed = int(v);
+    else if (setGlass(n, v)) {}
     else if (n == "lip_ring") _lip = v != 0; else if (n == "lip_gain") _lipGain = float(v); else if (n == "lip_size") _lipSize = float(v);
     else if (n == "loops_soft") _loopsSoft = v != 0; else if (n == "loops_soft_gain") _loopsSoftGain = float(v); else if (n == "barrel_rays") _barrelRays = float(v); else if (n == "barrel_denoise") _barrelSmooth = float(v);
     else if (n == "body_rays") _bodyRays = int(v); else if (n == "body_denoise") _bodySmooth = float(v);

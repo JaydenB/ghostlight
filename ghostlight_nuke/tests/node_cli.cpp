@@ -7,6 +7,7 @@
 //   (the node's 'tool marks' dissolve above 0; 0, smooth, as released), lmix / vmix the dissolve in the output (1; layers: _loops_marks.f32 =
 //   tool marks less smooth), glints' size: lfacet vfacet (um) gdisp (rainbow length) gblur (px) gband; lip=1: the Lip Ring (lipgain lipsize)
 // Prints the time of each repeat (the first includes building kernels and compiling shaders).
+#include "gl_scratches.h"
 #include "gl_frame.h"
 #include "bf_core.h"
 #include "gl_loops.h"
@@ -143,6 +144,18 @@ int main(int argc, char** argv) {
       }
     }
   };
+  auto scratches = [&](std::vector<float>& o, const std::string& lay) {   // bokeh scratches (gl_scratches.h): samount scluster sdepth ssize sirregular sseed sgain
+    if (F.mode != 0 || g("samount", 0) <= 0) return;
+    gls::Settings Q; bf::Settings& B = Q.w.b;
+    B.W = S.W; B.H = S.H; B.halfX = S.halfX; B.lightX = S.lightX; B.lightY = S.lightY; B.fno = S.fno; B.blades = S.blades; B.rotDeg = S.irisRotDeg; B.clearStop = S.clearStop;
+    B.bladeCurve = S.bladeCurve; B.bladeWear = S.bladeWear; B.bladeSeed = S.bladeSeed; B.lightSizeDeg = S.lightSizeDeg; for (int c = 0; c < 3; ++c) B.light[c] = F.energy;
+    B.nL = S.nL; B.space = S.space; B.coatPreset = S.coat.preset; B.coatSeed = S.coat.seed; B.ircut = int(g("ircut", 0)); Q.w.focusMm = S.focusMm; Q.w.lightDistMm = S.lightDistMm;
+    Q.amount = float(g("samount", 60)); Q.cluster = float(g("scluster", 0.5)); Q.depth = float(g("sdepth", 0.5)); Q.seed = int(g("sseed", 0)); Q.size = float(g("ssize", 1)); Q.irregular = float(g("sirregular", 0.5));
+    const auto t0 = std::chrono::steady_clock::now(); gls::Result R; std::string e; if (!gls::render(L, Q, R, e)) { std::printf("scratches failed: %s\n", e.c_str()); return; }
+    const float gs = float(g("sgain", 1)); for (size_t k = 0; k < o.size(); ++k) o[k] += gs * R.rgb[k];
+    std::printf("bokeh scratches: %.0f ms, %d lit\n", 1000 * std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count(), R.seen);
+    if (!lay.empty()) std::ofstream(lay + "_scratches.f32", std::ios::binary).write(reinterpret_cast<const char*>(R.rgb.data()), R.rgb.size() * 4);
+  };
   auto walls = [&](std::vector<float>& o, const std::string& lay) {       // the matte box flare (gl_walls.h): walls=1 (wpreset=<1..>
     if (F.mode != 0 || g("walls", 0) == 0) return;                       // or wkind wdepth wreach wflags wfinish), wrays (M), wgain
     glw::Settings Q; bf::Settings& B = Q.b;
@@ -151,7 +164,7 @@ int main(int argc, char** argv) {
     B.nL = S.nL; B.space = S.space; B.coatPreset = S.coat.preset; B.coatSeed = S.coat.seed; B.ircut = int(g("ircut", 0));
     Q.focusMm = S.focusMm; Q.lightDistMm = S.lightDistMm; const int pr = int(g("wpreset", 0)); if (pr > 0 && pr <= glw::kNumPresets) Q.shape = glw::kPresets[pr - 1].s;
     Q.shape.kind = int(g("wkind", Q.shape.kind)); Q.shape.depth = float(g("wdepth", Q.shape.depth)); Q.shape.reach = float(g("wreach", Q.shape.reach));
-    Q.shape.flags = float(g("wflags", Q.shape.flags)); Q.shape.finish = int(g("wfinish", Q.shape.finish)); Q.shape.open = float(g("wopen", Q.shape.open)); Q.raysM = float(g("wrays", 8)); Q.smoothPx = float(g("wsmooth", 1.3));
+    Q.shape.flags = float(g("wflags", Q.shape.flags)); Q.shape.finish = int(g("wfinish", Q.shape.finish)); Q.shape.open = float(g("wopen", Q.shape.open)); Q.raysM = float(g("wrays", 8)); Q.smoothPx = float(g("wsmooth", 1.3)); Q.marks = float(g("wmarks", 0)); Q.streaks = float(g("wstreaks", 0)); Q.markCount = int(g("wmcount", 1500)); Q.markSize = float(g("wmsize", 25)); Q.markSeed = int(g("wmseed", 0));
     if (g("wdebug", 0) != 0) { const glw::Box Bx = glw::boxFor(L, Q); for (const auto& q : Bx.q) { std::printf("quad"); for (int k = 0; k < 4; ++k) std::printf("  %.2f %.2f %.2f", q.c[k][0], q.c[k][1], q.c[k][2]); std::printf("   n %.3f %.3f %.3f\n", q.n[0], q.n[1], q.n[2]); }
       std::printf("lens %.2f plate %d %.2f %.2f %.2f\n", Bx.zLens, int(Bx.plate), Bx.pz, Bx.pX, Bx.pY); }
     const auto t0 = std::chrono::steady_clock::now();
@@ -174,7 +187,7 @@ int main(int argc, char** argv) {
       std::vector<float> o(size_t(S.W) * S.H * 3, 0.0f);
       for (auto* l : {&O.ghosts, &O.rings, &O.spikes, &O.dots, &O.veil}) for (size_t i = 0; i < l->size(); ++i) o[i] += (*l)[i];
       char nb[32]; std::snprintf(nb, sizeof nb, "_%03d", n);
-      bodyFlare(o, lp ? std::string(lp) + nb : std::string()); barrel(o, lp ? std::string(lp) + nb : std::string()); walls(o, lp ? std::string(lp) + nb : std::string());
+      bodyFlare(o, lp ? std::string(lp) + nb : std::string()); barrel(o, lp ? std::string(lp) + nb : std::string()); walls(o, lp ? std::string(lp) + nb : std::string()); scratches(o, lp ? std::string(lp) + nb : std::string());
       std::ofstream(std::string(argv[2]) + nb + ".f32", std::ios::binary).write(reinterpret_cast<const char*>(o.data()), o.size() * 4);
       if (lp) {                            // every layer of its own
         const char* nm[5] = {"ghosts", "rings", "spikes", "dots", "veil"}; const std::vector<float>* l[5] = {&O.ghosts, &O.rings, &O.spikes, &O.dots, &O.veil};
@@ -195,7 +208,7 @@ int main(int argc, char** argv) {
   std::vector<float> o(size_t(S.W) * S.H * 3, 0.0f);
   for (auto* l : {&O.ghosts, &O.rings, &O.spikes, &O.dots, &O.veil}) for (size_t i = 0; i < l->size(); ++i) o[i] += (*l)[i];
   if (F.mode) for (size_t i = 0; i < o.size(); ++i) o[i] += img[i] * float(g("addsrc", 1));
-  { const char* lp = std::getenv("GL_LAYERS"); const std::string lay = lp ? lp : ""; bodyFlare(o, lay); barrel(o, lay); walls(o, lay); }
+  { const char* lp = std::getenv("GL_LAYERS"); const std::string lay = lp ? lp : ""; bodyFlare(o, lay); barrel(o, lay); walls(o, lay); scratches(o, lay); }
   std::ofstream(argv[2], std::ios::binary).write(reinterpret_cast<const char*>(o.data()), o.size() * 4);
   if (const char* lp = std::getenv("GL_LAYERS")) {
     const char* nm[5] = {"ghosts", "rings", "spikes", "dots", "veil"}; const std::vector<float>* l[5] = {&O.ghosts, &O.rings, &O.spikes, &O.dots, &O.veil};

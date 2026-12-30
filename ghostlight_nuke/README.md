@@ -6,7 +6,7 @@ source, masked by alpha**. It renders on the GPU: **CUDA on Linux and Windows** 
 Mac. Without a GPU the same code runs on CPU threads: the same frame, aperture marks included, only slower. The GhostLight
 tab says which one is rendering. Optional flares, traced from the same light and lens: the **edge flare** (the light the
 lens lets into the camera body, off the body's walls: BodyFlare's renderer, inside GhostLight); three of the lens's own
-barrel: the **Soviet ring** and the **barrel loops**, each a rainbow and a soft white, and the **Lip Ring**, a rainbow ring
+barrel: the **barrel loops** and the **Soviet ring**, each a rainbow and a soft white, and the **Lip Ring**, a rainbow ring
 centred on the lens; and the **matte box / barn door flare** (bands along the frame's edges off a matte box's walls,
 or out-of-focus bars at the edges off barn doors or flags swung in). Every flare type is on one list on the GhostLight tab with its own on / off, **solo** and gain; each has its
 details on its own tab.
@@ -85,10 +85,10 @@ Inputs: **plate** (optional) and **source** (optional, for per-pixel mode: what 
   **Pairs** tab switches the first 96 on and off.
 - **output** (plate + flare, flare only, sources) and separate layers.
 
-**Every element: on / off and solo.** Thirteen elements, listed together on the GhostLight tab (**Flare types**), each with
-its own checkbox, a **solo** and a **gain** beside it: ghosts; veil, starburst and glass marks (details: Source scatter
+**Every element: on / off and solo.** Fifteen elements, twelve on the GhostLight tab (**Flare types**) and three on the Scratches tab, each with
+its own checkbox, a **solo** and a **gain** beside it: ghosts; veil and starburst (details: Source scatter
 tab); aperture reflection (Aperture); pixel diffraction (Source scatter); edge flare (Edge flare); the barrel loops and their soft white, the Lip Ring, the Soviet ring and its soft white
-(Barrel); and the matte box / barn door flare (Matte box). How many rays each traces is on the Quality tab. (Until 2026-12-17 each checkbox sat in its type's own section; the knob names are unchanged, so
+(Barrel); the matte box / barn door flare (Matte box); and front glass marks, rear glass marks and front glass scratches (Scratches). How many rays each traces is on the Quality tab. (Until 2026-12-17 each checkbox sat in its type's own section; the knob names are unchanged, so
 older scripts keep their settings.)
 - **Solo** shows only that element, and any other soloed one: while any solo is on, the rest are hidden, checked or not. A
   soloed element shows even with its checkbox off. The top of the GhostLight tab says which solos are on.
@@ -157,7 +157,7 @@ rotation, curvature, wear) but has its own marks (Source scatter tab).
   plus that many times the fringes, never below 0): from about 10 they show as fine rings and a rainbow edge on the soft,
   defocused ghosts. 0 - 1 render as before.
 
-**Source scatter tab**: the details of four layers: the veil, the starburst, the glass marks and the grid flare (their on / off, solo and gain: the GhostLight tab).
+**Source scatter tab**: the details of three layers: the veil, the starburst and the grid flare (their on / off, solo and gain: the GhostLight tab).
 
 - **Veil**: the engine's glare spread function: **spread** (the size of its bright core) and **falloff** (how fast it fades outside it).
 - **Starburst**: the light's diffraction star and glow: one point spread function for the whole frame
@@ -201,8 +201,6 @@ rotation, curvature, wear) but has its own marks (Source scatter tab).
 ![Starburst](ref/card_starburst.png)
 
 ![The starburst's obstacles at size 1, 5 and 20, wide open and f/8](ref/starburst_obstacles.png)
-
-- **Glass marks** (off by default): short rainbow streaks off marks on the front glass. See below.
 
 - **Pixel diffraction (grid flare)**: the sensor as a reflective diffraction grating, exactly `tools/microlens_diffraction.py`.
   The orders travel to a reflector and back, and land as images of the aperture 2L/N across. The knobs are:
@@ -267,18 +265,41 @@ BodyFlare node's image.
 ## Glass Marks
 
 A burst of short rainbow streaks off hairline marks on the front glass (off by default). They slide through the light as it
-moves. Settings: the [Source scatter tab](knobs/source_scatter.md).
+moves. Settings: the [Scratches tab](knobs/scratches.md).
 
 ![Glass Marks](ref/card_glass_marks.png)
 
 ![Glass Marks: the light crossing the frame](ref/gif_glass_marks.gif)
 
-## The barrel: Soviet ring and barrel loops
+### Rear Glass Marks
+
+The same marks on the back glass: long rainbow rays right through the light, others lighting up as it moves (off by default).
+Settings: the [Scratches tab](knobs/scratches.md).
+
+![Rear Glass Marks](ref/card_rear_glass_marks.png)
+
+![Rear Glass Marks: the light crossing the frame](ref/gif_rear_glass_marks.gif)
+
+### Bokeh Scratches
+
+Out-of-focus chips and scratches on the front glass, in the shape of the iris, with rainbows that slide through them as the
+light moves (off by default). Settings: the [Scratches tab](knobs/scratches.md).
+
+![Bokeh Scratches](ref/card_bokeh_scratches.png)
+
+![Bokeh Scratches: the light crossing the frame](ref/gif_bokeh_scratches.gif)
+
+## The barrel: barrel loops and Soviet ring
 
 Light that enters a lens past the edge of its glass still reaches the film. GhostLight traces two such paths
 (`src/gl_loops.h`; on / off, solo and gain on the GhostLight tab, the details on the Barrel tab; neither needs the edge flare on). Each is one render that
 gives two images, a sharp one and a soft white, each with its own checkbox, solo and gain:
 
+- **Barrel loops**: the barrel's metal, black as it is, mirrors light at a grazing angle, and a round wall throws what it
+  mirrors into loops with the light on their edge. The lathe's grooves (**tool marks**, 0.15 mm apart) split them into
+  rainbows; **axial streaks** break them into beads; **metal** picks the faceted ring in front of the first element, the walls
+  between the elements, or both; **satin** (default 0.4 um) is how rough the metal is: the rougher, the less light stays in
+  the loops.
 - **Soviet ring** (the big ring of a Helios; called the front bevel ring before 2026-12-14): the edge of the front glass is
   ground to a narrow bevel (44 degrees, 0.6 mm wide). Light that enters there goes through a ring-shaped prism and is bent by nearly one angle all round (about 16 degrees on a Helios), so it
   lands as one large ring centred on the light, dark inside, red on its inner edge and blue on its outer. The retaining ring covers
@@ -288,11 +309,6 @@ gives two images, a sharp one and a soft white, each with its own checkbox, solo
   - **scratches across the bevel**: fine scratches from the edge inward (20 um apart) spread the light around the ring: wider,
     brighter, white in the middle.
   - **ring size** is the bevel's angle: steeper = larger.
-- **Barrel loops**: the barrel's metal, black as it is, mirrors light at a grazing angle, and a round wall throws what it
-  mirrors into loops with the light on their edge. The lathe's grooves (**tool marks**, 0.15 mm apart) split them into
-  rainbows; **axial streaks** break them into beads; **metal** picks the faceted ring in front of the first element, the walls
-  between the elements, or both; **satin** (default 0.4 um) is how rough the metal is: the rougher, the less light stays in
-  the loops.
 - **Soft white** (one in each section): what the ground bevel, or the rough metal, scatters instead: a wide, soft glow with
   a dark hole near the light. It works on its own, with its section's sharp image off. The bevel's soft white is gone by
   f/4 on a Helios: stopping down blocks the light that enters at the glass's edge.
@@ -307,20 +323,20 @@ gives two images, a sharp one and a soft white, each with its own checkbox, solo
   ones turned on.)
 - They follow this node's lens, light, f-stop, blades, focus, coatings, film back, hood and IR-cut filter, in the ghosts'
   units; motion blur carries them. One tracked light only: per pixel they are off.
-- On the CPU, while the GPU renders the ghosts: the ring in under a second, the loops in one to two, for an HD frame on an M1
+- On the CPU, while the GPU renders the ghosts: the loops in one to two seconds, the ring in under one, for an HD frame on an M1
   Pro. **rays** trades time for grain; Quality > preview lowers it.
 
 What is measured and what isn't: a patent gives a lens's glass, not its barrel. The bevel's angle and width were fitted on a
 Helios 44-2; other lenses get the same bevel on their own front glass. The
 metal's facets, its roughness, its marks and the bevel's two finishes are estimates.
 
-![Soviet ring](ref/card_soviet_ring.png)
-
-![Soviet ring: alone, and with soft white and veil](ref/gif_soviet_ring.gif)
-
 ![Barrel loops](ref/card_barrel_loops.png)
 
 ![Barrel loops: alone, and with soft white and veil](ref/gif_barrel_loops.gif)
+
+![Soviet ring](ref/card_soviet_ring.png)
+
+![Soviet ring: alone, and with soft white and veil](ref/gif_soviet_ring.gif)
 
 ### Lip Ring
 
@@ -431,6 +447,8 @@ the walls cut into the edge of each pixel's beam (`src/gl_walls.h`). A wall seen
   sits), **wall angle** (degrees the walls open outward: 5-12, as on real boxes, fades out as the light leaves the frame;
   0 stays lit a good way outside; below 0 lights up only from there), **depth** (the box's length, mm), **flags / doors** (a matte box's flags, or the doors' length, mm), **finish** (flocked
   black, satin black, gloss black, machined along or across the walls).
+- **rainbow streaks**, **rainbow dots** and **seed** (off by default): fine tool marks on the walls. Streaks fill the whole wall with
+  sharp rainbow lines that slide with the light; dots are single marks, each an out-of-focus disc with a rainbow inside.
 - **The walls are placed from the lens's own beams, wide open** (stopping down slides the bands outward, as on a real box): a wall's front edge sits where the beam of the pixel (1 - cut-in) of
   the way out passes, so a preset fits any lens, anamorphics included (their visible edge is found first: 40B's own rims
   cut the frame at 0.89 across).
@@ -466,7 +484,11 @@ What is measured and what isn't: the finishes and the presets' sizes are ASSUMED
 
 Original designs, not production lenses: two 50s from the Helios 44's layout, four 24s from a Zeiss retrofocus patent (US 3,958,864).
 
-![The six imagined Helios lenses, wide open](ref/imagined_helios.png)
+| | |
+|---|---|
+| ![Helios 50mm f1.4 - Imagined A](ref/gif_imagined_50a.gif) | ![Helios 50mm f1.4 - Imagined B](ref/gif_imagined_50b.gif) |
+| ![Helios 24mm f1.4 - Imagined A](ref/gif_imagined_24a.gif) | ![Helios 24mm f2 - Imagined B](ref/gif_imagined_24b.gif) |
+| ![Helios 24mm f2.8 - Imagined C](ref/gif_imagined_24c.gif) | ![Helios 24mm f2 - Imagined D](ref/gif_imagined_24d.gif) |
 
 ## The projector anamorphics
 

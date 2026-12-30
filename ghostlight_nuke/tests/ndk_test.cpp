@@ -59,7 +59,10 @@ extern "C" void ghostlight_test_loop_settings(Op* op, int kind, gll::Settings* o
 
 struct Case { const char* name; int lens; double fstop; int blades; double lx, ly; int output; double light; int wave; int device, source; bool spikes, dots, veil, layers; int pairOff; };
 
+// NDK_PART=3,7: only those of the numbered parts below (the first checks always run), so that a run can be split; unset = all
+static bool part(int k) { const char* e = std::getenv("NDK_PART"); return !e || !*e || ("," + std::string(e) + ",").find("," + std::to_string(k) + ",") != std::string::npos; }
 extern "C" int run_test() {
+  std::setvbuf(stdout, nullptr, _IOLBF, 0);
   Memory::initialize();
   Allocators::createDefaultAllocators();
   const int W = 640, H = 360;
@@ -155,7 +158,7 @@ extern "C" int run_test() {
     failures += ok ? 0 : 1;
   }
   // exposure and the gains are applied as rows are served: the frame is not rendered again
-  {
+  if (part(1)) {
     Plate* plate = new Plate(nullptr); plate->fmt = Format(W, H); plate->value = 0.0f;
     Op* op = makeOp("GhostLight"); op->set_input(0, plate);
     auto set = [&](const char* k, double v) { ghostlight_test_set(op, k, v); };
@@ -184,7 +187,7 @@ extern "C" int run_test() {
     failures += ok ? 0 : 1;
   }
   // motion blur: a still light renders exactly as without it; a moving one is the average of the renders along its path
-  {
+  if (part(2)) {
     Plate* plate = new Plate(nullptr); plate->fmt = Format(W, H); plate->value = 0.0f;
     Op* op = makeOp("GhostLight"); op->set_input(0, plate);
     auto set = [&](const char* k, double v) { ghostlight_test_set(op, k, v); };
@@ -253,7 +256,7 @@ extern "C" int run_test() {
   }
   // the body flare (bf_core.h, BodyFlare's renderer): served as the ghosts' parts + the body x its gain, the body exactly
   // BodyFlare's render; its gain renders nothing; a ghost knob doesn't re-render it; off, the node is as it was without it
-  {
+  if (part(3)) {
     Plate* plate = new Plate(nullptr); plate->fmt = Format(W, H); plate->value = 0.0f;
     Op* op = makeOp("GhostLight"); op->set_input(0, plate);
     auto set = [&](const char* k, double v) { ghostlight_test_set(op, k, v); };
@@ -330,7 +333,7 @@ extern "C" int run_test() {
   // the lens barrel (gl_loops.h): the node = itself without it + the ring x its gain + the loops x theirs + (checked) the soft
   // white x its own; the gains and the soft white's checkbox render nothing; off, the node is as it was; not per pixel; the
   // focus, the hood and motion blur carry them
-  {
+  if (part(4)) {
     Plate* plate = new Plate(nullptr); plate->fmt = Format(W, H); plate->value = 0.0f;
     Op* op = makeOp("GhostLight"); op->set_input(0, plate);
     auto set = [&](const char* k, double v) { ghostlight_test_set(op, k, v); };
@@ -438,7 +441,7 @@ extern "C" int run_test() {
     say("Lip Ring per pixel: none", d == 0, str("max diff %.1e", d));
   }
   // every lens in the menu, light in and out of the frame: finite, not negative, and no empty barrel
-  {
+  if (part(5)) {
     int bad = 0, n = 0; double worstMs = 0; const char* who = "";
     for (int i = 0; i < glc::kPresetCount; ++i) {
       glc::LensData L; std::string err; if (!glc::parseLens(glc::kPresetData[i], L, err)) { ++bad; continue; }
@@ -454,7 +457,7 @@ extern "C" int run_test() {
     std::printf("%-34s %s  %d renders, slowest %.0f ms (%s)\n", "ring and loops in every lens", bad ? "FAIL" : "ok  ", n, worstMs, who); failures += bad ? 1 : 0;
   }
   // the Lip Ring in every lens: a lip found, finite, no light below zero; how many show light in the frame (the lip's place is INFERRED)
-  {
+  if (part(6)) {
     int bad = 0, dark = 0; double worstMs = 0; const char* who = "";
     for (int i = 0; i < glc::kPresetCount; ++i) {
       glc::LensData L; std::string err; if (!glc::parseLens(glc::kPresetData[i], L, err)) { ++bad; continue; }
@@ -476,7 +479,7 @@ extern "C" int run_test() {
   }
   // the metal aperture rings (gl_rings.h): the node = itself without them + the metal's light x its gain; the gain renders
   // nothing; off, the node is as it was; not with the anchor grid; motion blur carries them
-  {
+  if (part(7)) {
     Plate* plate = new Plate(nullptr); plate->fmt = Format(W, H); plate->value = 0.0f;
     Op* op = makeOp("GhostLight"); op->set_input(0, plate);
     auto set = [&](const char* k, double v) { ghostlight_test_set(op, k, v); };
@@ -527,19 +530,19 @@ extern "C" int run_test() {
     std::printf("%-34s %s  gain x2 %.1e (%.0f ms, first %.0f ms)  another lens %.1e  moving / still: light %.3f, peak %.2f\n", "glass marks", ok5 ? "ok  " : "FAIL", dg, tg, tm, dl, se / sa, me / ma);
     failures += ok5 ? 0 : 1;
   }
-  // every element's checkbox and solo (Helios, all thirteen on), at two lights, as no one light shows them all: in the frame at f/2
+  // every element's checkbox and solo (Helios, all fifteen on), at two lights, as no one light shows them all: in the frame at f/2
   // (the bevel's ring), and just right of it at f/4 (the edge flare, the iris metal). At each: solo = that element's own
   // layer, rendering nothing new; two solos add up; clearing them = the full frame; each checkbox takes exactly its element
   // out; a soloed element shows with its checkbox off. Every element shows at one of the two at least.
-  {
-    constexpr int NE = 13;
+  if (part(8)) {
+    constexpr int NE = 15;
     static const char* const on[NE] = {"ghosts_on", "spikes", "dots", "veil", "aperture_rings", "body_flare", "bevel_ring", "bevel_soft", "metal_loops", "loops_soft", "lip_ring",
-                                       "box_flare", "glass_marks"};
+                                       "box_flare", "glass_marks", "bokeh_scratches", "rear_marks"};
     static const char* const solo[NE] = {"ghosts_solo", "spikes_solo", "dots_solo", "veil_solo", "rings_solo", "body_solo", "bevel_solo", "bevel_soft_solo",
-                                         "loops_solo", "loops_soft_solo", "lip_solo", "box_solo", "marks_solo"};
+                                         "loops_solo", "loops_soft_solo", "lip_solo", "box_solo", "marks_solo", "bokeh_solo", "rear_marks_solo"};
     static const char* const nm[NE] = {"ghosts", "starburst", "pixel diffraction", "veil", "aperture rings", "edge flare", "bevel rainbow", "bevel soft white",
-                                       "barrel loops", "loops soft white", "Lip Ring", "matte box / barn door flare", "glass marks"};
-    static const int layerOf[NE] = {0, 1, 2, 3, 6, 5, 7, 8, 9, 10, 11, 12, 13};
+                                       "barrel loops", "loops soft white", "Lip Ring", "matte box / barn door flare", "front glass marks", "front glass scratches", "rear glass marks"};
+    static const int layerOf[NE] = {0, 1, 2, 3, 6, 5, 7, 8, 9, 10, 11, 12, 13, 14, 15};
     struct Pos { const char* name; double fstop, lx, ly; } pos[2] = {{"in the frame, f/2", 2.0, 0.36, 0.66}, {"just right of the frame, f/4", 4.0, 1.04, 0.5}};
     bool shows[NE] = {};
     const size_t N = size_t(W) * H * 3;
@@ -551,16 +554,16 @@ extern "C" int run_test() {
       set("output", 1); set("layers", 1); set("barrel_rays", 1); set("body_rays", 1024); set("box_rays", 2);
       for (const char* k : on) set(k, 1);
       Iop* iop = dynamic_cast<Iop*>(op);
-      ChannelSet want = Mask_RGB; for (int i = 0; i < 3 * 14; ++i) want += Channel(20 + i);
+      ChannelSet want = Mask_RGB; for (int i = 0; i < 3 * 16; ++i) want += Channel(20 + i);
       auto pull = [&](std::vector<float>& o, std::vector<std::vector<float>>* lay) {
         const auto t = std::chrono::steady_clock::now();
         iop->invalidate(); iop->validate(true); iop->request(0, 0, W, H, want, 1); o.assign(N, 0.0f);
-        if (lay) lay->assign(14, std::vector<float>(N, 0.0f));
+        if (lay) lay->assign(16, std::vector<float>(N, 0.0f));
         for (int y = 0; y < H; ++y) {
           Row row(0, W); iop->get(y, 0, W, want, row);
           for (int x = 0; x < W; ++x) for (int k = 0; k < 3; ++k) {
             const size_t i = (size_t(y) * W + x) * 3 + k; o[i] = row[Channel(Chan_Red + k)][x];
-            if (lay) for (int L = 0; L < 14; ++L) (*lay)[L][i] = row[Channel(20 + 3 * L + k)][x];
+            if (lay) for (int L = 0; L < 16; ++L) (*lay)[L][i] = row[Channel(20 + 3 * L + k)][x];
           }
         }
         return std::chrono::duration<double>(std::chrono::steady_clock::now() - t).count() * 1000;
@@ -576,14 +579,14 @@ extern "C" int run_test() {
         double s = 0; for (size_t i = 0; i < N; ++i) { sum[i] += lay[layerOf[e]][i]; s += lay[layerOf[e]][i]; }
         if (s > 0) { shows[e] = true; here += std::string(here.empty() ? "" : ", ") + nm[e]; }
       }
-      say("13 elements: layers add up", rel(full, sum) < 1e-5, str("max rel diff %.1e  %.0f ms  showing: %s", rel(full, sum), tFull, here.c_str()));
+      say("15 elements: layers add up", rel(full, sum) < 1e-5, str("max rel diff %.1e  %.0f ms  showing: %s", rel(full, sum), tFull, here.c_str()));
       double worst = 0, slow = 0; std::string bad;
       for (int e = 0; e < NE; ++e) {
         set(solo[e], 1); const double t = pull(o, nullptr); set(solo[e], 0);
         const double d = rel(o, lay[layerOf[e]]); worst = std::max(worst, d); slow = std::max(slow, t);
         if (d > 1e-5 || t > 0.25 * tFull) bad += std::string(" ") + nm[e];
       }
-      say("solo: each alone, no render (13)", bad.empty(), str("max rel diff vs its layer %.1e  slowest %.0f ms (all 13 %.0f ms)%s", worst, slow, tFull, bad.empty() ? "" : ("  bad:" + bad).c_str()));
+      say("solo: each alone, no render (15)", bad.empty(), str("max rel diff vs its layer %.1e  slowest %.0f ms (all 15 %.0f ms)%s", worst, slow, tFull, bad.empty() ? "" : ("  bad:" + bad).c_str()));
       set(solo[0], 1); set(solo[5], 1); set(solo[8], 1); pull(o, nullptr);
       std::vector<float> three(N); for (size_t i = 0; i < N; ++i) three[i] = lay[layerOf[0]][i] + lay[layerOf[5]][i] + lay[layerOf[8]][i];
       const double d2 = rel(o, three);
@@ -602,16 +605,16 @@ extern "C" int run_test() {
         if (d > 1e-5 || lsum != 0) bad += std::string(" ") + nm[e];
         set(on[e], 1);
       }
-      say("each checkbox off: just it (13)", bad.empty(), str("max diff vs the frame less its layer %.1e of the frame%s", worst, bad.empty() ? "" : ("  bad:" + bad).c_str()));
+      say("each checkbox off: just it (15)", bad.empty(), str("max diff vs the frame less its layer %.1e of the frame%s", worst, bad.empty() ? "" : ("  bad:" + bad).c_str()));
       worst = 0; bad.clear();
       for (int e = 0; e < NE; ++e) {
         set(on[e], 0); set(solo[e], 1); pull(o, nullptr); set(solo[e], 0); set(on[e], 1);
         const double d = rel(o, lay[layerOf[e]]); worst = std::max(worst, d); if (d > 1e-3) bad += std::string(" ") + nm[e];
       }
-      say("solo shows it unchecked (13)", bad.empty(), str("max rel diff vs its layer %.1e%s", worst, bad.empty() ? "" : ("  bad:" + bad).c_str()));
+      say("solo shows it unchecked (15)", bad.empty(), str("max rel diff vs its layer %.1e%s", worst, bad.empty() ? "" : ("  bad:" + bad).c_str()));
     }
     std::string missing; for (int e = 0; e < NE; ++e) if (!shows[e]) missing += std::string(" ") + nm[e];
-    std::printf("%-34s %s  %s\n", "every element shows at one light", missing.empty() ? "ok  " : "FAIL", missing.empty() ? "all thirteen" : ("none from:" + missing).c_str());
+    std::printf("%-34s %s  %s\n", "every element shows at one light", missing.empty() ? "ok  " : "FAIL", missing.empty() ? "all fifteen" : ("none from:" + missing).c_str());
     failures += missing.empty() ? 0 : 1;
   }
   std::printf("%s\n", failures ? "FAILURES" : "ALL OK");

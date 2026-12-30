@@ -1,6 +1,6 @@
 # GhostLight tab
 
-[GhostLight for Nuke](../README.md) | **GhostLight** | [Aperture](aperture.md) | [Source scatter](source_scatter.md) | [Edge flare](edge_flare.md) | [Barrel](barrel.md) | [Matte box](matte_box.md) | [Quality](quality.md)
+[GhostLight for Nuke](../README.md) | **GhostLight** | [Aperture](aperture.md) | [Source scatter](source_scatter.md) | [Scratches](scratches.md) | [Edge flare](edge_flare.md) | [Barrel](barrel.md) | [Matte box](matte_box.md) | [Quality](quality.md)
 
 <table>
 <tr>
@@ -52,26 +52,25 @@
 </tr>
 <tr>
 <td width="50%"><img src="gif/spikes.gif" alt="starburst"></td>
-<td width="50%"><img src="gif/glass_marks.gif" alt="glass marks"></td>
-</tr>
-<tr>
 <td width="50%"><img src="gif/aperture_rings.gif" alt="aperture reflection"></td>
+</tr>
+<tr>
 <td width="50%"><img src="gif/dots.gif" alt="pixel diffraction"></td>
-</tr>
-<tr>
 <td width="50%"><img src="gif/body_flare.gif" alt="edge flare"></td>
+</tr>
+<tr>
 <td width="50%"><img src="gif/metal_loops.gif" alt="barrel loops"></td>
-</tr>
-<tr>
 <td width="50%"><img src="gif/loops_soft.gif" alt="barrel loops soft white"></td>
+</tr>
+<tr>
 <td width="50%"><img src="gif/lip_ring.gif" alt="Lip Ring"></td>
-</tr>
-<tr>
 <td width="50%"><img src="gif/bevel_ring.gif" alt="Soviet ring"></td>
-<td width="50%"><img src="gif/bevel_soft.gif" alt="Soviet ring soft white"></td>
 </tr>
 <tr>
+<td width="50%"><img src="gif/bevel_soft.gif" alt="Soviet ring soft white"></td>
 <td width="50%"><img src="gif/box_flare.gif" alt="matte box / barn doors"></td>
+</tr>
+<tr>
 <td width="50%"><img src="gif/box_preset.gif" alt="preset"></td>
 </tr>
 </table>
