@@ -200,9 +200,9 @@ as a compact flare look-development tool or a fuller optical workstation.
 |---|---:|---|
 | Python | 3.9 | Python 3.10–3.12 recommended |
 | CMake | 3.18 | Required to build the native extension |
-| CUDA Toolkit | 12.x | Tested on 13.2. **CUDA 11.x does not work** — see below. Requires a compatible NVIDIA driver |
+| CUDA Toolkit | 12.x | Windows and Linux only; on a Mac see [macOS](#macos-apple-silicon). Tested on 13.2. **CUDA 11.x does not work** — see below. Requires a compatible NVIDIA driver |
 | C++ compiler | MSVC 2019 / GCC 9 | Newer supported toolchains are recommended |
-| NVIDIA GPU | Maxwell generation | A modern RTX GPU is recommended for interactive work |
+| GPU | NVIDIA Maxwell, or Apple M1 | A modern RTX GPU is recommended for interactive work |
 | PySide6 | 6.4 | Installed automatically with Designer |
 
 Ninja is optional, but usually makes local builds faster. MOV rendering also needs
@@ -307,6 +307,30 @@ ghostlight-designer
 
 Desktop support is currently developed primarily on Windows. The optics package
 and build scripts also support Linux; platform-specific UI behaviour may vary.
+
+### macOS (Apple silicon)
+
+Needs an M1 or later, macOS 14 or later, the Xcode command line tools
+(`xcode-select --install`) and CMake. No CUDA toolkit is involved: the build
+translates the CUDA kernels to Metal, and the GPU driver compiles them the first
+time each renderer runs.
+
+```bash
+git clone https://github.com/JaydenB/ghostlight.git
+cd ghostlight
+
+cd ghostlight/bindings/python
+bash build.sh --install
+cd ../../..
+
+python -m pip install ./ghostlight_viewport
+python -m pip install ./ghostlight_designer
+
+ghostlight-designer
+```
+
+`ghostlight._cuda_available()` keeps its name and reports the Metal GPU here. See
+[`ghostlight/src/metal/`](ghostlight/src/metal/) for how the backend works.
 
 ### Developer build on Windows
 

@@ -24,13 +24,22 @@
       "displayName": "Windows, CPU-only core",
       "inherits": "win-base",
       "cacheVariables": { "GL_WITH_CUDA": "OFF" }
+    },
+    {
+      "name": "mac-metal",
+      "displayName": "macOS (Apple silicon), Metal",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/${presetName}",
+      "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Darwin" },
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "Release", "GL_WITH_CUDA": "ON" }
     }
   ],
   "buildPresets": [
     { "name": "win-cuda", "configurePreset": "win-cuda", "configuration": "Release" },
     { "name": "win-cpu",  "configurePreset": "win-cpu",  "configuration": "Release" },
     { "name": "win-cuda-debug", "configurePreset": "win-cuda", "configuration": "Debug" },
-    { "name": "win-cpu-debug",  "configurePreset": "win-cpu",  "configuration": "Debug" }
+    { "name": "win-cpu-debug",  "configurePreset": "win-cpu",  "configuration": "Debug" },
+    { "name": "mac-metal", "configurePreset": "mac-metal" }
   ],
   "testPresets": [
     {
@@ -39,6 +48,10 @@
     },
     {
       "name": "win-cpu", "configurePreset": "win-cpu", "configuration": "Release",
+      "output": { "outputOnFailure": true }
+    },
+    {
+      "name": "mac-metal", "configurePreset": "mac-metal",
       "output": { "outputOnFailure": true }
     }
   ]

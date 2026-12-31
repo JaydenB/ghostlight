@@ -28,8 +28,22 @@ ctest --preset win-cuda
 |---|---|---|
 | `win-cuda` | full `ghostlight_core`, CUDA arch 86 | Change `CMAKE_CUDA_ARCHITECTURES` for other GPUs. The CUDA runtime DLLs are copied next to the exe |
 | `win-cpu` | the core's CPU sources only | No flare picture. Editing, the tree and charts work |
+| `mac-metal` | full `ghostlight_core`, its CUDA kernels translated to Metal | Apple silicon only. See [macOS](#macos-apple-silicon) |
 
 Debug builds use the `win-cuda-debug` and `win-cpu-debug` build presets.
+
+### macOS (Apple silicon)
+
+Needs an M1 or later, macOS 14 or later, the Xcode command line tools, CMake, Ninja and Python 3.
+
+```bash
+cmake --preset mac-metal
+cmake --build --preset mac-metal
+ctest --preset mac-metal
+./build/mac-metal/bin/ghostlight_designer
+```
+
+Shortcuts use Cmd where this page says Ctrl. Settings and your own catalogues are kept in `~/.config/Ghostlight/Ghostlight Designer/`.
 
 ### Tests
 
@@ -54,6 +68,7 @@ Debug builds use the `win-cuda-debug` and `win-cpu-debug` build presets.
   - **Quality:** draft, mid (the default) or high scale with the viewer's size; custom takes rays, wavelengths and width as given.
   - **Analysis:** wavelengths (with a primary) and fields for the spot diagram, the Section's rays and the paraxial numbers.
 - **Viewer:** rgba / ghosts buttons pick the layer shown. Passes turns on the starburst, veil and gate, the same switches as System Properties' flare types (off by default; a pass that is off is never rendered and has no button). Gain is stops on top of auto exposure (Auto meters the frame again, Reset clears the gain). Show all ghosts clears Solo and Off.
+- **HDR** (Mac displays that can go brighter than SDR white): the HDR button in the viewer shows highlights above SDR white. The view becomes ACES 2.0 within P3, with SDR white at 100 nits and a peak that follows what the display can do at that moment, so turning the screen's brightness down gives more highlight range. On by default, and the switch is remembered; scripts, screenshots and the bench start with it off. Screenshots are still SDR, with the highlights clipped.
 - **Ghosts:**
   - Click a ghost to pick it. A ring shows its size.
   - Drag a ghost along the line to the light: the glass moves to follow.
@@ -79,7 +94,7 @@ Debug builds use the `win-cuda-debug` and `win-cpu-debug` build presets.
 |---|---|
 | `--lens file.lens` | Opens that lens (default: Helios 44) |
 | `--screenshot out.png` | Waits for the settled picture, saves the window and quits |
-| `--script steps.json` | Runs commands, mouse and key input, checks and screenshots, then quits (exit code 1 if a step fails). Examples in `tests/scripts/`; `build_from_nothing.json` builds, saves and reopens a lens; `viewer_layers.json` and `viewport_pick.json` cover M3's viewer and viewport; `system_properties.json` covers every System Properties tab |
+| `--script steps.json` | Runs commands, mouse and key input, checks and screenshots, then quits (exit code 1 if a step fails). Examples in `tests/scripts/`; `build_from_nothing.json` builds, saves and reopens a lens; `viewer_layers.json` and `viewport_pick.json` cover M3's viewer and viewport; `system_properties.json` covers every System Properties tab; `hdr.json` covers the HDR switch (Mac only) |
 | `--bench [out.json]` | Times opening, a light drag, a ghost drag and the settled frame on Helios 44 and Venus 50 mm (or `--lens`), with the Section view in front, and splits kernel from copy time. Writes JSON, by default to `tests/bench/results/` |
 | `--trace-shutdown` | Prints how long each step of closing takes (the window hides first; a render already in the core finishes behind it) |
 | `--help` | Lists options |

@@ -1,4 +1,6 @@
 cmake_minimum_required(VERSION 3.18)
+# Metal 3.1 and MPSGraph's FFT need macOS 14. Must precede project().
+set(CMAKE_OSX_DEPLOYMENT_TARGET "14.0" CACHE STRING "Minimum macOS version")
 project(ghostlight_core LANGUAGES CXX)
 
 # GHOSTLIGHT_CUDA ON (the default): the full core, renderers included, as the
@@ -6,10 +8,20 @@ project(ghostlight_core LANGUAGES CXX)
 # calibration, the light-angle solve; no renderer), as ghostlight_core_cpu, for
 # builds without a CUDA toolkit. Either way the target is also reachable as
 # ghostlight::core, so a consumer links that one name.
-option(GHOSTLIGHT_CUDA "Build the CUDA renderers (OFF: the CPU half only)" ON)
+#
+# The renderers are written in CUDA. On Apple silicon the same .cu files are
+# translated to Metal at build time (src/metal/cu2msl.py) and no CUDA toolkit is
+# involved, so there GHOSTLIGHT_CUDA ON means the renderers, running on Metal.
+option(GHOSTLIGHT_CUDA "Build the GPU renderers (OFF: the CPU half only)" ON)
 
+set(GHOSTLIGHT_METAL OFF)
 if(GHOSTLIGHT_CUDA)
-    enable_language(CUDA)
+    if(APPLE)
+        set(GHOSTLIGHT_METAL ON)
+        enable_language(OBJCXX)
+    else()
+        enable_language(CUDA)
+    endif()
 endif()
 
 set(CMAKE_CXX_STANDARD 17)
@@ -17,7 +29,7 @@ set(CMAKE_CUDA_STANDARD 17)
 
 set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 
-if(GHOSTLIGHT_CUDA)
+if(GHOSTLIGHT_CUDA AND NOT GHOSTLIGHT_METAL)
     # Link CUDART explicitly instead of inheriting CMake's static default.
     set(CMAKE_CUDA_RUNTIME_LIBRARY None)
 
@@ -48,6 +60,42 @@ set(GHOSTLIGHT_CPU_SOURCES
     src/source_map.cpp
 )
 
+set(GHOSTLIGHT_CUDA_SOURCES
+    src/aperture_textures.cu
+    src/coating_upload.cu
+    src/ghost_render.cu
+    src/psf_render.cu
+    src/starburst_render.cu
+    src/mdft_render.cu
+    src/veil_render.cu
+    src/gate_render.cu
+)
+
+if(GHOSTLIGHT_METAL)
+    find_package(Python3 REQUIRED COMPONENTS Interpreter)
+    set(_metal_gen "${CMAKE_CURRENT_BINARY_DIR}/metal_gen")
+    # Kernels pull device code from the shared headers, so any header is an input.
+    file(GLOB _device_headers CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/src/*.h")
+    set(GHOSTLIGHT_GPU_SOURCES src/metal/metal_runtime.mm)
+    foreach(_cu IN LISTS GHOSTLIGHT_CUDA_SOURCES)
+        get_filename_component(_tu "${_cu}" NAME_WE)
+        add_custom_command(
+            OUTPUT  "${_metal_gen}/${_tu}.host.cpp"
+            COMMAND Python3::Interpreter
+                    "${CMAKE_CURRENT_SOURCE_DIR}/src/metal/cu2msl.py"
+                    "${CMAKE_CURRENT_SOURCE_DIR}/${_cu}"
+                    --prelude "${CMAKE_CURRENT_SOURCE_DIR}/src/metal/prelude.metal"
+                    --out "${_metal_gen}"
+            DEPENDS "${_cu}" src/metal/cu2msl.py src/metal/prelude.metal ${_device_headers}
+            COMMENT "Translating ${_tu}.cu to Metal"
+            VERBATIM
+        )
+        list(APPEND GHOSTLIGHT_GPU_SOURCES "${_metal_gen}/${_tu}.host.cpp")
+    endforeach()
+else()
+    set(GHOSTLIGHT_GPU_SOURCES ${GHOSTLIGHT_CUDA_SOURCES} src/fft_cufft.cu)
+endif()
+
 if(GHOSTLIGHT_CUDA)
     set(_ghostlight_target ghostlight_core)
     add_library(ghostlight_core STATIC
@@ -58,15 +106,7 @@ if(GHOSTLIGHT_CUDA)
         src/spawn_probe.cpp
         src/source_map.cpp
         src/spectral.cpp
-        src/aperture_textures.cu
-        src/coating_upload.cu
-        src/ghost_render.cu
-        src/psf_render.cu
-        src/starburst_render.cu
-        src/mdft_render.cu
-        src/veil_render.cu
-        src/gate_render.cu
-        src/fft_cufft.cu
+        ${GHOSTLIGHT_GPU_SOURCES}
         src/optical_system.cpp
         src/trace.cpp
         src/ghost.cpp
@@ -81,12 +121,20 @@ if(GHOSTLIGHT_CUDA)
     # Pin the toolkit to the one the CUDA compiler comes from, so a machine with
     # several CUDA installs links cuFFT from the SAME version as the cudart the
     # CUDA language already selected (mixing versions breaks the link).
-    if(NOT DEFINED CUDAToolkit_ROOT AND DEFINED CMAKE_CUDA_COMPILER)
-        get_filename_component(_ghostlight_cuda_bin "${CMAKE_CUDA_COMPILER}" DIRECTORY)
-        get_filename_component(CUDAToolkit_ROOT   "${_ghostlight_cuda_bin}" DIRECTORY)
+    if(GHOSTLIGHT_METAL)
+        target_include_directories(ghostlight_core PRIVATE src/metal src/metal/shim)
+        set_source_files_properties(src/metal/metal_runtime.mm PROPERTIES COMPILE_OPTIONS "-fobjc-arc")
+        target_link_libraries(ghostlight_core PUBLIC
+            "-framework Foundation" "-framework Metal"
+            "-framework MetalPerformanceShaders" "-framework MetalPerformanceShadersGraph")
+    else()
+        if(NOT DEFINED CUDAToolkit_ROOT AND DEFINED CMAKE_CUDA_COMPILER)
+            get_filename_component(_ghostlight_cuda_bin "${CMAKE_CUDA_COMPILER}" DIRECTORY)
+            get_filename_component(CUDAToolkit_ROOT   "${_ghostlight_cuda_bin}" DIRECTORY)
+        endif()
+        find_package(CUDAToolkit REQUIRED)
+        target_link_libraries(ghostlight_core PUBLIC CUDA::cudart CUDA::cufft)
     endif()
-    find_package(CUDAToolkit REQUIRED)
-    target_link_libraries(ghostlight_core PUBLIC CUDA::cudart CUDA::cufft)
 else()
     set(_ghostlight_target ghostlight_core_cpu)
     add_library(ghostlight_core_cpu STATIC ${GHOSTLIGHT_CPU_SOURCES})
@@ -119,11 +167,13 @@ if(MSVC)
     )
 else()
     target_compile_options(${_ghostlight_target} PRIVATE
+        # No fused multiply-add on ARM, so the CPU half rounds as it does on x64.
+        $<$<COMPILE_LANGUAGE:CXX>:-ffp-contract=off>
         $<$<COMPILE_LANGUAGE:CXX>:-Wall -Wno-deprecated-declarations -Wno-unused-variable>
     )
     if(CMAKE_CXX_COMPILER_VERSION VERSION_GREATER_EQUAL 8.0)
         target_compile_options(${_ghostlight_target} PRIVATE
-            $<$<COMPILE_LANGUAGE:CXX>:-Wno-class-memaccess>
+            $<$<AND:$<COMPILE_LANGUAGE:CXX>,$<CXX_COMPILER_ID:GNU>>:-Wno-class-memaccess>
         )
     endif()
 endif()

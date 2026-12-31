@@ -120,6 +120,15 @@ void AppWindow::registerViewerCommands() {
                    },
                    {}});
 
+    // {"on": bool}; no "on" toggles. "peak": a fixed peak in nits instead of
+    // the display's own, for scripts (then a display without HDR will do).
+    commands_.add({"view.hdr", "HDR", "",
+                   [this](const nlohmann::json& a) {
+                       settings_.hdr = a.contains("on") ? a["on"].get<bool>() : !settings_.hdr;
+                       hdrFixedPeak_ = a.value("peak", 0.0f);
+                   },
+                   [this] { return hdr_ != nullptr; }});
+
     commands_.add({"ghost.solo",
                    "Solo ghost",
                    "",

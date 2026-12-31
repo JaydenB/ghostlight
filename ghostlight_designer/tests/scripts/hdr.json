@@ -1,0 +1,20 @@
+{"steps": [
+  {"comment": "HDR needs a Mac display that can do it, but a fixed peak checks the picture on any Mac."},
+  {"wait": "settled"},
+  {"expect": {"hdr_peak": 0}},
+  {"cmd": "view.gain", "args": {"stops": 3}},
+  {"wait": "settled"},
+  {"expect": {"brightest_shown": {"near": 1.0, "within": 0.01}}},
+  {"cmd": "view.hdr", "args": {"on": true, "peak": 1000}},
+  {"wait": "settled"},
+  {"comment": "1000 nits is 10x SDR white, 2.79 once sRGB-encoded."},
+  {"expect": {"hdr_peak": 1000, "brightest_shown": {"near": 2.2, "within": 0.75}}},
+  {"screenshot": "out/hdr_on.png"},
+  {"cmd": "view.hdr", "args": {"on": true, "peak": 400}},
+  {"wait": "settled"},
+  {"expect": {"hdr_peak": 400, "brightest_shown": {"near": 1.6, "within": 0.3}}},
+  {"cmd": "view.hdr", "args": {"on": false}},
+  {"wait": "settled"},
+  {"expect": {"hdr_peak": 0, "brightest_shown": {"near": 1.0, "within": 0.01}}},
+  {"screenshot": "out/hdr_off.png"}
+]}

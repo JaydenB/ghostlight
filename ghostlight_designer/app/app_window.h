@@ -14,6 +14,7 @@
 #include "gl/ui/panel.h"
 #include "gl/ui/panel_registry.h"
 #include "gl/ui/services.h"
+#include "hdr_present.h"
 #include "script_runner.h"
 
 #include <any>
@@ -166,6 +167,9 @@ private:
     void waitForWork();
     void hideForClose();
     bool saveScreenshot(const std::filesystem::path& file) const;
+    void updateHdr();
+    // The brightest value in the frame on screen, 1 = SDR white, sRGB-encoded.
+    double brightestShown() const;
     ScriptRunner::Hooks scriptHooks();
     std::optional<double> query(const std::string& name) const;
     bool pickGhost(const nlohmann::json& args);
@@ -193,6 +197,11 @@ private:
 
     AppOptions options_;
     GLFWwindow* window_ = nullptr;
+    std::unique_ptr<HdrPresent> hdr_;
+    bool hdrShown_ = false;      // this frame goes through hdr_, not OpenGL's swap
+    float hdrFixedPeak_ = 0.0f;  // a script's peak in nits; 0 follows the display
+    float hdrSeenPeak_ = 0.0f;   // the display's peak as last read, and since when
+    double hdrSeenAt_ = 0.0;
     bool imguiReady_ = false;
     bool quit_ = false;
     int framesToDraw_ = 3;  // keep drawing briefly after input so ImGui settles

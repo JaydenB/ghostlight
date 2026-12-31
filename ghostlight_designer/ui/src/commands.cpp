@@ -33,6 +33,15 @@ ImGuiKeyChord parseChord(const std::string& text) {
     return chord;
 }
 
+// The shortcut as a menu shows it. ImGui swaps Cmd and Ctrl on a Mac, so the
+// key to press for "Ctrl" is Cmd there.
+std::string shortcutLabel(std::string text) {
+    if (ImGui::GetIO().ConfigMacOSXBehaviors)
+        for (std::size_t at = 0; (at = text.find("Ctrl", at)) != std::string::npos; at += 3)
+            text.replace(at, 4, "Cmd");
+    return text;
+}
+
 }  // namespace
 
 void CommandRegistry::add(Command command) {
@@ -69,7 +78,11 @@ void CommandRegistry::handleShortcuts() const {
             // A plain key (no Ctrl or Alt) belongs to a text field being typed in.
             const bool plain = !(chord & (ImGuiMod_Ctrl | ImGuiMod_Alt));
             if (plain && ImGui::GetIO().WantTextInput) continue;
-            if (chord && ImGui::Shortcut(chord, ImGuiInputFlags_RouteGlobal)) {
+            bool pressed = chord && ImGui::Shortcut(chord, ImGuiInputFlags_RouteGlobal);
+            // A Mac's delete key is Backspace to everyone else.
+            if (!pressed && chord == ImGuiKey_Delete && ImGui::GetIO().ConfigMacOSXBehaviors)
+                pressed = ImGui::Shortcut(ImGuiKey_Backspace, ImGuiInputFlags_RouteGlobal);
+            if (pressed) {
                 run(c.id);
                 break;
             }
@@ -81,8 +94,8 @@ void CommandRegistry::menuItem(const std::string& id) const {
     const Command* c = find(id);
     if (!c) return;
     const bool enabled = !c->enabled || c->enabled();
-    if (ImGui::MenuItem(c->label.c_str(), c->shortcut.empty() ? nullptr : c->shortcut.c_str(),
-                        false, enabled))
+    const std::string keys = shortcutLabel(c->shortcut);
+    if (ImGui::MenuItem(c->label.c_str(), keys.empty() ? nullptr : keys.c_str(), false, enabled))
         run(id);
 }
 

@@ -18,12 +18,15 @@ TEST_CASE("Settings save and load, and a broken file gives the defaults") {
     s.addRecent("C:/lenses/a.lens");  // moves to the front, no duplicate
     s.lastOpenDir = "C:/lenses";
     s.gainStops = 1.5f;
+    CHECK(s.hdr);  // on unless switched off
+    s.hdr = false;
     REQUIRE(s.save(file));
     const AppSettings back = AppSettings::load(file);
     REQUIRE(back.recentFiles.size() == 2);
     CHECK(back.recentFiles[0] == std::filesystem::path("C:/lenses/a.lens"));
     CHECK(back.lastOpenDir == std::filesystem::path("C:/lenses"));
     CHECK(back.gainStops == 1.5f);
+    CHECK_FALSE(back.hdr);
 
     std::ofstream(file) << "{ broken";
     CHECK(AppSettings::load(file).recentFiles.empty());

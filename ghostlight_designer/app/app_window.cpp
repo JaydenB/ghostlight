@@ -5,6 +5,7 @@
 #include "viewport/viewport_panel.h"
 
 #include "gl/ui/gl.h"
+#include "gl/ui/ocio_display.h"
 
 #include "gl/design/lens_metrics.h"
 
@@ -32,6 +33,8 @@ namespace {
 constexpr int kScreenshotFrames = 5;          // let docking and fonts settle first
 constexpr double kScreenshotTimeoutS = 60.0;  // give up waiting for a settled frame
 constexpr double kIdleWaitSeconds = 0.25;
+// The display's headroom ramps up and down; wait for it to hold still.
+constexpr double kHdrSteadySeconds = 0.2;
 
 void glfwErrorCallback(int code, const char* message) {
     std::fprintf(stderr, "GLFW error %d: %s\n", code, message);
@@ -344,6 +347,7 @@ bool AppWindow::init() {
     static std::string iniPath;
     if (options_.screenshot || options_.script || options_.bench) {
         io.IniFilename = nullptr;
+        settings_.hdr = false;  // the display's headroom would change the picture
     } else {
         settingsFile_ = ui::AppSettings::defaultFile();
         settings_ = ui::AppSettings::load(settingsFile_);
@@ -369,6 +373,7 @@ bool AppWindow::init() {
         return false;
     }
     flare_->initGl();
+    hdr_ = std::make_unique<HdrPresent>(window_);
 
     loadCatalogues();
     openLens(options_.lens.value_or(std::filesystem::path(GL_LENSES_DIR) / "Helios44.lens"));
@@ -389,6 +394,7 @@ void AppWindow::shutdown() {
         imguiReady_ = false;
     }
     traceShutdownStep("imgui");
+    hdr_.reset();
     if (window_) {
         glfwDestroyWindow(window_);
         window_ = nullptr;
@@ -471,11 +477,38 @@ int AppWindow::run() {
                 std::fprintf(stderr, "Could not write %s\n", options_.screenshot->string().c_str());
             return ok ? 0 : 1;
         }
-        glfwSwapBuffers(window_);
+        if (hdrShown_)
+            hdr_->present();
+        else
+            glfwSwapBuffers(window_);
     }
     traceShutdownStep("begin");
     hideForClose();
     return 0;
+}
+
+// Follows the HDR switch and the display. Each new peak builds a shader, so a
+// changing headroom is left to settle first.
+void AppWindow::updateHdr() {
+    const bool available = hdr_->available();
+    flare_->setHdrAvailable(available);
+    float want = 0.0f;
+    if (settings_.hdr && hdrFixedPeak_ > 0.0f) {
+        want = std::clamp(hdrFixedPeak_, 100.0f, 10000.0f);
+    } else if (settings_.hdr && available) {
+        want = ui::hdrPeakNits(hdr_->headroom());
+        const double now = glfwGetTime();
+        if (want != hdrSeenPeak_) {
+            hdrSeenPeak_ = want;
+            hdrSeenAt_ = now;
+        }
+        const float current = flare_->image().hdrPeakNits;
+        if (current > 0.0f && now - hdrSeenAt_ < kHdrSteadySeconds) want = current;
+    }
+    if (!flare_->setHdrPeak(want)) {
+        notify("HDR is off: " + flare_->viewError());
+        settings_.hdr = false;
+    }
 }
 
 // Closing: the window goes at once. A render already inside the core can't
@@ -539,6 +572,7 @@ void AppWindow::drawFrame(const ScriptRunner::Hooks* scriptHooks) {
         if (auto d = ghostDrag_->poll(); d && doc_) doc_->updateGesture(*d);
     // The renderer first: a new calibration or ghost ranking it collects must
     // reach this frame's panel jobs.
+    updateHdr();
     flare_->update(lens(), session_);
     updateJobs();
     if (!statusMessage_.empty() && statusUntil_ > 0.0 && glfwGetTime() > statusUntil_) {
@@ -594,6 +628,8 @@ void AppWindow::drawFrame(const ScriptRunner::Hooks* scriptHooks) {
     int width = 0;
     int height = 0;
     glfwGetFramebufferSize(window_, &width, &height);
+    hdrShown_ = flare_->image().hdr && hdr_->begin(width, height);
+    if (!hdrShown_) hdr_->hide();
     glViewport(0, 0, width, height);
     glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
     glClear(GL_COLOR_BUFFER_BIT);
@@ -844,6 +880,8 @@ std::optional<double> AppWindow::query(const std::string& name) const {
     if (name == "exposure") return flare_->image().exposureStops;
     if (name == "auto_stops") return flare_->image().autoStops;
     if (name == "gain") return session_.gainStops;
+    if (name == "hdr_peak") return flare_->image().hdrPeakNits;
+    if (name == "brightest_shown") return brightestShown();
     if (name == "chunk") return flare_->image().chunk;
     if (name == "chunks") return flare_->image().chunks;
     if (name == "settled") return flare_->settled(lens(), session_) ? 1.0 : 0.0;
@@ -864,6 +902,22 @@ bool AppWindow::pickGhost(const nlohmann::json& args) {
     return true;
 }
 
+double AppWindow::brightestShown() const {
+    int width = 0;
+    int height = 0;
+    glfwGetFramebufferSize(window_, &width, &height);
+    std::vector<float> px(static_cast<size_t>(width) * height * 3);
+    if (px.empty()) return 0.0;
+    if (hdrShown_)
+        glBindFramebuffer(GL_READ_FRAMEBUFFER, hdr_->framebuffer());
+    else
+        glReadBuffer(GL_BACK);
+    glPixelStorei(GL_PACK_ALIGNMENT, 4);
+    glReadPixels(0, 0, width, height, GL_RGB, GL_FLOAT, px.data());
+    if (hdrShown_) glBindFramebuffer(GL_READ_FRAMEBUFFER, 0);
+    return *std::max_element(px.begin(), px.end());
+}
+
 bool AppWindow::saveScreenshot(const std::filesystem::path& file) const {
     int width = 0;
     int height = 0;
@@ -871,9 +925,14 @@ bool AppWindow::saveScreenshot(const std::filesystem::path& file) const {
     if (width <= 0 || height <= 0) return false;
 
     std::vector<unsigned char> pixels(static_cast<size_t>(width) * height * 4);
-    glReadBuffer(GL_BACK);
+    // An HDR frame reads back clipped to SDR white.
+    if (hdrShown_)
+        glBindFramebuffer(GL_READ_FRAMEBUFFER, hdr_->framebuffer());
+    else
+        glReadBuffer(GL_BACK);
     glPixelStorei(GL_PACK_ALIGNMENT, 1);
     glReadPixels(0, 0, width, height, GL_RGBA, GL_UNSIGNED_BYTE, pixels.data());
+    if (hdrShown_) glBindFramebuffer(GL_READ_FRAMEBUFFER, 0);
 
     stbi_flip_vertically_on_write(1);  // OpenGL rows run bottom to top
     return stbi_write_png(file.string().c_str(), width, height, 4, pixels.data(), width * 4) != 0;

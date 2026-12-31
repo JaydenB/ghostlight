@@ -4,6 +4,7 @@
 
 #include <OpenColorIO/OpenColorIO.h>
 
+#include <algorithm>
 #include <cmath>
 #include <cstdlib>
 #include <sstream>
@@ -11,6 +12,12 @@
 namespace OCIO = OCIO_NAMESPACE;
 
 namespace gl::ui {
+
+float hdrPeakNits(float headroom) {
+    const float peak = 100.0f * headroom;
+    const float step = peak < 500.0f ? 10.0f : 25.0f;
+    return std::clamp(std::floor(peak / step + 1e-3f) * step, 100.0f, 10000.0f);
+}
 
 // ---- PlaneTextures ----------------------------------------------------------
 
@@ -84,6 +91,65 @@ GLuint compile(GLenum type, const std::string& source, std::string& error) {
     return s;
 }
 
+OCIO::BuiltinTransformRcPtr builtin(
+    const char* style, OCIO::TransformDirection direction = OCIO::TRANSFORM_DIR_FORWARD) {
+    auto t = OCIO::BuiltinTransform::Create();
+    t->setStyle(style);
+    t->setDirection(direction);
+    return t;
+}
+
+OCIO::RangeTransformRcPtr clampTo(double maxValue) {
+    auto t = OCIO::RangeTransform::Create();
+    t->setMinInValue(0.0);
+    t->setMinOutValue(0.0);
+    t->setMaxInValue(maxValue);
+    t->setMaxOutValue(maxValue);
+    return t;
+}
+
+// ACES 2.0 for any peak luminance, limited to P3. OCIO's own views cover only
+// fixed peaks (100, 500, 1000...); this is their chain with the peak left
+// open, as in Alex Fry's OpenRV HDR fork (OCIOIPNode.cpp).
+OCIO::GroupTransformRcPtr hdrTransform(const std::string& input, double peakNits) {
+    auto group = OCIO::GroupTransform::Create();
+    auto toAp0 = OCIO::ColorSpaceTransform::Create();
+    toAp0->setSrc(input.c_str());
+    toAp0->setDst(OCIO::ROLE_INTERCHANGE_SCENE);
+    group->appendTransform(toAp0);
+
+    // Clamp to AP1, with the same upper bound as OCIO's views.
+    const double upper = 8.0 * (128.0 + 768.0 * std::log(peakNits / 100.0) / std::log(100.0));
+    group->appendTransform(builtin("ACEScg_to_ACES2065-1", OCIO::TRANSFORM_DIR_INVERSE));
+    group->appendTransform(clampTo(upper));
+    group->appendTransform(builtin("ACEScg_to_ACES2065-1"));
+
+    const double params[9] = {peakNits, 0.680, 0.320, 0.265, 0.690, 0.150, 0.060, 0.3127, 0.3290};
+    group->appendTransform(OCIO::FixedFunctionTransform::Create(
+        OCIO::FIXED_FUNCTION_ACES_OUTPUT_TRANSFORM_20, params, 9));
+    group->appendTransform(clampTo(peakNits / 100.0));
+
+    // Linear P3-D65 to linear sRGB, unclamped: the window's surface is extended
+    // sRGB so that the UI's own colours are right. P3 colours go negative.
+    const double p3ToSrgb[16] = {1.2249401763, -0.2249401763, 0.0,          0.0,
+                                 -0.0420569547, 1.0420569547, 0.0,          0.0,
+                                 -0.0196375546, -0.0786360456, 1.0982736001, 0.0,
+                                 0.0,           0.0,           0.0,          1.0};
+    auto matrix = OCIO::MatrixTransform::Create();
+    matrix->setMatrix(p3ToSrgb);
+    group->appendTransform(matrix);
+
+    auto encode = OCIO::ExponentWithLinearTransform::Create();
+    const double gamma[4] = {2.4, 2.4, 2.4, 1.0};
+    const double offset[4] = {0.055, 0.055, 0.055, 0.0};
+    encode->setGamma(gamma);
+    encode->setOffset(offset);
+    encode->setNegativeStyle(OCIO::NEGATIVE_MIRROR);
+    encode->setDirection(OCIO::TRANSFORM_DIR_INVERSE);
+    group->appendTransform(encode);
+    return group;
+}
+
 }  // namespace
 
 struct OcioDisplay::Impl {
@@ -105,6 +171,7 @@ struct OcioDisplay::Impl {
     int outH = 0;
     std::vector<Lut> luts;
     GLint locGain = -1;
+    float peakNits = 0.0f;  // 0: the display view, in SDR
 
     ~Impl() {
         for (auto& l : luts) glDeleteTextures(1, &l.tex);
@@ -132,11 +199,16 @@ struct OcioDisplay::Impl {
         const std::string display = config->getDefaultDisplay();
         const std::string view = config->getDefaultView(display.c_str());
 
-        auto dvt = OCIO::DisplayViewTransform::Create();
-        dvt->setSrc(input.c_str());
-        dvt->setDisplay(display.c_str());
-        dvt->setView(view.c_str());
-        auto processor = config->getProcessor(dvt);
+        OCIO::ConstProcessorRcPtr processor;
+        if (peakNits > 0.0f) {
+            processor = config->getProcessor(hdrTransform(input, peakNits));
+        } else {
+            auto dvt = OCIO::DisplayViewTransform::Create();
+            dvt->setSrc(input.c_str());
+            dvt->setDisplay(display.c_str());
+            dvt->setView(view.c_str());
+            processor = config->getProcessor(dvt);
+        }
 
         cpu = processor->getOptimizedCPUProcessor(OCIO::BIT_DEPTH_F32, OCIO::BIT_DEPTH_F32,
                                                   OCIO::OPTIMIZATION_DEFAULT);
@@ -147,8 +219,12 @@ struct OcioDisplay::Impl {
         processor->getDefaultGPUProcessor()->extractGpuShaderInfo(shader);
 
         std::ostringstream d;
-        d << (env && *env ? env : config->getName()) << " / " << display << " / " << view
-          << " (from " << input << ")";
+        d << (env && *env ? env : config->getName()) << " / ";
+        if (peakNits > 0.0f)
+            d << "ACES 2.0 HDR, " << peakNits << " nits (P3 D65)";
+        else
+            d << display << " / " << view;
+        d << " (from " << input << ")";
         description = d.str();
         return true;
     }
@@ -292,12 +368,28 @@ struct OcioDisplay::Impl {
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
-        glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, w, h, 0, GL_RGBA, GL_UNSIGNED_BYTE, nullptr);
+        if (peakNits > 0.0f)
+            glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA16F, w, h, 0, GL_RGBA, GL_HALF_FLOAT, nullptr);
+        else
+            glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, w, h, 0, GL_RGBA, GL_UNSIGNED_BYTE, nullptr);
         if (!fbo) glGenFramebuffers(1, &fbo);
         glBindFramebuffer(GL_FRAMEBUFFER, fbo);
         glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, out, 0);
         outW = w;
         outH = h;
+    }
+
+    // Everything init() needs. False with `error` set on failure.
+    bool build() {
+        try {
+            if (!buildProcessor()) return false;
+        } catch (const OCIO::Exception& e) {
+            error = std::string("OpenColorIO: ") + e.what();
+            return false;
+        }
+        if (!buildProgram()) return false;
+        uploadLuts();
+        return true;
     }
 };
 
@@ -305,22 +397,31 @@ OcioDisplay::OcioDisplay() : impl_(std::make_unique<Impl>()) {}
 OcioDisplay::~OcioDisplay() = default;
 
 bool OcioDisplay::init() {
-    try {
-        if (!impl_->buildProcessor()) return false;
-    } catch (const OCIO::Exception& e) {
-        impl_->error = std::string("OpenColorIO: ") + e.what();
+    return impl_->build();
+}
+
+bool OcioDisplay::setHdrPeak(float peakNits) {
+    if (peakNits == impl_->peakNits) return true;
+    auto next = std::make_unique<Impl>();
+    next->peakNits = peakNits;
+    if (!next->build()) {
+        hdrError_ = next->error;
         return false;
     }
-    if (!impl_->buildProgram()) return false;
-    impl_->uploadLuts();
+    hdrError_.clear();
+    impl_ = std::move(next);
     return true;
+}
+
+float OcioDisplay::hdrPeak() const {
+    return impl_->peakNits;
 }
 
 bool OcioDisplay::ready() const {
     return impl_->program != 0 && impl_->error.empty();
 }
 const std::string& OcioDisplay::error() const {
-    return impl_->error;
+    return hdrError_.empty() ? impl_->error : hdrError_;
 }
 const std::string& OcioDisplay::description() const {
     return impl_->description;

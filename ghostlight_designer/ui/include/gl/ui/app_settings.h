@@ -14,6 +14,7 @@ struct AppSettings {
     std::vector<std::filesystem::path> recentFiles;  // newest first
     std::filesystem::path lastOpenDir;
     float gainStops = 0.0f;  // the viewer's gain on top of auto exposure
+    bool hdr = true;         // show the picture in HDR where the display can
 
     // %APPDATA%\Ghostlight\Ghostlight Designer, the old Designer's folder, so
     // a user glass catalogue there (materials\user.json) still loads.

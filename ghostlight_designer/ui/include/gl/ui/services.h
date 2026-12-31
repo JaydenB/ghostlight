@@ -28,6 +28,9 @@ struct FlareImage {
     design::FlarePasses passes;  // passes that have a layer to show
     std::string message;         // why the picture is empty, or a render error
     std::string viewName;        // OCIO config / display / view
+    bool hdrAvailable = false;   // the display can go brighter than SDR white
+    bool hdr = false;            // and the picture uses it
+    float hdrPeakNits = 0.0f;    // the brightest the view goes, with SDR white at 100
 };
 
 enum class GhostDragMode { Move, Size };

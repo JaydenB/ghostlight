@@ -578,7 +578,9 @@ void SystemPropertiesPanel::widgetRow(PanelContext& cx, const gls::Row& row) {
         }
     } else if (row.widget == "render_device") {
         rowLabel(label, tip);
-#if GL_HAVE_CUDA
+#if GL_HAVE_CUDA && defined(__APPLE__)
+        ImGui::TextUnformatted("GPU (Metal)");
+#elif GL_HAVE_CUDA
         ImGui::TextUnformatted("GPU (CUDA)");
 #else
         ImGui::TextDisabled("no GPU in this build");

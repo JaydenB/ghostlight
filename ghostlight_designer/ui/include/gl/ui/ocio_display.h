@@ -32,6 +32,11 @@ private:
     int height_ = 0;
 };
 
+// The ACES 2.0 peak for a display that can go `headroom` times brighter than
+// SDR white, which counts as 100 nits. Rounded down in steps: each new peak
+// needs a new shader, and going over would clip highlights.
+float hdrPeakNits(float headroom);
+
 // Scene-linear ACEScg planes -> gain -> OCIO display view -> RGBA8 texture.
 // Uses $OCIO if set, else OCIO's built-in ACES studio config. UI thread only.
 class OcioDisplay {
@@ -43,6 +48,13 @@ public:
 
     // Builds the processor and shader. False with `error()` set on failure.
     bool init();
+    // HDR: replaces the display view with ACES 2.0 rendered to `peakNits` within
+    // P3, into a float texture. sRGB-encoded with 1.0 = SDR white = 100 nits;
+    // brighter values pass 1.0 and P3 colours go negative. 0 goes back to the
+    // display view. False with `error()` set, keeping the old view, if the
+    // OCIO config can't do it.
+    bool setHdrPeak(float peakNits);
+    float hdrPeak() const;
     bool ready() const;
     const std::string& error() const;
     // "config / display / view", for the status line.
@@ -59,6 +71,7 @@ public:
 private:
     struct Impl;
     std::unique_ptr<Impl> impl_;
+    std::string hdrError_;  // why the last setHdrPeak failed
 };
 
 }  // namespace gl::ui
