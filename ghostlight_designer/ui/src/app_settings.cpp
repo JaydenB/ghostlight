@@ -42,6 +42,7 @@ AppSettings AppSettings::load(const std::filesystem::path& file) {
                 s.recentFiles.push_back(fromUtf8(r.get<std::string>()));
         s.lastOpenDir = fromUtf8(j.value("last_open_dir", std::string()));
         s.gainStops = j.value("gain_stops", 0.0f);
+        s.hdr = j.value("hdr", true);
     } catch (const std::exception&) {
         return AppSettings{};  // a broken file is not worth refusing to start over
     }
@@ -54,6 +55,7 @@ bool AppSettings::save(const std::filesystem::path& file) const {
     for (const auto& r : recentFiles) j["recent_files"].push_back(toUtf8(r));
     j["last_open_dir"] = toUtf8(lastOpenDir);
     j["gain_stops"] = gainStops;
+    j["hdr"] = hdr;
     std::error_code ec;
     std::filesystem::create_directories(file.parent_path(), ec);
     std::ofstream out(file, std::ios::binary | std::ios::trunc);

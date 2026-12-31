@@ -152,6 +152,11 @@ void FlareRenderer::setViewerPixels(int width, int height) {
     viewerWidth_ = std::clamp(width, 64, design::kSettledMaxWidth);
 }
 
+bool FlareRenderer::setHdrPeak(float peakNits) {
+    if (!display_.ready()) return false;
+    return display_.setHdrPeak(peakNits);
+}
+
 // The newest request was the settled frame for what is on screen, all its
 // chunks have been shown, and the ghost survey for it has arrived.
 bool FlareRenderer::settled() const {
@@ -442,7 +447,7 @@ void FlareRenderer::redraw(const design::Session& session) {
         weights[i] = types[i]->on && (!anySolo || types[i]->solo) ? types[i]->gain : 0.0f;
 
     const float gain = autoStops_ + session.gainStops;
-    const DrawKey key{shownCount_, gain, layer, weights};
+    const DrawKey key{shownCount_, gain, layer, weights, display_.hdrPeak()};
     if (ghost_.empty() || (haveDrawn_ && key == drawn_)) return;
 
     // Kept layers follow the light while previews arrive.
@@ -545,6 +550,9 @@ void FlareRenderer::update(const LensPtr& lens, const design::Session& session) 
     image_.passes = {passes.starburst && !starburst_.empty(), passes.veil && !veil_.empty(),
                      passes.gate && !gate_.empty()};
     image_.viewName = display_.description();
+    image_.hdrAvailable = hdrAvailable_;
+    image_.hdrPeakNits = display_.hdrPeak();
+    image_.hdr = image_.hdrPeakNits > 0.0f;
 #endif
 }
 

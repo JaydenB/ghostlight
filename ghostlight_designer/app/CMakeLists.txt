@@ -10,6 +10,15 @@ add_executable(ghostlight_designer
     stb_impl.cpp
 )
 target_link_libraries(ghostlight_designer PRIVATE gl::panels stb_headers)
+# HDR output needs a Metal layer, so only a Mac has it.
+if(APPLE)
+    target_sources(ghostlight_designer PRIVATE hdr_present_mac.mm)
+    set_source_files_properties(hdr_present_mac.mm PROPERTIES COMPILE_OPTIONS "-fobjc-arc")
+    target_link_libraries(ghostlight_designer PRIVATE "-framework AppKit" "-framework IOSurface"
+                                                      "-framework Metal" "-framework QuartzCore")
+else()
+    target_sources(ghostlight_designer PRIVATE hdr_present_none.cpp)
+endif()
 target_compile_definitions(ghostlight_designer PRIVATE
     GL_LENSES_DIR="${GL_REPO_ROOT}/lenses"
     GL_DESIGNER_DIR="${PROJECT_SOURCE_DIR}"

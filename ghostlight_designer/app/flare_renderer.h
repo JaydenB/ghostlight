@@ -120,6 +120,11 @@ public:
 
     const FlareImage& image() const { return image_; }
     void setViewerPixels(int width, int height);
+    // HDR: draws the picture for a display peaking at `peakNits` (SDR white =
+    // 100), or in SDR when 0. False, staying as it was, if OCIO can't.
+    bool setHdrPeak(float peakNits);
+    void setHdrAvailable(bool available) { hdrAvailable_ = available; }
+    const std::string& viewError() const { return display_.error(); }
     // No render running or waiting, and the newest frame is settled.
     bool settled() const;
     // The same, and it shows this lens and session: false when the session
@@ -209,6 +214,7 @@ private:
         float gain = 0.0f;
         design::FlareLayer layer = design::FlareLayer::All;
         std::array<float, 4> weights{};  // ghosts, starburst, veil, edge: 0 = hidden
+        float hdrPeak = 0.0f;
         bool operator==(const DrawKey&) const = default;
     };
     DrawKey drawn_;
@@ -217,6 +223,7 @@ private:
     std::string meteredPath_;
     bool meterPending_ = false;
     bool collectStats_ = false;
+    bool hdrAvailable_ = false;
     bool benchmark_ = false;
     std::vector<ShownFrame> history_;
 };

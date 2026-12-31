@@ -62,7 +62,7 @@ if(GL_BUILD_APP)
         ui/test_job_gate.cpp
         ui/test_ocio_display.cpp
     )
-    target_link_libraries(ui_tests PRIVATE gl::ui doctest::doctest)
+    target_link_libraries(ui_tests PRIVATE gl::ui OpenColorIO doctest::doctest)
     gl_target_defaults(ui_tests)
     add_test(NAME ui_tests COMMAND ui_tests)
 endif()

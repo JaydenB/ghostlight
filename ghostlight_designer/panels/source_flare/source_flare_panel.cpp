@@ -251,6 +251,15 @@ void SourceFlarePanel::drawToolbar(PanelContext& cx) {
     if (ImGui::Button("Reset")) cx.commands().run("view.resetExposure");
     ImGui::SetItemTooltip("Back to auto exposure");
     ImGui::SameLine();
+    if (img.hdrAvailable) {
+        if (toggleButton("HDR", img.hdr)) cx.commands().run("view.hdr");
+        if (img.hdr)
+            ImGui::SetItemTooltip("Highlights up to %.1fx SDR white, what the display can do now",
+                                  img.hdrPeakNits / 100.0f);
+        else
+            ImGui::SetItemTooltip("Show highlights brighter than SDR white");
+        ImGui::SameLine();
+    }
 
     ImGui::BeginDisabled(!commandEnabled(cx, "edit.undo"));
     if (ImGui::Button("Undo")) cx.commands().run("edit.undo");
