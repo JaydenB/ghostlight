@@ -16,6 +16,8 @@
 #define NOMINMAX
 #endif
 #include <windows.h>
+#elif defined(__APPLE__)
+#include <mach-o/dyld.h>
 #endif
 
 #include <algorithm>
@@ -32,6 +34,12 @@ std::filesystem::path exeDir() {
     wchar_t buf[MAX_PATH];
     const DWORD n = GetModuleFileNameW(nullptr, buf, MAX_PATH);
     if (n > 0 && n < MAX_PATH) return std::filesystem::path(buf).parent_path();
+#elif defined(__APPLE__)
+    char buf[4096];
+    std::uint32_t size = sizeof(buf);
+    std::error_code ec;
+    if (_NSGetExecutablePath(buf, &size) == 0)
+        if (const auto exe = std::filesystem::canonical(buf, ec); !ec) return exe.parent_path();
 #endif
     return std::filesystem::current_path();
 }

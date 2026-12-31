@@ -139,7 +139,8 @@ void ScriptRunner::beforeFrame(const Hooks& hooks) {
         ImGuiKey key = ImGuiKey_None;
         while (std::getline(ss, part, '+')) {
             if (part == "Ctrl")
-                mods.push_back(ImGuiMod_Ctrl);
+                // On a Mac, ImGui reads the physical Cmd key as Ctrl.
+                mods.push_back(io.ConfigMacOSXBehaviors ? ImGuiMod_Super : ImGuiMod_Ctrl);
             else if (part == "Shift")
                 mods.push_back(ImGuiMod_Shift);
             else if (part == "Alt")

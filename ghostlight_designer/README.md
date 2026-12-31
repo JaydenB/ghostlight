@@ -28,8 +28,22 @@ ctest --preset win-cuda
 |---|---|---|
 | `win-cuda` | full `ghostlight_core`, CUDA arch 86 | Change `CMAKE_CUDA_ARCHITECTURES` for other GPUs. The CUDA runtime DLLs are copied next to the exe |
 | `win-cpu` | the core's CPU sources only | No flare picture. Editing, the tree and charts work |
+| `mac-metal` | full `ghostlight_core`, its CUDA kernels translated to Metal | Apple silicon only. See [macOS](#macos-apple-silicon) |
 
 Debug builds use the `win-cuda-debug` and `win-cpu-debug` build presets.
+
+### macOS (Apple silicon)
+
+Needs an M1 or later, macOS 14 or later, the Xcode command line tools, CMake, Ninja and Python 3.
+
+```bash
+cmake --preset mac-metal
+cmake --build --preset mac-metal
+ctest --preset mac-metal
+./build/mac-metal/bin/ghostlight_designer
+```
+
+Shortcuts use Cmd where this page says Ctrl. Settings and your own catalogues are kept in `~/.config/Ghostlight/Ghostlight Designer/`.
 
 ### Tests
 

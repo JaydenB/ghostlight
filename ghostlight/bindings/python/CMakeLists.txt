@@ -1,5 +1,9 @@
 cmake_minimum_required(VERSION 3.18)
-project(ghostlight_python LANGUAGES CXX CUDA)
+set(CMAKE_OSX_DEPLOYMENT_TARGET "14.0" CACHE STRING "Minimum macOS version")
+project(ghostlight_python LANGUAGES CXX)
+if(NOT APPLE)
+    enable_language(CUDA)   # on a Mac the core builds for Metal instead
+endif()
 
 # Pull in ghostlight_core from the repo root (two directories up) unless it is
 # already a known target (e.g. when built via the top-level CMakeLists with
